@@ -1,0 +1,37 @@
+# Python environment
+venv/
+.env
+__pycache__/
+*.py[cod]
+
+# EnergyPlus Outputs (Modify if your output folder name differs)
+output/
+idf_editor_sims/
+.venv
+venv/
+env/
+temp_files/
+**/Output/
+
+# EnergyPlus Temporary/System Files
+*.audit
+*.bnd
+*.dxf
+*.eio
+*.err
+*.eso
+*.mdd
+*.mtd
+*.rdd
+*.shd
+*.sql
+*.table.xml
+*sqlite.db
+
+# Data & Notebooks
+.ipynb_checkpoints/
+temp_*/
+
+# OS specific
+.DS_Store
+Thumbs.db
