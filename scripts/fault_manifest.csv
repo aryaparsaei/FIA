@@ -9,7 +9,7 @@ cooling_coil,clg_valve_stuck_open,1.0
 cooling_coil,clg_valve_stuck_closed,0.0
 heating_coil,htg_valve_stuck_open,1.0
 heating_coil,htg_valve_stuck_closed,0.0
-state_of_operation,no_eco_with_cooling,1.0
+state_of_operation,no_eco_clg,1.0
 state_of_operation,high_min_oa,0.40
 state_of_operation,high_min_oa,0.60
 state_of_operation,high_frz_protect_tmp,0.50
