@@ -16,6 +16,6 @@ state_of_operation,high_frz_protect_tmp,0.75
 sat_reset,manual_sat_reset,1.0
 sat_reset,fixed_sat,1.0
 mode_of_operation,always_on,1.0
+mode_of_operation,no_setup,1.0
 mode_of_operation,improper_unocc_clg_sp,0.50
-mode_of_operation,improper_unocc_clg_sp,0.70
-mode_of_operation,no_setup,1
+mode_of_operation,improper_unocc_clg_sp,1.0
