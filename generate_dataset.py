@@ -10,8 +10,8 @@ import concurrent.futures
 # Link the API
 sys.path.insert(0, r'C:\EnergyPlusV26-1-0') 
 
-from scripts.hvac_controller import HVACController
-from scripts.data_generator import generate_lhs_matrix
+from src.hvac_controller import HVACController
+from src.data_generator import generate_lhs_matrix
 
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
 IDF_FILE = os.path.join('models', '9_zones_API_fixed.idf')
