@@ -10,10 +10,11 @@ cooling_coil,clg_valve_stuck_closed,1.0
 heating_coil,htg_valve_stuck_open,1.0
 heating_coil,htg_valve_stuck_closed,1.0
 state_of_operation,no_eco_clg,1.0
-state_of_operation,high_frz_protect_tmp,0.25
-state_of_operation,high_frz_protect_tmp,0.50
-state_of_operation,high_frz_protect_tmp,0.75
+state_of_operation,high_htg_limit_tmp,0.25
+state_of_operation,high_htg_limit_tmp,0.50
+state_of_operation,high_htg_limit_tmp,0.75
 sat_reset,manual_sat_reset,1.0
+sat_reset,fixed_sat,0.5
 sat_reset,fixed_sat,1.0
 mode_of_operation,always_on,1.0
 mode_of_operation,no_setup,1.0
