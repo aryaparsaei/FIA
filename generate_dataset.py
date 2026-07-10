@@ -13,6 +13,7 @@ import pandas as pd
 sys.path.insert(0, r'C:\EnergyPlusV26-1-0') 
 
 from src.hvac_controller import HVACController
+from src.post_analysis import extract_yearly_metrics, plot_single_simulation_validation
 
 # --- Core Paths ---
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')

@@ -4,12 +4,13 @@ Manages the EnergyPlus API state, variable handles, and callback execution.
 """
 import sys
 import pandas as pd
+sys.path.insert(0, r'C:\EnergyPlusV26-1-0')
 from pyenergyplus.api import EnergyPlusAPI
 
 # Import your newly separated logic modules
 from src.g36_sequences import (
     get_cooling_requests, airflow_requests, SAT_reset_trim_respond, 
-    economizer_flow_2, SAP_reset_trim_respond, mode_of_operation
+    economizer_flow_2, mode_of_operation
 )
 from src.fault_library import (
     leaky_damper_fault, stuck_damper_fault, stuck_coil_fault, 
@@ -243,17 +244,6 @@ class HVACController:
             temp_sat_sp = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sat_sp"])
             new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": temp_sat_sp} # Assuming same SP for heating and cooling in this case
             self.last_sat_sp = new_sat_sp # Keep internal state synced
-
-        # SAP Duct Static Air Pressure Reset (Fan Flow Control)
-        if self.baseline_conf.get('sap_reset', False):
-            vav_positions = []
-            for zone in self.zone_names:
-                pos = self.api.exchange.get_variable_value(state, self.var_handles["zones"][zone]["vav_pos"])
-                vav_positions.append(pos)
-            flow_requests = airflow_requests(self.zone_names, vav_positions)
-            current_sap = self.last_sap
-            new_sap = SAP_reset_trim_respond(current_sap, sum(flow_requests))
-            control_actions['sap_sp'] = new_sap
 
         # Economizer Control
         if self.baseline_conf.get('economizer', False):
