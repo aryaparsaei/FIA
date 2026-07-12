@@ -15,7 +15,8 @@ from src.post_analysis import plot_single_simulation_validation, extract_yearly_
 
 # Define paths
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
-IDF_FILE = os.path.join('models', '9_zones_API_fixed.idf')
+# IDF_FILE = os.path.join('models', '9_zones_API_fixed.idf')
+IDF_FILE = os.path.join('models', '9_zones_API_fixed - copy.idf')
 TEST_OUTPUT_DIR = os.path.join('output')
 
 # 1. Setup configurations

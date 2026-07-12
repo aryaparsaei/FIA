@@ -124,9 +124,7 @@ class HVACController:
                 state, "Zone Thermostat Heating Setpoint Temperature", zone)
             self.var_handles["zones"][zone]["tInSp_c"] = self.api.exchange.get_variable_handle(
                 state, "Zone Thermostat Cooling Setpoint Temperature", zone)
-            self.var_handles["zones"][zone]["vav_pos"] = self.api.exchange.get_variable_handle(
-                state, "Zone Air Terminal VAV Damper Position", zone+" VAV")
-
+            
             # Actuators (Overriding)
             self.act_handles["zones"][zone]["heat_sp"] = self.api.exchange.get_actuator_handle(
                 state, "Schedule:Constant", "Schedule Value", f"thermostat_h_{self.thrmst_names[zone]}")
