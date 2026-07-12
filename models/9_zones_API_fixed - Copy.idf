@@ -3287,6 +3287,26 @@ Output:Variable,
 
 Output:Variable,
     *,                       !- Key Value
+    Zone Heating Setpoint Not Met Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Heating Setpoint Not Met While Occupied Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Cooling Setpoint Not Met Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Cooling Setpoint Not Met While Occupied Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
     Zone People Total Heating Rate,  !- Variable Name
     Timestep;                !- Reporting Frequency
 
