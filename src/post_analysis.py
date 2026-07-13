@@ -16,7 +16,7 @@ def extract_yearly_metrics(output_dir):
     """
     Parses eplusout.csv from a specific simulation output folder to compile
     the 5 core annual metrics needed for the surrogate training dataset,
-    along with an isolated heating loop breakdown.
+    along with an isolated heating loop breakdown by individual zones.
     """
     csv_path = os.path.join(output_dir, 'eplusout.csv')
     
@@ -26,9 +26,10 @@ def extract_yearly_metrics(output_dir):
         "annual_heating_total_energy_mj": 0.0,
         "annual_heating_coil_only_mj": 0.0,
         "annual_radiant_panels_only_mj": 0.0,
-        "annual_fan_electricity_kwh": 0.0,
+        "annual_fan_electricity_mj": 0.0,
         "total_unmet_hours": 0.0,
-        "total_occupied_unmet_hours": 0.0
+        "total_occupied_unmet_hours": 0.0,
+        "zone_radiant_breakdown_mj": {}  # Stores individual zone baseboard outputs
     }
     
     if not os.path.exists(csv_path):
@@ -36,7 +37,7 @@ def extract_yearly_metrics(output_dir):
         return results
 
     try:
-        # Load data and clean column names (stripping trailing spaces from EnergyPlus output headers)
+        # Load data and clean column names
         df = pd.read_csv(csv_path)
         df.columns = [c.strip() for c in df.columns]
         
@@ -45,35 +46,61 @@ def extract_yearly_metrics(output_dir):
         if clg_cols:
             results["annual_cooling_coil_energy_mj"] = df[clg_cols].sum().sum() / 1e6
 
-        # --- 2. Heating Energy & Breakdown ---
-        # Central AHU Heating Coil
+        # --- 2. Central AHU Heating Coil Energy ---
         htg_coil_cols = [c for c in df.columns if "Heating Coil Heating Energy" in c]
         if htg_coil_cols:
             results["annual_heating_coil_only_mj"] = df[htg_coil_cols].sum().sum() / 1e6
             
-        # Zone Radiant Panels (Hydronic Baseboards/Panels)
-        # Note: Adjust string matching to match your exact IDF Radiant Panel energy output token name
-        radiant_cols = [c for c in df.columns if "Zone Radiant HVAC Heating Energy" in c or "Baseboard Total Heating Energy" in c]
-        if radiant_cols:
-            results["annual_radiant_panels_only_mj"] = df[radiant_cols].sum().sum() / 1e6
+        # --- 3. Individual and Total Zone Radiant Panels ---
+        radiant_cols = [c for c in df.columns if "Baseboard Total Heating Energy" in c]
+        total_radiant_j = 0.0
+        
+        for col in radiant_cols:
+            # Extract zone name prefix (e.g., "SOUTHWEST BASEBOARD HEAT" -> "SOUTHWEST")
+            zone_key = col.split(" BASEBOARD HEAT")[0]
+            zone_energy_j = df[col].sum()
+            zone_energy_mj = zone_energy_j / 1e6
+            
+            # Record individual zone metric
+            results["zone_radiant_breakdown_mj"][f"radiant_{zone_key.lower()}_mj"] = zone_energy_mj
+            total_radiant_j += zone_energy_j
 
-        # Total Heating combined
+        results["annual_radiant_panels_only_mj"] = total_radiant_j / 1e6
         results["annual_heating_total_energy_mj"] = results["annual_heating_coil_only_mj"] + results["annual_radiant_panels_only_mj"]
 
-        # --- 3. Fan Electricity Consumption ---
+        # --- 4. Fan Electricity Consumption ---
         fan_cols = [c for c in df.columns if "Fan Electricity Energy" in c]
         if fan_cols:
-            # EnergyPlus outputs Fan Energy in Joules; convert to kWh for standard electrical metrics
-            results["annual_fan_electricity_kwh"] = df[fan_cols].sum().sum() / 3,600,000.0
+            results["annual_fan_electricity_mj"] = df[fan_cols].sum().sum() / 1e6
 
-        # --- 4 & 5. Unmet Hours (Total vs Occupied) ---
-        # Note: If your IDF uses standard ASHRAE comfort thresholds, parse them via these columns:
-        unmet_htg_cols = [c for c in df.columns if "Facility Thermostat Setpoint Not Met While Occupied Heating Time" in c]
-        unmet_clg_cols = [c for c in df.columns if "Facility Thermostat Setpoint Not Met While Occupied Cooling Time" in c]
+        # --- 5. Unmet Hours (Total vs Occupied) ---
+        unmet_htg_tot = [c for c in df.columns if "Zone Heating Setpoint Not Met Time" in c]
+        unmet_clg_tot = [c for c in df.columns if "Zone Cooling Setpoint Not Met Time" in c]
+        unmet_htg_occ = [c for c in df.columns if "Zone Heating Setpoint Not Met While Occupied Time" in c]
+        unmet_clg_occ = [c for c in df.columns if "Zone Cooling Setpoint Not Met While Occupied Time" in c]
         
-        # If tracking generic zone temperature bounds from raw variables:
-        # We assume unmet hours can be compiled via the standard 'Time Setpoint Not Met' variables requested in your IDF
-        results["total_occupied_unmet_hours"] = df[unmet_htg_cols + unmet_clg_cols].sum().sum()
+        # 1. Robust Timestep Duration Detection (Double-Maximum)
+        all_unmet_cols = unmet_htg_tot + unmet_clg_tot
+        if all_unmet_cols:
+            global_max = df[all_unmet_cols].max().max()
+            # If the building has zero unmet hours all year, fallback to 0.25 (15-min) to prevent math issues
+            timestep_duration_hr = global_max if global_max > 0.0 else 0.25
+        else:
+            timestep_duration_hr = 0.25  # Standard fallback
+
+        # 2. Total Unmet Hours (Building Level - ASHRAE 90.1 Any Zone Rule)
+        if unmet_htg_tot or unmet_clg_tot:
+            # Row-by-row check: True if the sum of unmet hours across all zones for that timestep > 0
+            any_zone_unmet_per_timestep = df[unmet_htg_tot + unmet_clg_tot].sum(axis=1) > 0.0
+            
+            # Sum the occurrences of True timesteps and convert to hours
+            results["total_unmet_hours"] = any_zone_unmet_per_timestep.sum() * timestep_duration_hr
+        
+        # 3. Total Occupied Unmet Hours (Building Level - ASHRAE 90.1 Any Zone Rule)
+        if unmet_htg_occ or unmet_clg_occ:
+            # Row-by-row check strictly for occupied unmet columns
+            any_zone_occupied_unmet_per_timestep = df[unmet_htg_occ + unmet_clg_occ].sum(axis=1) > 0.0
+            results["total_occupied_unmet_hours"] = any_zone_occupied_unmet_per_timestep.sum() * timestep_duration_hr
 
     except Exception as e:
         print(f"Error parsing yearly metrics in {output_dir}: {e}")
