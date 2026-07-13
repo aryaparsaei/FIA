@@ -22,14 +22,14 @@ def extract_yearly_metrics(output_dir):
     
     # Initialize default structure with 0.0 values as fallbacks for crashes
     results = {
-        "annual_cooling_coil_energy_mj": 0.0,
-        "annual_heating_total_energy_mj": 0.0,
-        "annual_heating_coil_only_mj": 0.0,
-        "annual_radiant_panels_only_mj": 0.0,
-        "annual_fan_electricity_mj": 0.0,
+        "annual_cooling_coil_energy_gj": 0.0,
+        "annual_heating_total_energy_gj": 0.0,
+        "annual_heating_coil_only_gj": 0.0,
+        "annual_radiant_panels_only_gj": 0.0,
+        "annual_fan_electricity_gj": 0.0,
         "total_unmet_hours": 0.0,
         "total_occupied_unmet_hours": 0.0,
-        "zone_radiant_breakdown_mj": {}  # Stores individual zone baseboard outputs
+        "zone_radiant_breakdown_gj": {}  # Stores individual zone baseboard outputs
     }
     
     if not os.path.exists(csv_path):
@@ -44,12 +44,12 @@ def extract_yearly_metrics(output_dir):
         # --- 1. Cooling Coil Energy ---
         clg_cols = [c for c in df.columns if "Cooling Coil Total Cooling Energy" in c]
         if clg_cols:
-            results["annual_cooling_coil_energy_mj"] = df[clg_cols].sum().sum() / 1e6
+            results["annual_cooling_coil_energy_gj"] = df[clg_cols].sum().sum() / 1e9
 
         # --- 2. Central AHU Heating Coil Energy ---
         htg_coil_cols = [c for c in df.columns if "Heating Coil Heating Energy" in c]
         if htg_coil_cols:
-            results["annual_heating_coil_only_mj"] = df[htg_coil_cols].sum().sum() / 1e6
+            results["annual_heating_coil_only_gj"] = df[htg_coil_cols].sum().sum() / 1e9
             
         # --- 3. Individual and Total Zone Radiant Panels ---
         radiant_cols = [c for c in df.columns if "Baseboard Total Heating Energy" in c]
@@ -59,19 +59,19 @@ def extract_yearly_metrics(output_dir):
             # Extract zone name prefix (e.g., "SOUTHWEST BASEBOARD HEAT" -> "SOUTHWEST")
             zone_key = col.split(" BASEBOARD HEAT")[0]
             zone_energy_j = df[col].sum()
-            zone_energy_mj = zone_energy_j / 1e6
+            zone_energy_gj = zone_energy_j / 1e9
             
             # Record individual zone metric
-            results["zone_radiant_breakdown_mj"][f"radiant_{zone_key.lower()}_mj"] = zone_energy_mj
+            results["zone_radiant_breakdown_gj"][f"radiant_{zone_key.lower()}_gj"] = zone_energy_gj
             total_radiant_j += zone_energy_j
 
-        results["annual_radiant_panels_only_mj"] = total_radiant_j / 1e6
-        results["annual_heating_total_energy_mj"] = results["annual_heating_coil_only_mj"] + results["annual_radiant_panels_only_mj"]
+        results["annual_radiant_panels_only_gj"] = total_radiant_j / 1e9
+        results["annual_heating_total_energy_gj"] = results["annual_heating_coil_only_gj"] + results["annual_radiant_panels_only_gj"]
 
         # --- 4. Fan Electricity Consumption ---
         fan_cols = [c for c in df.columns if "Fan Electricity Energy" in c]
         if fan_cols:
-            results["annual_fan_electricity_mj"] = df[fan_cols].sum().sum() / 1e6
+            results["annual_fan_electricity_gj"] = df[fan_cols].sum().sum() / 1e9
 
         # --- 5. Unmet Hours (Total vs Occupied) ---
         unmet_htg_tot = [c for c in df.columns if "Zone Heating Setpoint Not Met Time" in c]

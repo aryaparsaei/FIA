@@ -21,7 +21,8 @@ TEST_OUTPUT_DIR = os.path.join('output')
 
 # 1. Setup configurations
 baseline_cfg = {'sat_reset': True, 'economizer': True}
-faults_cfg = {"always_on": 1.0}
+faults_cfg = {}
+#faults_cfg = {"always_on": 1.0}
   # Test the always_on fault first
 
 print("Initializing HVAC Controller...")
@@ -50,12 +51,12 @@ try:
         print("\nSimulation completed successfully!")
         elapsed_time = end_time - start_time
         print(f"Simulation time: {elapsed_time:.2f} seconds\n")
-        # # 3. Extract annual metrics check
-        # print("Testing annual metrics parsing...")
-        # metrics = extract_yearly_metrics(TEST_OUTPUT_DIR)
-        # print("Parsed Annual Metrics Summary:")
-        # for k, v in metrics.items():
-        #     print(f"  - {k}: {v}")
+        # 3. Extract annual metrics check
+        print("Testing annual metrics parsing...")
+        metrics = extract_yearly_metrics(TEST_OUTPUT_DIR)
+        print("Parsed Annual Metrics Summary:")
+        for k, v in metrics.items():
+            print(f"  - {k}: {v}")
             
         # # 4. Generate time-series validation charts
         # print("Generating time-series validation plots...")
