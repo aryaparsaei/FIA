@@ -6,11 +6,79 @@ engineering validation plots for single-run fault impact analysis (FIA).
 
 import os
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 
 # ----------------------------------------------------------------------
 # 1. ANNUAL METRICS EXTRACTION FOR SURROGATE TRAINING DATASET
 # ----------------------------------------------------------------------
+
+def calculate_unmet_hours(df, zone_names, throttling_range=1.1, steps_per_hour=1):
+    """
+    Manually calculates ASHRAE 90.1 building-level unmet hours for both 
+    Total and Occupied periods based on raw temperatures, setpoints, and occupancy.
+    
+    Parameters:
+    -----------
+    df : pd.DataFrame
+        The loaded eplusout.csv dataframe with cleaned headers.
+    zone_names : list of str
+        List of upper-case zone prefixes, e.g., ['NORTHWEST', 'CORE', 'SOUTH']
+    throttling_range : float, default 1.1
+        The temperature tolerance delta around the setpoints in °C.
+    steps_per_hour : int, default 1
+        Number of simulation timesteps per hour (e.g., 4 for 15-min steps).
+        
+    Returns:
+    --------
+    dict
+        Dictionary containing manually calculated total, occupied, heating, and cooling unmet hours.
+    """
+    timestep_duration_hr = 1 / steps_per_hour
+    num_rows = len(df)
+    
+    # Initialize boolean arrays for horizontal tracking (False for every timestep)
+    building_unmet_heating = np.zeros(num_rows, dtype=bool)
+    building_unmet_cooling = np.zeros(num_rows, dtype=bool)
+    
+    # 1. Map the core occupancy vector state
+    # Finds your explicit schedule column; defaults to True (occupied) if missing to avoid under-reporting
+    occ_col = [c for c in df.columns if "OCCUPANCY:Schedule Value" in c]
+    is_occupied_timestep = (df[occ_col[0]] > 0.0).values if occ_col else np.ones(num_rows, dtype=bool)
+    
+    # 2. Evaluate zone comfort row-by-row (vectorized across each zone column)
+    for zone in zone_names:
+        temp_col = f"{zone}:Zone Mean Air Temperature [C](TimeStep)"
+        htg_sp_col = f"{zone}:Zone Thermostat Heating Setpoint Temperature [C](TimeStep)"
+        clg_sp_col = f"{zone}:Zone Thermostat Cooling Setpoint Temperature [C](TimeStep)"
+        
+        if temp_col in df.columns and htg_sp_col in df.columns and clg_sp_col in df.columns:
+            # Zone heating unmet condition (Temp drops below setpoint - tolerance)
+            zone_unmet_heating = (df[temp_col] < (df[htg_sp_col] - throttling_range)) & (df[htg_sp_col] > 0.0)
+            
+            # Zone cooling unmet condition (Temp rises above setpoint + tolerance)
+            zone_unmet_cooling = (df[temp_col] > (df[clg_sp_col] + throttling_range)) & (df[clg_sp_col] > 0.0)
+            
+            # ASHRAE 90.1 Any-Zone Principle: bitwise OR combines states horizontally across zones
+            building_unmet_heating = building_unmet_heating | zone_unmet_heating
+            building_unmet_cooling = building_unmet_cooling | zone_unmet_cooling
+
+    # 3. Combine boundaries into building-level timestep profiles
+    building_unmet_total = building_unmet_heating | building_unmet_cooling
+    
+    # Mask the master total profile with the occupancy schedule state for occupied tracking
+    building_unmet_occupied = building_unmet_total & is_occupied_timestep
+
+    # 4. Sum true occurrences and scale by the timestep duration weight
+    manual_metrics = {
+        "manual_total_unmet_hours": float(building_unmet_total.sum() * timestep_duration_hr),
+        "manual_total_occupied_unmet_hours": float(building_unmet_occupied.sum() * timestep_duration_hr),
+        "manual_heating_unmet_hours": float(building_unmet_heating.sum() * timestep_duration_hr),
+        "manual_cooling_unmet_hours": float(building_unmet_cooling.sum() * timestep_duration_hr)
+    }
+    
+    return manual_metrics
 
 def extract_yearly_metrics(output_dir):
     """
@@ -112,10 +180,11 @@ def extract_yearly_metrics(output_dir):
 # 2. TIME-SERIES VISUALIZATION FOR FAULT VALIDATION & VERIFICATION
 # ----------------------------------------------------------------------
 
-def plot_single_simulation_validation(output_dir, start_row=0, end_row=2880):
+def plot_single_simulation_validation(output_dir, start_row=0, end_row=None):
     """
-    Plots detailed engineering charts for a window of time (default: ~1 month of 15-min data)
-    to verify that faults are manipulating loops as intended.
+    Plots a comprehensive full-year engineering dashboard to verify that faults 
+    are manipulating loops as intended. Includes sub-plots for temperatures, 
+    flows, energy transfers (MJ), and a final annual total bar chart.
     """
     csv_path = os.path.join(output_dir, 'eplusout.csv')
     if not os.path.exists(csv_path):
@@ -125,72 +194,111 @@ def plot_single_simulation_validation(output_dir, start_row=0, end_row=2880):
     df = pd.read_csv(csv_path)
     df.columns = [c.strip() for c in df.columns]
     
-    # Slice the dataframe to narrow down on specific months or weeks for clear visual inspection
+    # Slice logic - default to full data length if none provided
+    if end_row is None:
+        end_row = len(df)
     df_slice = df.iloc[start_row:end_row].copy()
-    time_axis = df_slice.index  # Can map to explicit timestamps if Date/Time columns are parsed
+    
+    # Map explicit datetime axis over the run period for clean calendar ticks
+    time_axis = pd.date_range(start="2026-01-01 00:00:00", periods=len(df_slice), freq="h")
 
-    # Initialize a 2x2 grid layout for standard HVAC validation signatures
-    fig, axs = plt.subplots(2, 2, figsize=(16, 10), sharex=True)
-    fig.suptitle(f"Fault Implementation Validation Profile: {os.path.basename(output_dir)}", fontsize=16, fontweight='bold')
+    # Initialize a 3x2 grid layout (5 charts total, 1 blank space)
+    fig, axs = plt.subplots(3, 2, figsize=(18, 14), sharex=False)
+    fig.suptitle(f"Fault Implementation Validation Profile: {os.path.basename(output_dir)}", fontsize=18, fontweight='bold')
 
-    # --- Plot A: Zone Temperatures ---
+    # --- Plot 1: Zone Temperatures ---
     zone_temp_cols = [c for c in df_slice.columns if "Zone Mean Air Temperature" in c]
     for col in zone_temp_cols:
         short_name = col.split(":")[0]
-        axs[0, 0].plot(time_axis, df_slice[col], label=short_name, alpha=0.7)
-    axs[0, 0].set_title("Zone Temperature Tracking Profiles")
+        axs[0, 0].plot(time_axis, df_slice[col], label=short_name, alpha=0.5, linewidth=0.8)
+    axs[0, 0].set_title("Zone Temperature Tracking Profiles", fontweight='bold')
     axs[0, 0].set_ylabel("Temperature (°C)")
     axs[0, 0].grid(True, linestyle="--", alpha=0.5)
-    axs[0, 0].legend(loc="upper right", fontsize=8, ncol=3)
+    axs[0, 0].xaxis.set_major_formatter(mdates.DateFormatter('%b'))
+    
+    # --- Plot 2: AHU Air Loop Temperatures & SAT Setpoint ---
+    # Clean string mapping for air node columns
+    oat_col = [c for c in df_slice.columns if "Site Outdoor Air Drybulb Temperature" in c]
+    rat_col = [c for c in df_slice.columns if "AHU1 RETURN FAN OUTLET:System Node Temperature" in c]
+    mat_col = [c for c in df_slice.columns if "AHU1 MIXED AIR OUTLET:System Node Temperature" in c]
+    sat_col = [c for c in df_slice.columns if "AHU1 SUPPLY FAN OUTLET:System Node Temperature" in c]
+    sat_sp_col = [c for c in df_slice.columns if "AHU1 COOLING COIL OUTLET:System Node Setpoint Temperature" in c]
 
-    # --- Plot B: AHU Air Loop Temperatures ---
-    ahu_temps = {
-        "OAT": [c for c in df_slice.columns if "Site Outdoor Air Drybulb Temperature" in c],
-        "RAT": [c for c in df_slice.columns if "System Node Temperature" in c and "Return" in c],
-        "MAT": [c for c in df_slice.columns if "System Node Temperature" in c and "Mixed" in c],
-        "SAT": [c for c in df_slice.columns if "System Node Temperature" in c and "Supply" in c]
-    }
-    for label, cols in ahu_temps.items():
-        if cols:
-            axs[0, 1].plot(time_axis, df_slice[cols[0]], label=label, linewidth=1.5)
-    axs[0, 1].set_title("Central AHU Loop Temperature Profiles")
+    if oat_col: axs[0, 1].plot(time_axis, df_slice[oat_col[0]], label="OAT", alpha=0.6, linewidth=0.8)
+    if rat_col: axs[0, 1].plot(time_axis, df_slice[rat_col[0]], label="RAT", alpha=0.8, linewidth=1.0)
+    if mat_col: axs[0, 1].plot(time_axis, df_slice[mat_col[0]], label="MAT", alpha=0.8, linewidth=1.0)
+    if sat_col: axs[0, 1].plot(time_axis, df_slice[sat_col[0]], label="SAT", color="red", linewidth=1.2)
+    if sat_sp_col: axs[0, 1].plot(time_axis, df_slice[sat_sp_col[0]], label="SAT Setpoint", color="black", linestyle="--", linewidth=1.5)
+    
+    axs[0, 1].set_title("Central AHU Loop & Setpoint Temperatures", fontweight='bold')
     axs[0, 1].set_ylabel("Temperature (°C)")
     axs[0, 1].grid(True, linestyle="--", alpha=0.5)
-    axs[0, 1].legend(loc="upper right")
+    axs[0, 1].legend(loc="upper right", fontsize=9)
+    axs[0, 1].xaxis.set_major_formatter(mdates.DateFormatter('%b'))
 
-    # --- Plot C: Component Energy Transfers ---
-    energy_profiles = {
-        "Cooling Coil (W)": [c for c in df_slice.columns if "Cooling Coil Total Cooling Rate" in c],
-        "Heating Coil (W)": [c for c in df_slice.columns if "Heating Coil Heating Rate" in c],
-        "Fan Power (W)": [c for c in df_slice.columns if "Fan Electricity Rate" in c]
-    }
-    for label, cols in energy_profiles.items():
-        if cols:
-            axs[1, 0].plot(time_axis, df_slice[cols[0]], label=label, alpha=0.8)
-    axs[1, 0].set_title("Real-Time Mechanical Energy Demand Rates")
-    axs[1, 0].set_ylabel("Power Demand (W)")
-    axs[1, 0].set_xlabel("Simulation Timesteps")
+    # --- Plot 3: Component Energy Transfers (Time Series in MJ) ---
+    cc_energy_cols = [c for c in df_slice.columns if "Cooling Coil Total Cooling Energy" in c]
+    hc_energy_cols = [c for c in df_slice.columns if "Heating Coil Heating Energy" in c]
+    rad_energy_cols = [c for c in df_slice.columns if "Baseboard Total Heating Energy" in c]
+    fan_energy_cols = [c for c in df_slice.columns if "Fan Electricity Energy" in c]
+
+    # Compute continuous vectors in Megajoules (MJ)
+    cc_mj = df_slice[cc_energy_cols].sum(axis=1) / 1e6 if cc_energy_cols else pd.Series(0, index=df_slice.index)
+    hc_mj = df_slice[hc_energy_cols].sum(axis=1) / 1e6 if hc_energy_cols else pd.Series(0, index=df_slice.index)
+    rad_mj = df_slice[rad_energy_cols].sum(axis=1) / 1e6 if rad_energy_cols else pd.Series(0, index=df_slice.index)
+    fan_mj = df_slice[fan_energy_cols].sum(axis=1) / 1e6 if fan_energy_cols else pd.Series(0, index=df_slice.index)
+    
+    # Combined terms matching your target outputs
+    total_heating_mj = hc_mj + rad_mj
+
+    axs[1, 0].plot(time_axis, cc_mj, label="Cooling Coil Transfer", color="blue", alpha=0.7)
+    axs[1, 0].plot(time_axis, total_heating_mj, label="Total Heating (Coil + Radiant)", color="red", alpha=0.7)
+    axs[1, 0].plot(time_axis, fan_mj, label="Fan Electricity use", color="green", alpha=0.7)
+    
+    axs[1, 0].set_title("Operational Energy Transfers per Timestep", fontweight='bold')
+    axs[1, 0].set_ylabel("Energy (MJ / timestep)")
     axs[1, 0].grid(True, linestyle="--", alpha=0.5)
     axs[1, 0].legend(loc="upper right")
+    axs[1, 0].xaxis.set_major_formatter(mdates.DateFormatter('%b'))
 
-    # --- Plot D: Airflow Volumes ---
-    airflow_profiles = {
-        "Supply Airflow": [c for c in df_slice.columns if "System Node Standard Density Volume Flow Rate" in c and "Supply Fan" in c],
-        "Outdoor Airflow": [c for c in df_slice.columns if "System Node Standard Density Volume Flow Rate" in c and "OUTSIDE AIR INLET" in c]
-    }
-    for label, cols in airflow_profiles.items():
-        if cols:
-            axs[1, 1].plot(time_axis, df_slice[cols[0]], label=label, linewidth=1.5)
-    axs[1, 1].set_title("Air Loop Volumetric Flow Delivery")
+    # --- Plot 4: Airflow Volumes ---
+    supply_flow = [c for c in df_slice.columns if "AHU1 SUPPLY FAN OUTLET:System Node Standard Density Volume Flow Rate" in c]
+    outdoor_flow = [c for c in df_slice.columns if "AHU1 OUTSIDE AIR INLET:System Node Standard Density Volume Flow Rate" in c]
+    
+    if supply_flow: axs[1, 1].plot(time_axis, df_slice[supply_flow[0]], label="Supply Airflow", color="cyan", alpha=0.8)
+    if outdoor_flow: axs[1, 1].plot(time_axis, df_slice[outdoor_flow[0]], label="Outdoor Airflow", color="orange", alpha=0.8)
+    
+    axs[1, 1].set_title("Air Loop Volumetric Flow Delivery", fontweight='bold')
     axs[1, 1].set_ylabel("Flow Rate (m³/s)")
-    axs[1, 1].set_xlabel("Simulation Timesteps")
     axs[1, 1].grid(True, linestyle="--", alpha=0.5)
     axs[1, 1].legend(loc="upper right")
+    axs[1, 1].xaxis.set_major_formatter(mdates.DateFormatter('%b'))
+
+    # --- Plot 5: Annual Cumulative Totals (Bar Chart) ---
+    annual_totals = {
+        "Cooling Coil": cc_mj.sum(),
+        "Total Heating": total_heating_mj.sum(),
+        "Fan Electric": fan_mj.sum()
+    }
+    
+    bars = axs[2, 0].bar(annual_totals.keys(), annual_totals.values(), color=['blue', 'red', 'green'], alpha=0.8, width=0.5)
+    axs[2, 0].set_title("Cumulative Yearly Energy Balances", fontweight='bold')
+    axs[2, 0].set_ylabel("Total Energy (MJ)")
+    axs[2, 0].grid(True, linestyle="--", alpha=0.3, axis='y')
+    
+    # Add numerical metrics text labels directly above the chart bars
+    for bar in bars:
+        yval = bar.get_height()
+        axs[2, 0].text(bar.get_x() + bar.get_width()/2.0, yval + (yval*0.02), f"{yval:,.1f} MJ", ha='center', va='bottom', fontweight='bold')
+
+    # Eliminate the empty chart slot placeholder (axs[2,1]) from the viewport
+    axs[2, 1].axis('off')
 
     plt.tight_layout()
     
-    # Save a verification snapshot directly into the target directory for quick validation reviews
-    plot_save_path = os.path.join(output_dir, "fault_validation_profile.png")
+    # Ensure nested target directories are safely compiled before writing the binary PNG data
+    os.makedirs(os.path.join(output_dir, "visualizations"), exist_ok=True)
+    plot_save_path = os.path.join(output_dir, "visualizations", "fault_validation_profile.png")
     plt.savefig(plot_save_path, dpi=150)
     print(f"Validation chart saved successfully to: {plot_save_path}")
     plt.show()

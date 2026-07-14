@@ -4,6 +4,7 @@ Validation script to test a single fault scenario and generate diagnostic plots.
 """
 import os
 import sys
+import pandas as pd
 from contextlib import contextmanager
 import time
 
@@ -11,7 +12,7 @@ import time
 sys.path.insert(0, r'C:\EnergyPlusV26-1-0') 
 
 from src.hvac_controller import HVACController
-from src.post_analysis import plot_single_simulation_validation, extract_yearly_metrics
+from src.post_analysis import calculate_unmet_hours, plot_single_simulation_validation, extract_yearly_metrics
 
 # Define paths
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
@@ -33,7 +34,6 @@ state = simController.api.state_manager.new_state()
 
 # Register callback hook
 simController.api.runtime.callback_after_predictor_before_hvac_managers(state, simController.timestep_callback)
-
 # Enable Quiet Mode (Mute stdout and stderr)
 simController.api.runtime.set_console_output_status(state, False)
 
@@ -56,12 +56,44 @@ try:
         metrics = extract_yearly_metrics(TEST_OUTPUT_DIR)
         print("Parsed Annual Metrics Summary:")
         for k, v in metrics.items():
-            print(f"  - {k}: {v}")
+            if isinstance(v, dict):
+                print(f"  - {k}:")
+                for zone_k, zone_v in v.items():
+                    print(f"    * {zone_k}: {zone_v:.2f}")
+            else:
+                print(f"  - {k}: {v:.2f}")
+        # --- NEW: Cross-Validate with Manual Unmet Hours ---
+        print("\nCalculating manual unmet hours for cross-validation...")
+        
+        try:
+            # Load the newly created output file
+            df_check = pd.read_csv(os.path.join(TEST_OUTPUT_DIR, 'eplusout.csv'))
+            df_check.columns = [c.strip() for c in df_check.columns]
             
-        # # 4. Generate time-series validation charts
-        # print("Generating time-series validation plots...")
-        # # Slice the first week of data (approx 4 timesteps/hr * 24 hrs * 7 days = 672 rows)
-        # plot_single_simulation_validation(TEST_OUTPUT_DIR, start_row=0, end_row=672)
+            # Extract standard zone list prefixes from your controller layout
+            my_zones = ['SOUTHWEST', 'SOUTH', 'SOUTHEAST', 'CORE', 'EAST', 'NORTHEAST', 'NORTH', 'WEST', 'NORTHWEST']
+            
+            # Assuming standard 1 timestep per hour for this check. 
+            # If running 15-min intervals, change steps_per_hour to 4.
+            manual_metrics = calculate_unmet_hours(
+                df=df_check, 
+                zone_names=my_zones, 
+                throttling_range=0.5, 
+                steps_per_hour=4
+            )
+            
+            print("Manually Calculated Comfort Metrics (ASHRAE 90.1 Any-Zone Logic):")
+            for km, vm in manual_metrics.items():
+                print(f"  - {km}: {vm:.2f} hours")
+                
+        except Exception as e:
+            print(f"Error calculating manual unmet hours: {e}")
+        print("-" * 50)
+
+        # 4. Generate annual time-series and method verification charts
+        print("Generating full-year validation plots and energy balances...")
+        # Passing end_row=None tells the updated function to process the entire annual dataset
+        plot_single_simulation_validation(TEST_OUTPUT_DIR, start_row=0, end_row=None)
         
     else:
         print(f"EnergyPlus failed with exit code: {simReturn}")
