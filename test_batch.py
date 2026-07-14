@@ -12,7 +12,7 @@ from src.hvac_controller import HVACController
 from src.post_analysis import extract_yearly_metrics
 
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
-IDF_FILE = os.path.join('models', '9_zones_API_fixed.idf')
+IDF_FILE = os.path.join('models', '9_zones_API_fixed - copy.idf')
 BATCH_OUTPUT_ROOT = os.path.join('output', 'mini_batch_tests')
 DATA_DIR = os.path.join('data')
 

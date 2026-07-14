@@ -142,33 +142,21 @@ def extract_yearly_metrics(output_dir):
             results["annual_fan_electricity_gj"] = df[fan_cols].sum().sum() / 1e9
 
         # --- 5. Unmet Hours (Total vs Occupied) ---
-        unmet_htg_tot = [c for c in df.columns if "Zone Heating Setpoint Not Met Time" in c]
-        unmet_clg_tot = [c for c in df.columns if "Zone Cooling Setpoint Not Met Time" in c]
-        unmet_htg_occ = [c for c in df.columns if "Zone Heating Setpoint Not Met While Occupied Time" in c]
-        unmet_clg_occ = [c for c in df.columns if "Zone Cooling Setpoint Not Met While Occupied Time" in c]
+        # 1. Dynamically extract all unique zone prefixes from the temperature columns
+        temp_cols = [c for c in df.columns if "Zone Mean Air Temperature" in c]
+        my_zones = [col.split(":")[0] for col in temp_cols]
         
-        # 1. Robust Timestep Duration Detection (Double-Maximum)
-        all_unmet_cols = unmet_htg_tot + unmet_clg_tot
-        if all_unmet_cols:
-            global_max = df[all_unmet_cols].max().max()
-            # If the building has zero unmet hours all year, fallback to 0.25 (15-min) to prevent math issues
-            timestep_duration_hr = global_max if global_max > 0.0 else 0.25
-        else:
-            timestep_duration_hr = 0.25  # Standard fallback
-
-        # 2. Total Unmet Hours (Building Level - ASHRAE 90.1 Any Zone Rule)
-        if unmet_htg_tot or unmet_clg_tot:
-            # Row-by-row check: True if the sum of unmet hours across all zones for that timestep > 0
-            any_zone_unmet_per_timestep = df[unmet_htg_tot + unmet_clg_tot].sum(axis=1) > 0.0
-            
-            # Sum the occurrences of True timesteps and convert to hours
-            results["total_unmet_hours"] = any_zone_unmet_per_timestep.sum() * timestep_duration_hr
+        # 2. Invoke the manual tracking function with a 0.5°C throttling range and 15-min steps
+        manual_comfort = calculate_unmet_hours(
+            df=df, 
+            zone_names=my_zones, 
+            throttling_range=0.5, 
+            steps_per_hour=4
+        )
         
-        # 3. Total Occupied Unmet Hours (Building Level - ASHRAE 90.1 Any Zone Rule)
-        if unmet_htg_occ or unmet_clg_occ:
-            # Row-by-row check strictly for occupied unmet columns
-            any_zone_occupied_unmet_per_timestep = df[unmet_htg_occ + unmet_clg_occ].sum(axis=1) > 0.0
-            results["total_occupied_unmet_hours"] = any_zone_occupied_unmet_per_timestep.sum() * timestep_duration_hr
+        # 3. Map the output keys directly into your surrogate dataset structure
+        results["total_unmet_hours"] = manual_comfort["manual_total_unmet_hours"]
+        results["total_occupied_unmet_hours"] = manual_comfort["manual_total_occupied_unmet_hours"]
 
     except Exception as e:
         print(f"Error parsing yearly metrics in {output_dir}: {e}")
