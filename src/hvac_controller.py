@@ -387,8 +387,9 @@ class HVACController:
 
         # 5.2 SAT Reset Fault: Fixed SAT Setpoint
         if "fixed_sat" in self.active_faults:
+            severity = self.active_faults["fixed_sat"]
             current_month = self.api.exchange.month(state)
-            sat_sp = sat_sp_reset_fault(current_month, "fixed_sat")
+            sat_sp = sat_sp_reset_fault(current_month, "fixed_sat",severity=severity)
             fault_results["sat_sp"] = {"clg_sp": sat_sp, "htg_sp": sat_sp}
 
         # 6.1 Mode of Operation Fault: Always on (AHU never shuts down)
