@@ -5,7 +5,6 @@ Validation script to test a single fault scenario and generate diagnostic plots.
 import os
 import sys
 import pandas as pd
-from contextlib import contextmanager
 import time
 
 # Link the EnergyPlus API path
