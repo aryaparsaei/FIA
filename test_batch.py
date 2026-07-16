@@ -187,7 +187,7 @@ def batch_run(EPW_FILE, IDF_FILE, fault_list_csv, output_dir, sim_data_dir):
     output_csv_path = os.path.join(sim_data_dir, 'test_batch_outputs.csv')
     
     # 1. Sample Scenarios (Modify max_concurrent_faults here to generate combinations)
-    sampled_scenarios = fault_sampling(fault_list_csv, max_concurrent_faults=1)
+    sampled_scenarios = fault_sampling(fault_list_csv, max_concurrent_faults=2)
     
     results_record = []
     
