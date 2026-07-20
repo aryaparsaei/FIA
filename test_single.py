@@ -16,7 +16,7 @@ from src.post_analysis import calculate_unmet_hours, plot_single_simulation_vali
 # Define paths
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
 # IDF_FILE = os.path.join('models', '9_zones_API_fixed.idf')
-IDF_FILE = os.path.join('models', '9_zones_API_fixed - copy.idf')
+IDF_FILE = os.path.join('models', '9_zones_API_fixed_V26-1.idf')
 TEST_OUTPUT_DIR = os.path.join('output')
 
 # 1. Setup configurations
