@@ -20,7 +20,7 @@ from src.post_analysis import extract_yearly_metrics
 
 # --- Configuration Paths ---
 EPW_FILE = os.path.join('models', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
-IDF_FILE = os.path.join('models', '9_zones_API_fixed - copy.idf')
+IDF_FILE = os.path.join('models', '9_zones_API_fixed_V26-1.idf')
 BATCH_OUTPUT_ROOT = os.path.join('output')
 DATA_DIR = os.path.join('data')
 FAULT_CSV_PATH = 'fault_manifest.csv'

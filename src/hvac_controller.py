@@ -216,6 +216,19 @@ class HVACController:
 
         control_actions['ahu_sch'] = ahu_mode
         
+        # Zone Setpoint Overrides
+        is_occupied_mode = (ahu_mode == 1)
+
+        # Establish target setpoints based on operational mode
+        target_hsp = 22.0 if is_occupied_mode else 20.0  # 18.0°C Night Setback
+        target_csp = 23.5 if is_occupied_mode else 27.0  # 27.0°C Night Setup
+
+        # Dictionary to store per-zone setpoint overrides
+        control_actions['zone_setpoints'] = {}
+
+        for zone in self.zone_names:
+            control_actions['zone_setpoints'][zone] = {'htg_sp': target_hsp,'clg_sp': target_csp}
+
         # SAT_SP Reset
         # If enabled, calculate it. If disabled, read what the IDF is doing.
         if self.baseline_conf.get('sat_reset', False):
@@ -463,6 +476,14 @@ class HVACController:
             if "clg_sch" in final_actions:
                 self.api.exchange.set_actuator_value(state, self.act_handles["system"]["clg_sch"], final_actions["clg_sch"])
             
+            # Zone Setpoint Overrides
+            if "zone_setpoints" in final_actions:
+                for zone, sp_dict in final_actions["zone_setpoints"].items():
+                    if "htg_sp" in sp_dict:
+                        self.api.exchange.set_actuator_value(state, self.act_handles["zones"][zone]["heat_sp"], sp_dict["htg_sp"])
+                    if "clg_sp" in sp_dict:
+                        self.api.exchange.set_actuator_value(state, self.act_handles["zones"][zone]["cool_sp"], sp_dict["clg_sp"])
+
             # SAT Reset
             if "sat_sp" in final_actions:
                 htg_val = final_actions["sat_sp"]['htg_sp']
