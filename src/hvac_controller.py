@@ -15,7 +15,7 @@ from src.g36_sequences import (
 from src.fault_library import (
     leaky_damper_fault, stuck_damper_fault, stuck_coil_fault, 
     no_eco_clg_fault_2, high_htg_limit_temp_fault, sat_sp_reset_fault, 
-    always_on_fault, setup_sp_fault, no_setup_fault
+    setup_sp_fault, no_setup_fault
 )
 
 class HVACController:
@@ -181,15 +181,15 @@ class HVACController:
         is_weekend = True if (day == 1 or day == 7) else False
 
         # --- 1. Occupancy Schedule ---
-        # Weekdays/Weekends: 8am-5pm (Weekends at 0.5)
+        # Weekdays/Weekends: 8am-6pm (Weekends at 0.5)
         occ_val = 0.0
-        if 8 <= hour < 17:
+        if 8 <= hour < 18:
             occ_val = 0.5 if is_weekend else 1.0
         control_actions['occ_sch'] = occ_val
 
         # --- 2. Lighting and Plugs ---
-        # 8am-5pm (Assuming 0 at night)
-        gain_val = 1.0 if (8 <= hour < 17) else 0.0
+        # 8am-6pm (Assuming 0 at night)
+        gain_val = 1.0 if (8 <= hour < 18) else 0.0
         control_actions['light_sch'] = gain_val
         control_actions['plug_sch'] = gain_val
 
@@ -212,16 +212,25 @@ class HVACController:
             for z in self.zone_names
             ]
         # Call the standalone function
-        ahu_mode = mode_of_operation(hour=hour, day=day, wk_start=6,wk_end=20, wn_start=8, wn_end=18, setup_sp=27.0, zone_temperatures=zone_temps)
-
-        control_actions['ahu_sch'] = ahu_mode
+        ahu_mode = mode_of_operation(
+            hour=hour, 
+            day=day, 
+            wk_start=8,
+            wk_end=20, 
+            wn_start=9, 
+            wn_end=18, 
+            setup_sp=27.0, 
+            zone_temperatures=zone_temps
+            )
         
-        # Zone Setpoint Overrides
-        is_occupied_mode = (ahu_mode == 1)
+        # Map G36 modes to physical AHU fan schedule (1.0 = On, 0.0 = Off)
+        # Fan runs during Occupied (1), Warm-up (2), and Setup (4)
+        control_actions['ahu_sch'] = 1.0 if ahu_mode > 0 else 0.0
+        control_actions['ahu_mode'] = ahu_mode
 
-        # Establish target setpoints based on operational mode
-        target_hsp = 22.0 if is_occupied_mode else 20.0  # 18.0°C Night Setback
-        target_csp = 23.5 if is_occupied_mode else 27.0  # 27.0°C Night Setup
+        # Zone Setpoint Overrides: Establish target setpoints based on operational mode
+        target_hsp = 22.0 if (ahu_mode == 1 or ahu_mode == 2) else 18.0  # 18.0°C Night Setback
+        target_csp = 23.5 if (ahu_mode == 1 or ahu_mode == 2) else 27.0  # 27.0°C Night Setup
 
         # Dictionary to store per-zone setpoint overrides
         control_actions['zone_setpoints'] = {}
@@ -257,8 +266,12 @@ class HVACController:
             self.last_sat_sp = new_sat_sp # Keep internal state synced
 
         # Economizer Control
-        if self.baseline_conf.get('economizer', False):
-            # --- Run Economizer Logic ---
+        # G36 Hard Rule: Outdoor air dampers must remain closed during Warm-up, Setup, and Unoccupied modes
+        if ahu_mode != 1:
+            control_actions['target_oa'] = 0.0
+
+        elif self.baseline_conf.get('economizer', False): 
+            # Only execute normal economizing and minimum ventilation if Mode is 1 (Occupied)
             oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
             rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
             mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
@@ -290,6 +303,8 @@ class HVACController:
         """Applies faults if they exist in active_faults dictionary."""
         
         fault_results = baseline_results.copy() # Start with baseline and modify as needed
+        current_mode = baseline_results.get("ahu_mode", 0)
+        
         # 1. OA Damper Leak Fault
         if "leaky_damper" in self.active_faults:
             # The value is the severity (e.g., 0.3 for 30% leak)
@@ -352,45 +367,47 @@ class HVACController:
         if "no_eco_clg" in self.active_faults:
             # Note: severity 1.0 just flags that the fault is active
             severity = self.active_faults["no_eco_clg"] 
-            
-            # Read current environmental and system variables from handles
-            oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
-            rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
-            mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
-            sat_sp = fault_results["sat_sp"]["clg_sp"] 
-            sa_flow = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sa_flow"])
-            rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3
-            
-            # Safe local fallback initializations to protect against early warmup timesteps
-            min_oa = 0.1
-            max_oa = 0.5
-            
-            # Handle autosized design variable conversions dynamically
-            if rho > 0:
-                min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s
-                max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s
+            # Only apply control logic faults during Occupied Mode (current_mode == 1)
+            if current_mode == 1:
+                # Read current environmental and system variables from handles
+                oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
+                rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
+                mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
+                sat_sp = fault_results["sat_sp"]["clg_sp"] 
+                sa_flow = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sa_flow"])
+                rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3
                 
-            # Execute the fault logic and hijack the baseline/healthy target outdoor air
-            #fault_results["target_oa"] = no_eco_clg_fault(oat, rat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) * rho
-            fault_results["target_oa"] = no_eco_clg_fault_2(oat, mat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) * rho
+                # Safe local fallback initializations to protect against early warmup timesteps
+                min_oa = 0.1
+                max_oa = 0.5
+        
+                # Handle autosized design variable conversions dynamically
+                if rho > 0:
+                    min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s
+                    max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s
+                
+                    # Execute the fault logic and hijack the baseline/healthy target outdoor air
+                    #fault_results["target_oa"] = no_eco_clg_fault(oat, rat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) * rho
+                    fault_results["target_oa"] = no_eco_clg_fault_2(oat, mat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) * rho
 
         # 4.2 State of Operation Fault: High Heating Limit Temperature Limit
         if "high_htg_limit_tmp" in self.active_faults:
             severity = self.active_faults["high_htg_limit_tmp"] # e.g., 0.40
-            
-            # Read current values from handles
-            oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
-            rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
-            mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
-            sat_sp = fault_results["sat_sp"]["clg_sp"] # assuming cooling setpoint acts as target
-            sa_flow = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sa_flow"])
-            rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3                
-            # Handle autosized vars (avoid div by zero)
-            if rho > 0:
-                min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s (Fixed minimum OA for ventilation - fixed autosized value)
-                max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s (Fixed maximum OA based on design - fixed autosized value)
-                # Call fault logic
-                fault_results["target_oa"] = high_htg_limit_temp_fault(oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow, severity) * rho
+            # Only apply control logic faults during Occupied Mode (current_mode == 1)
+            if current_mode == 1:
+                # Read current values from handles
+                oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
+                rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
+                mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
+                sat_sp = fault_results["sat_sp"]["clg_sp"] # assuming cooling setpoint acts as target
+                sa_flow = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sa_flow"])
+                rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3                
+                # Handle autosized vars (avoid div by zero)
+                if rho > 0:
+                    min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s (Fixed minimum OA for ventilation - fixed autosized value)
+                    max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s (Fixed maximum OA based on design - fixed autosized value)
+                    # Call fault logic
+                    fault_results["target_oa"] = high_htg_limit_temp_fault(oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow, severity) * rho
 
         # 5.1 SAT Reset Fault: Manual SAT Reset Override
         if "manual_sat_reset" in self.active_faults:
@@ -407,34 +424,35 @@ class HVACController:
 
         # 6.1 Mode of Operation Fault: Always on (AHU never shuts down)
         if "always_on" in self.active_faults:
-            fault_results["ahu_sch"] = always_on_fault()
+            fault_results["ahu_sch"] = 1.0 # Override to always on
 
         # 6.2 Mode of Operation Fault: No Set-Up 
         if "no_setup" in self.active_faults:
             severity = self.active_faults["no_setup"]
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
-            wk_start, wk_end = 6, 20 # Weekday occupied hours
-            wn_start, wn_end = 8, 18 # Weekend occupied hours
+            wk_start, wk_end = 8, 20 # Weekday occupied hours
+            wn_start, wn_end = 9, 18 # Weekend occupied hours
             zone_temps = [
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
                 for z in self.zone_names
             ]
-            fault_results["ahu_sch"] = no_setup_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temps, severity)
-
+            faulty_mode = no_setup_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temps, severity)
+            fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
+            
         # 6.3 Mode of Operation Fault: Improper Set-Up (AHU runs during unoccupied hours)
         if "improper_unocc_clg_sp" in self.active_faults:
             severity = self.active_faults["improper_unocc_clg_sp"]
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
-            wk_start, wk_end = 6, 20 # Weekday occupied hours
-            wn_start, wn_end = 8, 18 # Weekend occupied hours
+            wk_start, wk_end = 8, 20 # Weekday occupied hours
+            wn_start, wn_end = 9, 18 # Weekend occupied hours
             zone_temps = [
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
                 for z in self.zone_names
             ]
-            fault_results["ahu_sch"] = setup_sp_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temps, severity)
-
+            faulty_mode = setup_sp_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temps, severity)
+            fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
 
 
 

@@ -187,13 +187,6 @@ def sat_sp_reset_fault(month, reset_type = "fixed_sat", severity = 1.0):
         print(f"ERROR: Invalid reset_type '{reset_type}' passed to sat_sp_fault.")
         return sat_sp # Safe fallback
 
-def always_on_fault():
-    """
-    Fault Scenario: AHU is always on, ignoring time schedules and setup violations.
-    """
-    ahu_on = 1.0 # Always on
-    return ahu_on
-
 def setup_sp_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temperatures, severity):
     """
     Models a configuration or sensor-drift fault affecting the unoccupied setup setpoint.

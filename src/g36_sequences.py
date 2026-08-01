@@ -120,3 +120,37 @@ def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, z
             ahu_on = 1.0
 
     return ahu_on
+
+def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, zone_temperatures):
+    """
+    Determines the AHU operational mode based on G36.
+    Returns:
+        0: Unoccupied mode (AHU off, OA closed)
+        1: Occupied mode (AHU on, OA active/economizing)
+        2: Warm-up/Cooldown mode (AHU on, OA closed)
+        4: Setup mode (AHU on, OA closed)
+    """
+    is_weekend = True if (day == 1 or day == 7) else False
+    mode = 0  # Default to Unoccupied
+
+    # Establish daily schedule boundaries
+    start_time = wn_start if is_weekend else wk_start
+    end_time = wn_end if is_weekend else wk_end
+    
+    # Define Warm-up period (2 hours prior to occupancy)
+    warmup_duration = 2
+    warmup_start = start_time - warmup_duration
+
+    # 1. Evaluate Time Schedule
+    if start_time <= hour < end_time:
+        mode = 1  # Occupied
+    elif warmup_start <= hour < start_time:
+        mode = 2  # Warm-up / Cooldown
+    else:
+        # 2. Evaluate Setup Violation (Unoccupied Cooling Override)
+        if len(zone_temperatures) > 0:
+            max_zone_temp = max(zone_temperatures)
+            if max_zone_temp > setup_sp:
+                mode = 4  # Setup (Cooling required during unoccupied hours)
+
+    return mode
