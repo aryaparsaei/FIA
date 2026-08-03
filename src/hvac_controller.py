@@ -197,7 +197,7 @@ class HVACController:
         current_month = self.api.exchange.month(state)
         is_heating_season = (current_month >= 10 or current_month <= 4)
 
-        # Best Practice: Allow heating if in season OR warm-up OR any zone is too cold
+        # Allow heating if in season OR warm-up OR any zone is too cold
         any_zone_too_cold = any(self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"]) < 20.5 for z in self.zone_names)
         heating_on = 1.0 if (is_heating_season or any_zone_too_cold) else 0.0
         cooling_on = 1.0 if (5 <= current_month <= 9) else 0.0
@@ -205,7 +205,7 @@ class HVACController:
         control_actions['htg_sch'] = heating_on
         control_actions['clg_sch'] = cooling_on
 
-        # Mode of Operation
+        ############################### Mode of Operation ###############################
         # Read current temperatures to check for Setup/Setback violations
         zone_temps = [
             self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
@@ -238,7 +238,7 @@ class HVACController:
         for zone in self.zone_names:
             control_actions['zone_setpoints'][zone] = {'htg_sp': target_hsp,'clg_sp': target_csp}
 
-        # SAT_SP Reset
+        ############################### SAT_SP Reset ###############################
         # If enabled, calculate it. If disabled, read what the IDF is doing.
         if self.baseline_conf.get('sat_reset', False):
             ## Collect zone data
@@ -265,7 +265,7 @@ class HVACController:
             new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": temp_sat_sp} # Assuming same SP for heating and cooling in this case
             self.last_sat_sp = new_sat_sp # Keep internal state synced
 
-        # Economizer Control
+        ############################### Economizer Control ###############################
         # G36 Hard Rule: Outdoor air dampers must remain closed during Warm-up, Setup, and Unoccupied modes
         if ahu_mode != 1:
             control_actions['target_oa'] = 0.0

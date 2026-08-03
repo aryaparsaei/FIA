@@ -96,33 +96,6 @@ def economizer_flow_2(frz_protect_temp, oat, rat, mat, sat_sp, sa_flow, min_oa, 
 
 def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, zone_temperatures):
     """
-    Determines the AHU operational state based on time schedules
-    and night-setup temperature threshold violations.
-    day: 1=Sunday, 2=Monday... 7=Saturday
-    zone_temperatures: List of floats representing current zone temperatures
-    """
-    is_weekend = True if (day == 1 or day == 7) else False
-    ahu_on_scheduled = 0.0
-
-    # 1. Evaluate Time Schedule
-    if not is_weekend:
-        if wk_start <= hour < wk_end:
-            ahu_on_scheduled = 1.0
-    else:
-        if wn_start <= hour < wn_end:
-            ahu_on_scheduled = 1.0
-
-    # 2. Evaluate Setup Violation (Unoccupied Cooling Override)
-    ahu_on = ahu_on_scheduled
-    if ahu_on_scheduled == 0.0 and len(zone_temperatures) > 0:
-        max_zone_temp = max(zone_temperatures)
-        if max_zone_temp > setup_sp:
-            ahu_on = 1.0
-
-    return ahu_on
-
-def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, zone_temperatures):
-    """
     Determines the AHU operational mode based on G36.
     Returns:
         0: Unoccupied mode (AHU off, OA closed)
