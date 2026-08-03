@@ -179,7 +179,7 @@ def fault_sampling(fault_list_csv, max_concurrent_faults=1):
 # 3. Batch Process Orchestrator
 # ==============================================================================
 
-def batch_run(EPW_FILE, IDF_FILE, fault_list_csv, output_dir, sim_data_dir):
+def batch_run(EPW_FILE, IDF_FILE, fault_list_csv, output_dir, sim_data_dir, max_concurrent_faults=2):
     """
     Coordinates baseline execution and loops through the sampled scenarios sequentially.
     """
@@ -187,7 +187,7 @@ def batch_run(EPW_FILE, IDF_FILE, fault_list_csv, output_dir, sim_data_dir):
     output_csv_path = os.path.join(sim_data_dir, 'test_batch_outputs.csv')
     
     # 1. Sample Scenarios (Modify max_concurrent_faults here to generate combinations)
-    sampled_scenarios = fault_sampling(fault_list_csv, max_concurrent_faults=2)
+    sampled_scenarios = fault_sampling(fault_list_csv, max_concurrent_faults=max_concurrent_faults)
     
     results_record = []
     
@@ -259,7 +259,8 @@ def main():
             IDF_FILE=IDF_FILE,
             fault_list_csv=FAULT_CSV_PATH,
             output_dir=BATCH_OUTPUT_ROOT,
-            sim_data_dir=DATA_DIR
+            sim_data_dir=DATA_DIR,
+            max_concurrent_faults=1
         )
     except Exception as e:
         print(f"\n[FATAL ERROR IN PIPELINE MAIN]: {e}")
