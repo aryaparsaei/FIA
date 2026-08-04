@@ -4,7 +4,7 @@ Contains all system-level fault logic functions designed to override baseline G3
 for the Fault Impact Analysis (FIA) training dataset generation.
 """
 
-from src.g36_sequences import economizer_flow_2, mode_of_operation
+from src.g36_sequences import economizer_flow_2
 
 def leaky_damper_fault(target_oa, sa_flow, leak_ratio):
     """
@@ -108,7 +108,7 @@ def no_eco_clg_fault(oat, rat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
 
     # --- FINAL PHYSICAL CLAMPING ---
     # 1. Never go below ventilation minimum
-    # 2. Never exceed the hardware design limit (intake louver size
+    # 2. Never exceed the hardware design limit (intake louver size)
 
 def no_eco_clg_fault_2(oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
     """
@@ -145,22 +145,21 @@ def no_eco_clg_fault_2(oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
     
     return target_oa
 
-def high_htg_limit_temp_fault(oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa, severity):
+def high_htg_limit_fault(severity):
     """
-    Fault Scenario: freeze protection outdoor air temperature limit is configured too high.
-    severity (float): the higher the severity, the more restrictive the freeze protection becomes.
+    Fault Scenario: Outdoor air temperature heating limit is configured too high.
+    
+    Continuous Severity Mapping:
+    - severity == 0.0 -> Baseline freeze protection limit (-10.0 °C)
+    - severity == 1.0 -> Restrictive / High freeze protection limit (+5.0 °C)
+    - severity in (0, 1) -> Linear interpolation between -10.0 °C and +5.0 °C
     """
-    # Overwrite the frz_protect_temp based on the severity percentage 
-    if severity < 0.25:
-        frz_protect_temp = -10.0
-    elif severity < 0.50:
-        frz_protect_temp = -5.0
-    elif severity < 0.75:
-        frz_protect_temp = 0.0
-    elif severity <= 1.0:
-        frz_protect_temp = 5.0
-    # Pass the modified minimum into your standard, healthy economizer logic
-    return economizer_flow_2(frz_protect_temp, oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa)
+    # Linear continuous mapping: T = -10.0 + severity * (5.0 - (-10.0))
+    min_temp = -10.0
+    max_temp = 5.0
+    htg_limit_temp = min_temp + severity * (max_temp - min_temp)
+    # Pass the modified minimum into your the economizer logic
+    return htg_limit_temp 
 
 def sat_sp_reset_fault(month, reset_type = "fixed_sat", severity = 1.0):
     """
@@ -187,62 +186,88 @@ def sat_sp_reset_fault(month, reset_type = "fixed_sat", severity = 1.0):
         print(f"ERROR: Invalid reset_type '{reset_type}' passed to sat_sp_fault.")
         return sat_sp # Safe fallback
 
-def setup_sp_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temperatures, severity):
+def fixed_sat_sp_fault(severity):
     """
-    Models a configuration or sensor-drift fault affecting the unoccupied setup setpoint.
+    Fault Scenario: Supply Air Temperature (SAT) setpoint is overridden with a fixed constant value.
     
-    Severity Mapping:
-    - severity == 0.0: Baseline (setup_sp = 27.0 C)
-    - severity == 0.5: Aggressive / Low threshold (setup_sp = 25.0 C)
-    - severity == 1.0: Loose / High threshold (setup_sp = 30.0 C)
+    Continuous Severity Mapping:
+    - severity == 0.0 -> Mild fixed SAT setpoint (15.0 °C)
+    - severity == 1.0 -> Aggressive fixed SAT setpoint (12.0 °C)
+    - severity in (0, 1) -> Linear interpolation between 15.0 °C and 12.0 °C
     """
-    # 1. Map severity to the corresponding setup setpoint
-    if severity == 0.0:
-        setup_sp = 27.0
-    elif severity == 0.5:
-        setup_sp = 25.0
-    elif severity == 1.0:
-        setup_sp = 30.0
+    max_sat = 15.0
+    min_sat = 12.0
+    
+    # Linear continuous mapping: sat_sp = 15.0 - severity * (15.0 - 12.0)
+    sat_sp = max_sat - severity * (max_sat - min_sat)
+    
+    return sat_sp
+
+def manual_sat_reset_fault(month, severity=1.0):
+    """
+    Fault Scenario: Automatic Trim-and-Respond SAT reset is disabled and replaced 
+    with manual seasonal setpoints.
+    
+    Discrete Seasonal Mapping:
+    - Heating Season (Oct - Apr): 18.0 °C
+    - Cooling Season (May - Sep): 12.0 °C
+    """
+    # Winter months (October through April)
+    if month >= 10 or month <= 4:
+        sat_sp = 18.0
+    # Summer months (May through September)
     else:
-        # Interpolate dynamically if severity is passed as a continuous range [0, 1]
-        # Maps 0.0 -> 27.0, 0.5 -> 25.0, 1.0 -> 30.0 using a piecewise definition
-        if severity < 0.5:
-            # Scale between 27.0 and 25.0
-            setup_sp = 27.0 - (severity / 0.5) * 2.0
-        else:
-            # Scale between 25.0 and 30.0
-            setup_sp = 25.0 + ((severity - 0.5) / 0.5) * 5.0
+        sat_sp = 12.0
+        
+    return sat_sp
 
-    # 2. Re-use the core logic with the overridden setpoint
-    return mode_of_operation(hour=hour, day=day, wk_start=wk_start, wk_end=wk_end, wn_start=wn_start, wn_end=wn_end, setup_sp=setup_sp, zone_temperatures=zone_temperatures)
-
-def no_setup_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temperatures, severity):
+def no_setup_fault(severity):
     """
     Models a logic deletion fault where the unoccupied night-setup cooling override 
-    is disabled. The system strictly obeys the time schedule.
+    is disabled.
     
-    Severity Mapping:
-    - severity == 0.0: Baseline behavior (Setup override is active at 27.0 C)
-    - severity == 1.0: Fault active (Setup override is completely disabled)
+    Discrete Severity Mapping:
+    - severity < 0.5: Baseline behavior (Setup override active at 27.0 °C)
+    - severity >= 0.5: Fault active (Setup setpoint overridden to 99.0 °C to prevent activation)
+    
+    Returns:
+        setup_sp (float): The modified setup setpoint in °C
     """
     if severity >= 0.5:
-        # FAULT ACTIVE: Pass an impossibly high setup setpoint (e.g., 99 C).
-        # This guarantees max_zone_temp > setup_sp will always evaluate to False,
-        # effectively neutralizing the override block without breaking the function structure.
-        target_setup_sp = 99.0
+        # FAULT ACTIVE: Pass an impossibly high setpoint (99.0 °C)
+        # Guarantees max_zone_temp > setup_sp evaluates to False, disabling setup mode.
+        setup_sp = 99.0
     else:
-        # Baseline
-        target_setup_sp = 27.0
+        # Baseline / Fault-Free
+        setup_sp = 27.0
 
-    # Re-use the core logic with the overridden setpoint
-    return mode_of_operation(
-        hour=hour, 
-        day=day, 
-        wk_start=wk_start, 
-        wk_end=wk_end, 
-        wn_start=wn_start, 
-        wn_end=wn_end, 
-        setup_sp=target_setup_sp, 
-        zone_temperatures=zone_temperatures
-    )
+    return setup_sp
 
+def setup_sp_fault(fault_type, severity):
+    """
+    Calculates the overridden unoccupied cooling setup setpoint based on the fault direction and severity.
+    Parameters:
+        fault_type (str): "too_high" or "too_low"
+        severity (float): Continuous value in range [0.0, 1.0]
+    Returns:
+        setup_sp (float): The modified unoccupied setup setpoint in °C
+    """
+    baseline_sp = 27.0
+    
+    if fault_type == "too_high":
+        # Severity 0.0 -> 27.0 °C (Baseline)
+        # Severity 1.0 -> 30.0 °C (Loose / Delayed setup cooling)
+        max_sp = 30.0
+        setup_sp = baseline_sp + severity * (max_sp - baseline_sp)
+        
+    elif fault_type == "too_low":
+        # Severity 0.0 -> 27.0 °C (Baseline)
+        # Severity 1.0 -> 23.5 °C (Aggressive / Over-cooling during unoccupied hours)
+        min_sp = 23.5
+        setup_sp = baseline_sp - severity * (baseline_sp - min_sp)
+        
+    else:
+        # Fallback to baseline if an invalid string is passed
+        setup_sp = baseline_sp
+        
+    return setup_sp

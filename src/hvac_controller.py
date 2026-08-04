@@ -14,8 +14,8 @@ from src.g36_sequences import (
 )
 from src.fault_library import (
     leaky_damper_fault, stuck_damper_fault, stuck_coil_fault, 
-    no_eco_clg_fault_2, high_htg_limit_temp_fault, sat_sp_reset_fault, 
-    setup_sp_fault, no_setup_fault
+    no_eco_clg_fault_2, high_htg_limit_fault, sat_sp_reset_fault, 
+    fixed_sat_sp_fault, manual_sat_reset_fault, setup_sp_fault, no_setup_fault
 )
 
 class HVACController:
@@ -407,19 +407,20 @@ class HVACController:
                     min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s (Fixed minimum OA for ventilation - fixed autosized value)
                     max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s (Fixed maximum OA based on design - fixed autosized value)
                     # Call fault logic
-                    fault_results["target_oa"] = high_htg_limit_temp_fault(oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow, severity) * rho
+
+                    htg_limit_temp = high_htg_limit_fault(severity)
+                    fault_results["target_oa"] = economizer_flow_2(htg_limit_temp, oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) * rho
 
         # 5.1 SAT Reset Fault: Manual SAT Reset Override
         if "manual_sat_reset" in self.active_faults:
             current_month = self.api.exchange.month(state)
-            sat_sp = sat_sp_reset_fault(current_month, "manual_reset")
+            sat_sp = manual_sat_reset_fault(current_month)
             fault_results["sat_sp"] = {"clg_sp": sat_sp, "htg_sp": sat_sp}
 
         # 5.2 SAT Reset Fault: Fixed SAT Setpoint
         if "fixed_sat" in self.active_faults:
             severity = self.active_faults["fixed_sat"]
-            current_month = self.api.exchange.month(state)
-            sat_sp = sat_sp_reset_fault(current_month, "fixed_sat",severity=severity)
+            sat_sp = fixed_sat_sp_fault(severity)
             fault_results["sat_sp"] = {"clg_sp": sat_sp, "htg_sp": sat_sp}
 
         # 6.1 Mode of Operation Fault: Always on (AHU never shuts down)
@@ -429,6 +430,8 @@ class HVACController:
         # 6.2 Mode of Operation Fault: No Set-Up 
         if "no_setup" in self.active_faults:
             severity = self.active_faults["no_setup"]
+            faulty_setup_sp = no_setup_fault(severity) # This returns a setpoint value too high for setup, effectively disabling it
+
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
             wk_start, wk_end = 8, 20 # Weekday occupied hours
@@ -437,12 +440,17 @@ class HVACController:
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
                 for z in self.zone_names
             ]
-            faulty_mode = no_setup_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temps, severity)
+            faulty_mode = mode_of_operation(
+                hour, day, wk_start, wk_end, wn_start, wn_end, faulty_setup_sp, zone_temps
+                )
+            fault_results["ahu_mode"] = faulty_mode
             fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
             
-        # 6.3 Mode of Operation Fault: Improper Set-Up (AHU runs during unoccupied hours)
-        if "improper_unocc_clg_sp" in self.active_faults:
-            severity = self.active_faults["improper_unocc_clg_sp"]
+        # 6.3 Mode of Operation Fault: Improper Set-Up Setpoint (AHU runs during unoccupied hours)
+        if "unocc_clg_sp_too_high" in self.active_faults:
+            severity = self.active_faults["unocc_clg_sp_too_high"]
+            faulty_setup_sp = setup_sp_fault(fault_type="too_high", severity=severity)
+
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
             wk_start, wk_end = 8, 20 # Weekday occupied hours
@@ -451,7 +459,28 @@ class HVACController:
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
                 for z in self.zone_names
             ]
-            faulty_mode = setup_sp_fault(hour, day, wk_start, wk_end, wn_start, wn_end, zone_temps, severity)
+            faulty_mode = mode_of_operation(
+                hour, day, wk_start, wk_end, wn_start, wn_end, faulty_setup_sp, zone_temps
+                )
+            fault_results["ahu_mode"] = faulty_mode
+            fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
+
+        if "unocc_clg_sp_too_low" in self.active_faults:
+            severity = self.active_faults["unocc_clg_sp_too_low"]
+            faulty_setup_sp = setup_sp_fault(fault_type="too_low", severity=severity)
+
+            hour = self.api.exchange.hour(state)
+            day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
+            wk_start, wk_end = 8, 20 # Weekday occupied hours
+            wn_start, wn_end = 9, 18 # Weekend occupied hours
+            zone_temps = [
+                self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
+                for z in self.zone_names
+            ]
+            faulty_mode = mode_of_operation(
+                hour, day, wk_start, wk_end, wn_start, wn_end, faulty_setup_sp, zone_temps
+                )
+            fault_results["ahu_mode"] = faulty_mode
             fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
 
 

@@ -1,14 +1,19 @@
 !-Generator IDFEditor 1.55
 !-Option SortedOrder
+
 !-NOTE: All comments with '!-' are ignored by the IDFEditor and are generated automatically.
 !-      Use '!' comments if they need to be retained when using the IDFEditor.
+
+
 !-   ===========  ALL OBJECTS IN CLASS: VERSION ===========
 
-  Version,26.1;
+Version,
+    26.1;                    !- Version Identifier
+
 
 !-   ===========  ALL OBJECTS IN CLASS: SIMULATIONCONTROL ===========
 
-  SimulationControl,
+SimulationControl,
     Yes,                     !- Do Zone Sizing Calculation
     Yes,                     !- Do System Sizing Calculation
     No,                      !- Do Plant Sizing Calculation
@@ -17,9 +22,10 @@
     Yes,                     !- Do HVAC Sizing Simulation for Sizing Periods
     1;                       !- Maximum Number of HVAC Sizing Simulation Passes
 
+
 !-   ===========  ALL OBJECTS IN CLASS: BUILDING ===========
 
-  Building,
+Building,
     Untitled,                !- Name
     0.0,                     !- North Axis {deg}
     City,                    !- Terrain
@@ -29,13 +35,16 @@
     25,                      !- Maximum Number of Warmup Days
     ;                        !- Minimum Number of Warmup Days
 
+
 !-   ===========  ALL OBJECTS IN CLASS: TIMESTEP ===========
 
-  Timestep,4;
+Timestep,
+    4;                       !- Number of Timesteps per Hour
+
 
 !-   ===========  ALL OBJECTS IN CLASS: SIZINGPERIOD:WEATHERFILEDAYS ===========
 
-  SizingPeriod:WeatherFileDays,
+SizingPeriod:WeatherFileDays,
     heatingSizing,           !- Name
     1,                       !- Begin Month
     1,                       !- Begin Day of Month
@@ -45,7 +54,7 @@
     Yes,                     !- Use Weather File Daylight Saving Period
     Yes;                     !- Use Weather File Rain and Snow Indicators
 
-  SizingPeriod:WeatherFileDays,
+SizingPeriod:WeatherFileDays,
     coolingMonth,            !- Name
     7,                       !- Begin Month
     1,                       !- Begin Day of Month
@@ -55,9 +64,10 @@
     Yes,                     !- Use Weather File Daylight Saving Period
     Yes;                     !- Use Weather File Rain and Snow Indicators
 
+
 !-   ===========  ALL OBJECTS IN CLASS: RUNPERIOD ===========
 
-  RunPeriod,
+RunPeriod,
     runPeriod,               !- Name
     1,                       !- Begin Month
     1,                       !- Begin Day of Month
@@ -74,394 +84,586 @@
     No,                      !- Treat Weather as Actual
     Hour24;                  !- First Hour Interpolation Starting Values
 
+
 !-   ===========  ALL OBJECTS IN CLASS: RUNPERIODCONTROL:SPECIALDAYS ===========
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     New Years Day,           !- Name
     January 1,               !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Veterans Day,            !- Name
     November 11,             !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Christmas,               !- Name
     December 25,             !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Independence Day,        !- Name
     July 4,                  !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     MLK Day,                 !- Name
     3rd Monday in January,   !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Presidents Day,          !- Name
     3rd Monday in February,  !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Memorial Day,            !- Name
     Last Monday in May,      !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Labor Day,               !- Name
     1st Monday in September, !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Columbus Day,            !- Name
     2nd Monday in October,   !- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-  RunPeriodControl:SpecialDays,
+RunPeriodControl:SpecialDays,
     Thanksgiving,            !- Name
     4th Thursday in November,!- Start Date
     1,                       !- Duration {days}
     Holiday;                 !- Special Day Type
 
-!-   ===========  ALL OBJECTS IN CLASS: RUNPERIODCONTROL:DAYLIGHTSAVINGTIME ===========
-! Daylight Saving Period in US
 
-  RunPeriodControl:DaylightSavingTime,
+!-   ===========  ALL OBJECTS IN CLASS: RUNPERIODCONTROL:DAYLIGHTSAVINGTIME ===========
+
+! Daylight Saving Period in US
+RunPeriodControl:DaylightSavingTime,
     2nd Sunday in March,     !- Start Date
     1st Sunday in November;  !- End Date
 
+
 !-   ===========  ALL OBJECTS IN CLASS: SCHEDULETYPELIMITS ===========
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     Any Number;              !- Name
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     Fraction,                !- Name
     0.0,                     !- Lower Limit Value
     1.0,                     !- Upper Limit Value
     CONTINUOUS;              !- Numeric Type
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     Temperature,             !- Name
     -60,                     !- Lower Limit Value
     200,                     !- Upper Limit Value
     CONTINUOUS;              !- Numeric Type
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     On/Off,                  !- Name
     0,                       !- Lower Limit Value
     1,                       !- Upper Limit Value
     DISCRETE;                !- Numeric Type
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     Control Type,            !- Name
     0,                       !- Lower Limit Value
     4,                       !- Upper Limit Value
     DISCRETE;                !- Numeric Type
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     Humidity,                !- Name
     10,                      !- Lower Limit Value
     90,                      !- Upper Limit Value
     CONTINUOUS;              !- Numeric Type
 
-  ScheduleTypeLimits,
+ScheduleTypeLimits,
     Number;                  !- Name
+
 
 !-   ===========  ALL OBJECTS IN CLASS: SCHEDULE:COMPACT ===========
 
-  Schedule:Compact,
+Schedule:Compact,
     Office Lights Schedule,  !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: Weekdays,           !- Field 2
-    Until: 05:00,0.05,       !- Field 3
-    Until: 07:00,0.1,        !- Field 5
-    Until: 08:00,0.3,        !- Field 7
-    Until: 17:00,0.9,        !- Field 9
-    Until: 18:00,0.5,        !- Field 11
-    Until: 20:00,0.3,        !- Field 13
-    Until: 22:00,0.2,        !- Field 15
-    Until: 23:00,0.1,        !- Field 17
-    Until: 24:00,0.05,       !- Field 19
+    Until: 05:00,            !- Field 3
+    0.05,                    !- Field 4
+    Until: 07:00,            !- Field 5
+    0.1,                     !- Field 6
+    Until: 08:00,            !- Field 7
+    0.3,                     !- Field 8
+    Until: 17:00,            !- Field 9
+    0.9,                     !- Field 10
+    Until: 18:00,            !- Field 11
+    0.5,                     !- Field 12
+    Until: 20:00,            !- Field 13
+    0.3,                     !- Field 14
+    Until: 22:00,            !- Field 15
+    0.2,                     !- Field 16
+    Until: 23:00,            !- Field 17
+    0.1,                     !- Field 18
+    Until: 24:00,            !- Field 19
+    0.05,                    !- Field 20
     For: SummerDesignDay,    !- Field 21
-    Until: 24:00,1.0,        !- Field 22
+    Until: 24:00,            !- Field 22
+    1.0,                     !- Field 23
     For: Saturday,           !- Field 24
-    Until: 06:00,0.05,       !- Field 25
-    Until: 08:00,0.1,        !- Field 27
-    Until: 12:00,0.3,        !- Field 29
-    Until: 17:00,0.15,       !- Field 31
-    Until: 24:00,0.05,       !- Field 33
+    Until: 06:00,            !- Field 25
+    0.05,                    !- Field 26
+    Until: 08:00,            !- Field 27
+    0.1,                     !- Field 28
+    Until: 12:00,            !- Field 29
+    0.3,                     !- Field 30
+    Until: 17:00,            !- Field 31
+    0.15,                    !- Field 32
+    Until: 24:00,            !- Field 33
+    0.05,                    !- Field 34
     For: WinterDesignDay,    !- Field 35
-    Until: 24:00,0.0,        !- Field 36
-    For: Sunday Holidays AllOtherDays, !- Field 38
-    Until: 24:00,0.05;       !- Field 39
+    Until: 24:00,            !- Field 36
+    0.0,                     !- Field 37
+    For: Sunday Holidays AllOtherDays,  !- Field 38
+    Until: 24:00,            !- Field 39
+    0.05;                    !- Field 40
 
-  Schedule:Compact,
+Schedule:Compact,
     Office Equipment Schedule,  !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: Weekdays,           !- Field 2
-    Until: 08:00,0.40,       !- Field 3
-    Until: 12:00,0.90,       !- Field 5
-    Until: 13:00,0.80,       !- Field 7
-    Until: 17:00,0.90,       !- Field 9
-    Until: 18:00,0.50,       !- Field 11
-    Until: 24:00,0.40,       !- Field 13
+    Until: 08:00,            !- Field 3
+    0.40,                    !- Field 4
+    Until: 12:00,            !- Field 5
+    0.90,                    !- Field 6
+    Until: 13:00,            !- Field 7
+    0.80,                    !- Field 8
+    Until: 17:00,            !- Field 9
+    0.90,                    !- Field 10
+    Until: 18:00,            !- Field 11
+    0.50,                    !- Field 12
+    Until: 24:00,            !- Field 13
+    0.40,                    !- Field 14
     For: SummerDesignDay,    !- Field 15
-    Until: 24:00,1.0,        !- Field 16
+    Until: 24:00,            !- Field 16
+    1.0,                     !- Field 17
     For: Saturday,           !- Field 18
-    Until: 06:00,0.30,       !- Field 19
-    Until: 08:00,0.4,        !- Field 21
-    Until: 12:00,0.5,        !- Field 23
-    Until: 17:00,0.35,       !- Field 25
-    Until: 24:00,0.30,       !- Field 27
+    Until: 06:00,            !- Field 19
+    0.30,                    !- Field 20
+    Until: 08:00,            !- Field 21
+    0.4,                     !- Field 22
+    Until: 12:00,            !- Field 23
+    0.5,                     !- Field 24
+    Until: 17:00,            !- Field 25
+    0.35,                    !- Field 26
+    Until: 24:00,            !- Field 27
+    0.30,                    !- Field 28
     For: WinterDesignDay,    !- Field 29
-    Until: 24:00,0.0,        !- Field 30
-    For: Sunday Holidays AllOtherDays, !- Field 32
-    Until: 24:00,0.30;       !- Field 33
+    Until: 24:00,            !- Field 30
+    0.0,                     !- Field 31
+    For: Sunday Holidays AllOtherDays,  !- Field 32
+    Until: 24:00,            !- Field 33
+    0.30;                    !- Field 34
 
-  Schedule:Compact,
+Schedule:Compact,
     Office Occupancy Schedule,  !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: Weekdays,           !- Field 2
-    Until: 06:00,0.0,        !- Field 3
-    Until: 07:00,0.1,        !- Field 5
-    Until: 08:00,0.2,        !- Field 7
-    Until: 12:00,0.95,       !- Field 9
-    Until: 13:00,0.5,        !- Field 11
-    Until: 17:00,0.95,       !- Field 13
-    Until: 18:00,0.3,        !- Field 15
-    Until: 20:00,0.1,        !- Field 17
-    Until: 24:00,0.05,       !- Field 19
+    Until: 06:00,            !- Field 3
+    0.0,                     !- Field 4
+    Until: 07:00,            !- Field 5
+    0.1,                     !- Field 6
+    Until: 08:00,            !- Field 7
+    0.2,                     !- Field 8
+    Until: 12:00,            !- Field 9
+    0.95,                    !- Field 10
+    Until: 13:00,            !- Field 11
+    0.5,                     !- Field 12
+    Until: 17:00,            !- Field 13
+    0.95,                    !- Field 14
+    Until: 18:00,            !- Field 15
+    0.3,                     !- Field 16
+    Until: 20:00,            !- Field 17
+    0.1,                     !- Field 18
+    Until: 24:00,            !- Field 19
+    0.05,                    !- Field 20
     For: SummerDesignDay,    !- Field 21
-    Until: 06:00,0.0,        !- Field 22
-    Until: 22:00,1.0,        !- Field 24
-    Until: 24:00,0.05,       !- Field 26
+    Until: 06:00,            !- Field 22
+    0.0,                     !- Field 23
+    Until: 22:00,            !- Field 24
+    1.0,                     !- Field 25
+    Until: 24:00,            !- Field 26
+    0.05,                    !- Field 27
     For: Saturday,           !- Field 28
-    Until: 06:00,0.0,        !- Field 29
-    Until: 08:00,0.1,        !- Field 31
-    Until: 12:00,0.3,        !- Field 33
-    Until: 17:00,0.1,        !- Field 35
-    Until: 19:00,0.0,        !- Field 37
-    Until: 24:00,0.0,        !- Field 39
+    Until: 06:00,            !- Field 29
+    0.0,                     !- Field 30
+    Until: 08:00,            !- Field 31
+    0.1,                     !- Field 32
+    Until: 12:00,            !- Field 33
+    0.3,                     !- Field 34
+    Until: 17:00,            !- Field 35
+    0.1,                     !- Field 36
+    Until: 19:00,            !- Field 37
+    0.0,                     !- Field 38
+    Until: 24:00,            !- Field 39
+    0.0,                     !- Field 40
     For: WinterDesignDay,    !- Field 41
-    Until: 24:00,0.0,        !- Field 42
-    For: Sunday Holidays AllOtherDays, !- Field 44
-    Until: 06:00,0.0,        !- Field 45
-    Until: 18:00,0.0,        !- Field 47
-    Until: 24:00,0.0;        !- Field 49
+    Until: 24:00,            !- Field 42
+    0.0,                     !- Field 43
+    For: Sunday Holidays AllOtherDays,  !- Field 44
+    Until: 06:00,            !- Field 45
+    0.0,                     !- Field 46
+    Until: 18:00,            !- Field 47
+    0.0,                     !- Field 48
+    Until: 24:00,            !- Field 49
+    0.0;                     !- Field 50
 
-  Schedule:Compact,
+Schedule:Compact,
     Infiltration Schedule,   !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
-    For: Weekdays SummerDesignDay, !- Field 2
-    Until: 06:00,1.0,        !- Field 3
-    Until: 22:00,0.0,        !- Field 5
-    Until: 24:00,1.0,        !- Field 7
-    For: Saturday WinterDesignDay, !- Field 9
-    Until: 06:00,1.0,        !- Field 10
-    Until: 18:00,0.0,        !- Field 12
-    Until: 24:00,1.0,        !- Field 14
-    For: Sunday Holidays AllOtherDays, !- Field 16
-    Until: 24:00,1.0;        !- Field 17
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    1.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    0.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    1.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    1.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    0.0,                     !- Field 13
+    Until: 24:00,            !- Field 14
+    1.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    1.0;                     !- Field 18
 
-  Schedule:Compact,
+Schedule:Compact,
     Infiltration Half On Schedule,  !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
-    For: Weekdays SummerDesignDay, !- Field 2
-    Until: 06:00,1.0,        !- Field 3
-    Until: 22:00,0.5,        !- Field 5
-    Until: 24:00,1.0,        !- Field 7
-    For: Saturday WinterDesignDay, !- Field 9
-    Until: 06:00,1.0,        !- Field 10
-    Until: 18:00,0.5,        !- Field 12
-    Until: 24:00,1.0,        !- Field 14
-    For: Sunday Holidays AllOtherDays, !- Field 16
-    Until: 24:00,1.0;        !- Field 17
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    1.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    0.5,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    1.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    1.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    0.5,                     !- Field 13
+    Until: 24:00,            !- Field 14
+    1.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    1.0;                     !- Field 18
 
-  Schedule:Compact,
+Schedule:Compact,
     Infiltration Quarter On Schedule,  !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
-    For: Weekdays SummerDesignDay, !- Field 2
-    Until: 06:00,1.0,        !- Field 3
-    Until: 22:00,0.25,       !- Field 5
-    Until: 24:00,1.0,        !- Field 7
-    For: Saturday WinterDesignDay, !- Field 9
-    Until: 06:00,1.0,        !- Field 10
-    Until: 18:00,0.25,       !- Field 12
-    Until: 24:00,1.0,        !- Field 14
-    For: Sunday Holidays AllOtherDays, !- Field 16
-    Until: 24:00,1.0;        !- Field 17
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    1.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    0.25,                    !- Field 6
+    Until: 24:00,            !- Field 7
+    1.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    1.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    0.25,                    !- Field 13
+    Until: 24:00,            !- Field 14
+    1.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    1.0;                     !- Field 18
 
-  Schedule:Compact,
+Schedule:Compact,
     Hours of Operation Schedule,  !- Name
     On/Off,                  !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
-    For: Weekdays SummerDesignDay, !- Field 2
-    Until: 06:00,0.0,        !- Field 3
-    Until: 22:00,1.0,        !- Field 5
-    Until: 24:00,0.0,        !- Field 7
-    For: Saturday WinterDesignDay, !- Field 9
-    Until: 06:00,0.0,        !- Field 10
-    Until: 18:00,1.0,        !- Field 12
-    Until: 24:00,0.0,        !- Field 14
-    For: Sunday Holidays AllOtherDays, !- Field 16
-    Until: 24:00,0.0;        !- Field 17
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    0.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    1.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    0.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    0.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    1.0,                     !- Field 13
+    Until: 24:00,            !- Field 14
+    0.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    0.0;                     !- Field 18
 
-  Schedule:Compact,
+Schedule:Compact,
     Always On,               !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: AllDays,            !- Field 2
-    Until: 24:00,1.0;        !- Field 3
+    Until: 24:00,            !- Field 3
+    1.0;                     !- Field 4
 
-  Schedule:Compact,
+Schedule:Compact,
     Always Off,              !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: AllDays,            !- Field 2
-    Until: 24:00,0.0;        !- Field 3
+    Until: 24:00,            !- Field 3
+    0.0;                     !- Field 4
 
-  Schedule:Compact,
+Schedule:Compact,
     Heating Setpoint Schedule,  !- Name
     Temperature,             !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: Weekdays,           !- Field 2
-    Until: 05:00,15.6,       !- Field 3
-    Until: 19:00,21.0,       !- Field 5
-    Until: 24:00,15.6,       !- Field 7
+    Until: 05:00,            !- Field 3
+    15.6,                    !- Field 4
+    Until: 19:00,            !- Field 5
+    21.0,                    !- Field 6
+    Until: 24:00,            !- Field 7
+    15.6,                    !- Field 8
     For SummerDesignDay,     !- Field 9
-    Until: 24:00,15.6,       !- Field 10
+    Until: 24:00,            !- Field 10
+    15.6,                    !- Field 11
     For: Saturday,           !- Field 12
-    Until: 06:00,15.6,       !- Field 13
-    Until: 17:00,21.0,       !- Field 15
-    Until: 24:00,15.6,       !- Field 17
+    Until: 06:00,            !- Field 13
+    15.6,                    !- Field 14
+    Until: 17:00,            !- Field 15
+    21.0,                    !- Field 16
+    Until: 24:00,            !- Field 17
+    15.6,                    !- Field 18
     For: WinterDesignDay,    !- Field 19
-    Until: 24:00,21.0,       !- Field 20
-    For: Sunday Holidays AllOtherDays, !- Field 22
-    Until: 24:00,15.6;       !- Field 23
+    Until: 24:00,            !- Field 20
+    21.0,                    !- Field 21
+    For: Sunday Holidays AllOtherDays,  !- Field 22
+    Until: 24:00,            !- Field 23
+    15.6;                    !- Field 24
 
-  Schedule:Compact,
+Schedule:Compact,
     Cooling Setpoint Schedule,  !- Name
     Temperature,             !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
-    For: Weekdays SummerDesignDay, !- Field 2
-    Until: 06:00,30.0,       !- Field 3
-    Until: 22:00,24.0,       !- Field 5
-    Until: 24:00,30.0,       !- Field 7
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    30.0,                    !- Field 4
+    Until: 22:00,            !- Field 5
+    24.0,                    !- Field 6
+    Until: 24:00,            !- Field 7
+    30.0,                    !- Field 8
     For: Saturday,           !- Field 9
-    Until: 06:00,30.0,       !- Field 10
-    Until: 18:00,24.0,       !- Field 12
-    Until: 24:00,30.0,       !- Field 14
+    Until: 06:00,            !- Field 10
+    30.0,                    !- Field 11
+    Until: 18:00,            !- Field 12
+    24.0,                    !- Field 13
+    Until: 24:00,            !- Field 14
+    30.0,                    !- Field 15
     For WinterDesignDay,     !- Field 16
-    Until: 24:00,30.0,       !- Field 17
-    For: Sunday Holidays AllOtherDays, !- Field 19
-    Until: 24:00,30.0;       !- Field 20
+    Until: 24:00,            !- Field 17
+    30.0,                    !- Field 18
+    For: Sunday Holidays AllOtherDays,  !- Field 19
+    Until: 24:00,            !- Field 20
+    30.0;                    !- Field 21
 
-  Schedule:Compact,
+Schedule:Compact,
     Office Activity Schedule,!- Name
     Any Number,              !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: AllDays,            !- Field 2
-    Until: 24:00,120.;       !- Field 3
+    Until: 24:00,            !- Field 3
+    120.;                    !- Field 4
 
-  Schedule:Compact,
+Schedule:Compact,
     Office Work Eff. Schedule,  !- Name
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
     For: AllDays,            !- Field 2
-    Until: 24:00,0.0;        !- Field 3
+    Until: 24:00,            !- Field 3
+    0.0;                     !- Field 4
 
-  Schedule:Compact,
+Schedule:Compact,
     Office Clothing Schedule,!- Name
     Any Number,              !- Schedule Type Limits Name
     Through: 04/30,          !- Field 1
     For: AllDays,            !- Field 2
-    Until: 24:00,1.0,        !- Field 3
+    Until: 24:00,            !- Field 3
+    1.0,                     !- Field 4
     Through: 09/30,          !- Field 5
     For: AllDays,            !- Field 6
-    Until: 24:00,0.5,        !- Field 7
+    Until: 24:00,            !- Field 7
+    0.5,                     !- Field 8
     Through: 12/31,          !- Field 9
     For: AllDays,            !- Field 10
-    Until: 24:00,1.0;        !- Field 11
+    Until: 24:00,            !- Field 11
+    1.0;                     !- Field 12
+
 
 !-   ===========  ALL OBJECTS IN CLASS: SCHEDULE:CONSTANT ===========
 
-  Schedule:Constant,heatingSch,Any Number,1;
+Schedule:Constant,
+    heatingSch,              !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
 
-  Schedule:Constant,coolingSch,Any Number,1;
+Schedule:Constant,
+    coolingSch,              !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
 
-  Schedule:Constant,AHUSch,Any Number,1;
+Schedule:Constant,
+    AHUSch,                  !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
 
-  Schedule:Constant,thermostat_c_S,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_S,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_S,Any Number,22;
+Schedule:Constant,
+    thermostat_h_S,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,occupancy,Any Number,1;
+Schedule:Constant,
+    occupancy,               !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
 
-  Schedule:Constant,SAT_SP_h,Any Number,18;
+Schedule:Constant,
+    SAT_SP_h,                !- Name
+    Any Number,              !- Schedule Type Limits Name
+    18;                      !- Hourly Value
 
-  Schedule:Constant,SAT_SP_c,Any Number,12.8;
+Schedule:Constant,
+    SAT_SP_c,                !- Name
+    Any Number,              !- Schedule Type Limits Name
+    12.8;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_c_SE,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_SE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_SE,Any Number,22;
+Schedule:Constant,
+    thermostat_h_SE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_SW,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_SW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_SW,Any Number,22;
+Schedule:Constant,
+    thermostat_h_SW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_N,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_N,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_N,Any Number,22;
+Schedule:Constant,
+    thermostat_h_N,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_NE,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_NE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_NE,Any Number,22;
+Schedule:Constant,
+    thermostat_h_NE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_NW,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_NW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_NW,Any Number,22;
+Schedule:Constant,
+    thermostat_h_NW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_W,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_W,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_W,Any Number,22;
+Schedule:Constant,
+    thermostat_h_W,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_E,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_E,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_E,Any Number,22;
+Schedule:Constant,
+    thermostat_h_E,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,thermostat_c_C,Any Number,23.5;
+Schedule:Constant,
+    thermostat_c_C,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
 
-  Schedule:Constant,thermostat_h_C,Any Number,22;
+Schedule:Constant,
+    thermostat_h_C,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
 
-  Schedule:Constant,lightSch,Fraction,1;
+Schedule:Constant,
+    lightSch,                !- Name
+    Fraction,                !- Schedule Type Limits Name
+    1;                       !- Hourly Value
 
-  Schedule:Constant,plugSch,Fraction,1;
+Schedule:Constant,
+    plugSch,                 !- Name
+    Fraction,                !- Schedule Type Limits Name
+    1;                       !- Hourly Value
 
-  Schedule:Constant,minOA_Sch,Any Number,1;
+Schedule:Constant,
+    minOA_Sch,               !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
 
 !-   ===========  ALL OBJECTS IN CLASS: MATERIAL ===========
 
-  Material,
+Material,
     F08 Metal surface,       !- Name
     Smooth,                  !- Roughness
     0.0008,                  !- Thickness {m}
@@ -469,7 +671,7 @@
     7824,                    !- Density {kg/m3}
     500;                     !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     I01 25mm insulation board,  !- Name
     MediumRough,             !- Roughness
     0.0254,                  !- Thickness {m}
@@ -477,7 +679,7 @@
     43,                      !- Density {kg/m3}
     1210;                    !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     I02 50mm insulation board,  !- Name
     MediumRough,             !- Roughness
     0.1215,                  !- Thickness {m}
@@ -485,7 +687,7 @@
     43,                      !- Density {kg/m3}
     1210;                    !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     G01a 19mm gypsum board,  !- Name
     MediumSmooth,            !- Roughness
     0.019,                   !- Thickness {m}
@@ -493,7 +695,7 @@
     800,                     !- Density {kg/m3}
     1090;                    !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     M11 100mm lightweight concrete,  !- Name
     MediumRough,             !- Roughness
     0.1016,                  !- Thickness {m}
@@ -501,7 +703,7 @@
     1280,                    !- Density {kg/m3}
     840;                     !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     F16 Acoustic tile,       !- Name
     MediumSmooth,            !- Roughness
     0.0191,                  !- Thickness {m}
@@ -509,7 +711,7 @@
     368,                     !- Density {kg/m3}
     590;                     !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     M01 100mm brick,         !- Name
     MediumRough,             !- Roughness
     0.1016,                  !- Thickness {m}
@@ -517,7 +719,7 @@
     1920,                    !- Density {kg/m3}
     790;                     !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     M15 200mm heavyweight concrete,  !- Name
     MediumRough,             !- Roughness
     0.2032,                  !- Thickness {m}
@@ -525,7 +727,7 @@
     2240,                    !- Density {kg/m3}
     900;                     !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     M05 200mm concrete block,!- Name
     MediumRough,             !- Roughness
     0.2032,                  !- Thickness {m}
@@ -533,7 +735,7 @@
     800,                     !- Density {kg/m3}
     920;                     !- Specific Heat {J/kg-K}
 
-  Material,
+Material,
     G05 25mm wood,           !- Name
     MediumSmooth,            !- Roughness
     0.0254,                  !- Thickness {m}
@@ -541,26 +743,29 @@
     608,                     !- Density {kg/m3}
     1630;                    !- Specific Heat {J/kg-K}
 
+
 !-   ===========  ALL OBJECTS IN CLASS: MATERIAL:AIRGAP ===========
 
-  Material:AirGap,
+Material:AirGap,
     F04 Wall air space resistance,  !- Name
     0.15;                    !- Thermal Resistance {m2-K/W}
 
-  Material:AirGap,
+Material:AirGap,
     F05 Ceiling air space resistance,  !- Name
     0.18;                    !- Thermal Resistance {m2-K/W}
 
+
 !-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:SIMPLEGLAZINGSYSTEM ===========
 
-  WindowMaterial:SimpleGlazingSystem,
+WindowMaterial:SimpleGlazingSystem,
     simpleWindow,            !- Name
     2,                       !- U-Factor {W/m2-K}
     0.5;                     !- Solar Heat Gain Coefficient
 
+
 !-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:GLAZING ===========
 
-  WindowMaterial:Glazing,
+WindowMaterial:Glazing,
     Clear 3mm,               !- Name
     SpectralAverage,         !- Optical Data Type
     ,                        !- Window Glass Spectral Data Set Name
@@ -576,27 +781,29 @@
     0.84,                    !- Back Side Infrared Hemispherical Emissivity
     0.9;                     !- Conductivity {W/m-K}
 
+
 !-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:GAS ===========
 
-  WindowMaterial:Gas,
+WindowMaterial:Gas,
     Air 13mm,                !- Name
     Air,                     !- Gas Type
     0.0127;                  !- Thickness {m}
 
+
 !-   ===========  ALL OBJECTS IN CLASS: CONSTRUCTION ===========
 
-  Construction,
+Construction,
     Exterior Floor,          !- Name
     I02 50mm insulation board,  !- Outside Layer
     M15 200mm heavyweight concrete;  !- Layer 2
 
-  Construction,
+Construction,
     Interior Floor,          !- Name
     F16 Acoustic tile,       !- Outside Layer
     F05 Ceiling air space resistance,  !- Layer 2
     M11 100mm lightweight concrete;  !- Layer 3
 
-  Construction,
+Construction,
     Exterior Wall,           !- Name
     M01 100mm brick,         !- Outside Layer
     M15 200mm heavyweight concrete,  !- Layer 2
@@ -604,51 +811,53 @@
     F04 Wall air space resistance,  !- Layer 4
     G01a 19mm gypsum board;  !- Layer 5
 
-  Construction,
+Construction,
     Interior Wall,           !- Name
     G01a 19mm gypsum board,  !- Outside Layer
     F04 Wall air space resistance,  !- Layer 2
     G01a 19mm gypsum board;  !- Layer 3
 
-  Construction,
+Construction,
     Exterior Roof,           !- Name
     M11 100mm lightweight concrete,  !- Outside Layer
     F05 Ceiling air space resistance,  !- Layer 2
     F16 Acoustic tile;       !- Layer 3
 
-  Construction,
+Construction,
     Interior Ceiling,        !- Name
     M11 100mm lightweight concrete,  !- Outside Layer
     F05 Ceiling air space resistance,  !- Layer 2
     F16 Acoustic tile;       !- Layer 3
 
-  Construction,
+Construction,
     Exterior Window,         !- Name
     simpleWindow;            !- Outside Layer
 
-  Construction,
+Construction,
     Interior Window,         !- Name
     Clear 3mm;               !- Outside Layer
 
-  Construction,
+Construction,
     Exterior Door,           !- Name
     F08 Metal surface,       !- Outside Layer
     I01 25mm insulation board;  !- Layer 2
 
-  Construction,
+Construction,
     Interior Door,           !- Name
     G05 25mm wood;           !- Outside Layer
 
+
 !-   ===========  ALL OBJECTS IN CLASS: GLOBALGEOMETRYRULES ===========
 
-  GlobalGeometryRules,
+GlobalGeometryRules,
     UpperLeftCorner,         !- Starting Vertex Position
     Counterclockwise,        !- Vertex Entry Direction
     Relative;                !- Coordinate System
 
+
 !-   ===========  ALL OBJECTS IN CLASS: ZONE ===========
 
-  Zone,
+Zone,
     southWest,               !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -657,7 +866,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     south,                   !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -666,7 +875,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     southEast,               !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -675,7 +884,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     core,                    !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -684,7 +893,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     east,                    !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -693,7 +902,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     northEast,               !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -702,7 +911,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     north,                   !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -711,7 +920,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     west,                    !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -720,7 +929,7 @@
     ,                        !- Type
     1;                       !- Multiplier
 
-  Zone,
+Zone,
     northWest,               !- Name
     0.0,                     !- Direction of Relative North {deg}
     0.0,                     !- X Origin {m}
@@ -729,9 +938,10 @@
     ,                        !- Type
     1;                       !- Multiplier
 
+
 !-   ===========  ALL OBJECTS IN CLASS: ZONELIST ===========
 
-  ZoneList,
+ZoneList,
     allZones,                !- Name
     southWest,               !- Zone 1 Name
     south,                   !- Zone 2 Name
@@ -743,7 +953,7 @@
     west,                    !- Zone 8 Name
     northWest;               !- Zone 9 Name
 
-  ZoneList,
+ZoneList,
     perZones,                !- Name
     southWest,               !- Zone 1 Name
     south,                   !- Zone 2 Name
@@ -754,9 +964,10 @@
     west,                    !- Zone 7 Name
     northWest;               !- Zone 8 Name
 
+
 !-   ===========  ALL OBJECTS IN CLASS: BUILDINGSURFACE:DETAILED ===========
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     4DC48F,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -768,12 +979,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,4,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     9EEC6C,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -785,12 +1004,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,0.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     9413D6,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -802,12 +1029,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     57EA61,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -819,12 +1054,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     50E81D,                  !- Name
     Roof,                    !- Surface Type
     Exterior Roof,           !- Construction Name
@@ -836,12 +1079,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     2CE9ED,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -853,12 +1104,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,0.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     57BB81,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -870,12 +1129,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,4,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     9D68BB,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -887,12 +1154,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     9C9C64,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -904,12 +1179,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,0.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     23ECC0,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -921,12 +1204,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,0.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     A8971B,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -938,12 +1229,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     736A53,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -955,12 +1254,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     D4BDF5,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -972,12 +1279,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,4,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     C7F770,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -989,12 +1304,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     35B430,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1006,12 +1329,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,0.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     2B7E30,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1023,12 +1354,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,0.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     29AF37,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1040,12 +1379,20 @@
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     DE5FCD,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1057,12 +1404,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,0.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,0.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     269A12,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -1074,12 +1429,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,11,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     956509,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -1091,12 +1454,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     A7425A,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1108,12 +1479,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     A50CFB,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1125,12 +1504,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     ADB240,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1142,12 +1529,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     15BE36,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1159,12 +1554,20 @@
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     5C7607,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -1176,12 +1579,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,11,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     428E76,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -1193,12 +1604,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     812086,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1210,12 +1629,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     DB49B0,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1227,12 +1654,20 @@
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     644254,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1244,12 +1679,20 @@
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     1F6164,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1261,12 +1704,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     47F3D7,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -1278,12 +1729,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,15.000000000000,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     34A308,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -1295,12 +1754,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     1F303D,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1312,12 +1779,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     D7E31B,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1329,12 +1804,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     E2290C,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1346,12 +1829,20 @@
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     51FD4C,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1363,12 +1854,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     2FF84C,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -1380,12 +1879,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,15.000000000000,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     B0FF23,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -1397,12 +1904,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     28EF27,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1414,12 +1929,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     223E2A,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1431,12 +1954,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     E9ABFB,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1448,12 +1979,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     A62979,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1465,12 +2004,20 @@
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    11,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    11,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    11,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     313383,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -1482,12 +2029,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,11,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     9BD86D,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -1499,12 +2054,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     9C6079,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1516,12 +2079,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     CC8CE4,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1533,12 +2104,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,4,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,4,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     8C4BE8,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1550,12 +2129,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     E21471,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1567,12 +2154,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,4,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,4,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     922E83,                  !- Name
     Floor,                   !- Surface Type
     Interior Floor,          !- Construction Name
@@ -1584,12 +2179,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,15.000000000000,0.000000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     3BC55C,                  !- Name
     Roof,                    !- Surface Type
     Interior Ceiling,        !- Construction Name
@@ -1601,12 +2204,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     976945,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1618,12 +2229,20 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     1243A9,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1635,12 +2254,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,11,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,11,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     39A078,                  !- Name
     Wall,                    !- Surface Type
     Exterior Wall,           !- Construction Name
@@ -1652,12 +2279,20 @@
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,15.000000000000,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  BuildingSurface:Detailed,
+BuildingSurface:Detailed,
     3BA44C,                  !- Name
     Wall,                    !- Surface Type
     Interior Wall,           !- Construction Name
@@ -1669,14 +2304,23 @@
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,11,3.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    4,11,0.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    4,15.000000000000,0.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    4,15.000000000000,3.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
 
 !-   ===========  ALL OBJECTS IN CLASS: FENESTRATIONSURFACE:DETAILED ===========
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     87D9EC,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1686,12 +2330,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    1.000000000000,0.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    1.000000000000,0.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    3,0.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    3,0.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    1.000000000000,          !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    1.000000000000,          !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    3,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    3,                       !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     72F089,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1701,12 +2353,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    6.000000000000,0.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    6.000000000000,0.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    9.000000000000,0.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    9.000000000000,0.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    6.000000000000,          !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    6.000000000000,          !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    9.000000000000,          !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    9.000000000000,          !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     6E2437,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1716,12 +2376,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    12,0.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    12,0.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    14.000000000000,0.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    14.000000000000,0.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    12,                      !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    12,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    14.000000000000,         !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    14.000000000000,         !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     FF2C82,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1731,12 +2399,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    15.000000000000,6.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,6.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,9.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,9.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    6.000000000000,          !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    6.000000000000,          !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    9.000000000000,          !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    9.000000000000,          !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     9BDB24,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1746,12 +2422,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    15.000000000000,12,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,12,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,14.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,14.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    12,                      !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    12,                      !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    14.000000000000,         !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    14.000000000000,         !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     B5D543,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1761,12 +2445,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    0.000000000000,3,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,3,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,1.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,1.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    3,                       !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    3,                       !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    1.000000000000,          !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    1.000000000000,          !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     77C5AD,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1776,12 +2468,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    0.000000000000,9.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,9.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,6.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,6.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    9.000000000000,          !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    9.000000000000,          !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    6.000000000000,          !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    6.000000000000,          !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     E79456,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1791,12 +2491,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    0.000000000000,14.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    0.000000000000,14.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    0.000000000000,12,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    0.000000000000,12,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    14.000000000000,         !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    14.000000000000,         !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    12,                      !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    12,                      !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     704EC2,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1806,12 +2514,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    15.000000000000,1.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    15.000000000000,1.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    15.000000000000,3,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    15.000000000000,3,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    1.000000000000,          !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    1.000000000000,          !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    3,                       !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    3,                       !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     8063A7,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1821,12 +2537,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    14.000000000000,15.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    14.000000000000,15.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    12,15.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    12,15.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    14.000000000000,         !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    14.000000000000,         !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    12,                      !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    12,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     143FF9,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1836,12 +2560,20 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    9.000000000000,15.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    9.000000000000,15.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    6.000000000000,15.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    6.000000000000,15.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    9.000000000000,          !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    9.000000000000,          !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    6.000000000000,          !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    6.000000000000,          !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
 
-  FenestrationSurface:Detailed,
+FenestrationSurface:Detailed,
     1D9C77,                  !- Name
     Window,                  !- Surface Type
     Exterior Window,         !- Construction Name
@@ -1851,14 +2583,23 @@
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    3,15.000000000000,2.500000000000,  !- X,Y,Z ==> Vertex 1 {m}
-    3,15.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 2 {m}
-    1.000000000000,15.000000000000,1.000000000000,  !- X,Y,Z ==> Vertex 3 {m}
-    1.000000000000,15.000000000000,2.500000000000;  !- X,Y,Z ==> Vertex 4 {m}
+    3,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    2.500000000000,          !- Vertex 1 Z-coordinate {m}
+    3,                       !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    1.000000000000,          !- Vertex 2 Z-coordinate {m}
+    1.000000000000,          !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    1.000000000000,          !- Vertex 3 Z-coordinate {m}
+    1.000000000000,          !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    2.500000000000;          !- Vertex 4 Z-coordinate {m}
+
 
 !-   ===========  ALL OBJECTS IN CLASS: PEOPLE ===========
 
-  People,
+People,
     people,                  !- Name
     allZones,                !- Zone or ZoneList or Space or SpaceList Name
     occupancy,               !- Number of People Schedule Name
@@ -1876,9 +2617,10 @@
     ,                        !- Work Efficiency Schedule Name
     ClothingInsulationSchedule;  !- Clothing Insulation Calculation Method
 
+
 !-   ===========  ALL OBJECTS IN CLASS: LIGHTS ===========
 
-  Lights,
+Lights,
     lights,                  !- Name
     allZones,                !- Zone or ZoneList or Space or SpaceList Name
     lightSch,                !- Schedule Name
@@ -1893,9 +2635,10 @@
     General,                 !- End-Use Subcategory
     No;                      !- Return Air Fraction Calculated from Plenum Temperature
 
+
 !-   ===========  ALL OBJECTS IN CLASS: ELECTRICEQUIPMENT ===========
 
-  ElectricEquipment,
+ElectricEquipment,
     plugs,                   !- Name
     allZones,                !- Zone or ZoneList or Space or SpaceList Name
     plugSch,                 !- Schedule Name
@@ -1908,9 +2651,10 @@
     ,                        !- Fraction Lost
     General;                 !- End-Use Subcategory
 
+
 !-   ===========  ALL OBJECTS IN CLASS: ZONEINFILTRATION:DESIGNFLOWRATE ===========
 
-  ZoneInfiltration:DesignFlowRate,
+ZoneInfiltration:DesignFlowRate,
     infiltration,            !- Name
     allZones,                !- Zone or ZoneList or Space or SpaceList Name
     Infiltration Quarter On Schedule,  !- Schedule Name
@@ -1924,74 +2668,76 @@
     ,                        !- Velocity Term Coefficient
     ;                        !- Velocity Squared Term Coefficient
 
+
 !-   ===========  ALL OBJECTS IN CLASS: HVACTEMPLATE:THERMOSTAT ===========
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_south,        !- Name
     thermostat_h_S,          !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_S,          !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_southEast,    !- Name
     thermostat_h_SE,         !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_SE,         !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_southWest,    !- Name
     thermostat_h_SW,         !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_SW,         !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_west,         !- Name
     thermostat_h_W,          !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_W,          !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_east,         !- Name
     thermostat_h_E,          !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_E,          !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_core,         !- Name
     thermostat_h_C,          !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_C,          !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_north,        !- Name
     thermostat_h_N,          !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_N,          !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_northEast,    !- Name
     thermostat_h_NE,         !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_NE,         !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
-  HVACTemplate:Thermostat,
+HVACTemplate:Thermostat,
     thermostat_northWest,    !- Name
     thermostat_h_NW,         !- Heating Setpoint Schedule Name
     ,                        !- Constant Heating Setpoint {C}
     thermostat_c_NW,         !- Cooling Setpoint Schedule Name
     ;                        !- Constant Cooling Setpoint {C}
 
+
 !-   ===========  ALL OBJECTS IN CLASS: HVACTEMPLATE:ZONE:VAV ===========
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     south,                   !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_south,        !- Template Thermostat Name
@@ -2025,7 +2771,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     southEast,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_southEast,    !- Template Thermostat Name
@@ -2059,7 +2805,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     southWest,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_southWest,    !- Template Thermostat Name
@@ -2093,7 +2839,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     west,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_west,         !- Template Thermostat Name
@@ -2127,7 +2873,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     east,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_east,         !- Template Thermostat Name
@@ -2161,7 +2907,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     core,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_core,         !- Template Thermostat Name
@@ -2195,7 +2941,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     north,                   !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_north,        !- Template Thermostat Name
@@ -2229,7 +2975,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     northWest,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_northWest,    !- Template Thermostat Name
@@ -2263,7 +3009,7 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
-  HVACTemplate:Zone:VAV,
+HVACTemplate:Zone:VAV,
     northEast,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_northEast,    !- Template Thermostat Name
@@ -2297,9 +3043,10 @@
     50,                      !- Zone Heating Design Supply Air Temperature {C}
     30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
 
+
 !-   ===========  ALL OBJECTS IN CLASS: HVACTEMPLATE:SYSTEM:PACKAGEDVAV ===========
 
-  HVACTemplate:System:PackagedVAV,
+HVACTemplate:System:PackagedVAV,
     AHU1,                    !- Name
     AHUSch,                  !- System Availability Schedule Name
     1.55,                    !- Supply Fan Maximum Flow Rate {m3/s}
@@ -2360,137 +3107,298 @@
     1,                       !- Return Fan Motor in Air Stream Fraction
     InletVaneDampers;        !- Return Fan Part-Load Power Coefficients
 
+
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUT:VARIABLEDICTIONARY ===========
 
-  Output:VariableDictionary,IDF;
+Output:VariableDictionary,
+    IDF;                     !- Key Field
+
 
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUT:ENERGYMANAGEMENTSYSTEM ===========
 
-  Output:EnergyManagementSystem,
+Output:EnergyManagementSystem,
     NotByUniqueKeyNames,     !- Actuator Availability Dictionary Reporting
     Verbose,                 !- Internal Variable Availability Dictionary Reporting
     None;                    !- EMS Runtime Language Debug Output Level
 
+
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUT:TABLE:SUMMARYREPORTS ===========
 
-  Output:Table:SummaryReports,
+Output:Table:SummaryReports,
     AllSummary;              !- Report 1 Name
+
 
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUT:VARIABLE ===========
 
-  Output:Variable,*,Site Outdoor Air Drybulb Temperature,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Site Outdoor Air Drybulb Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Mean Air Temperature,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Mean Air Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Thermostat Heating Setpoint Temperature,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Thermostat Heating Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Thermostat Cooling Setpoint Temperature,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Thermostat Cooling Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 OUTSIDE AIR INLET,System Node Temperature,Timestep;
+Output:Variable,
+    AHU1 OUTSIDE AIR INLET,  !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 COOLING COIL OUTLET,System Node Temperature,Timestep;
+Output:Variable,
+    AHU1 COOLING COIL OUTLET,!- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 HEATING COIL OUTLET,System Node Temperature,Timestep;
+Output:Variable,
+    AHU1 HEATING COIL OUTLET,!- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 MIXED AIR OUTLET,System Node Temperature,Timestep;
+Output:Variable,
+    AHU1 MIXED AIR OUTLET,   !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 RETURN FAN OUTLET,System Node Temperature,Timestep;
+Output:Variable,
+    AHU1 RETURN FAN OUTLET,  !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 SUPPLY FAN OUTLET,System Node Temperature,Timestep;
+Output:Variable,
+    AHU1 SUPPLY FAN OUTLET,  !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 COOLING COIL OUTLET,System Node Setpoint Temperature,Timestep;
+Output:Variable,
+    AHU1 COOLING COIL OUTLET,!- Key Value
+    System Node Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 HEATING COIL OUTLET,System Node Setpoint Temperature,Timestep;
+Output:Variable,
+    AHU1 HEATING COIL OUTLET,!- Key Value
+    System Node Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 SUPPLY FAN OUTLET,System Node Setpoint Temperature,Timestep;
+Output:Variable,
+    AHU1 SUPPLY FAN OUTLET,  !- Key Value
+    System Node Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHUSch,Schedule Value,Timestep;
+Output:Variable,
+    AHUSch,                  !- Key Value
+    Schedule Value,          !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,occupancy,Schedule Value,Timestep;
+Output:Variable,
+    occupancy,               !- Key Value
+    Schedule Value,          !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 SUPPLY FAN OUTLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    AHU1 SUPPLY FAN OUTLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 OUTSIDE AIR INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    AHU1 OUTSIDE AIR INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,SOUTH SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    SOUTH SUPPLY INLET,      !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,SOUTHEAST SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    SOUTHEAST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,SOUTHWEST SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    SOUTHWEST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,WEST SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    WEST SUPPLY INLET,       !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,EAST SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    EAST SUPPLY INLET,       !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,CORE SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    CORE SUPPLY INLET,       !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,NORTH SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    NORTH SUPPLY INLET,      !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,NORTHWEST SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    NORTHWEST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,NORTHEAST SUPPLY INLET,System Node Standard Density Volume Flow Rate,Timestep;
+Output:Variable,
+    NORTHEAST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 HEATING COIL,Heating Coil Heating Energy,Timestep;
+Output:Variable,
+    AHU1 HEATING COIL,       !- Key Value
+    Heating Coil Heating Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,AHU1 COOLING COIL,Cooling Coil Total Cooling Energy,Timestep;
+Output:Variable,
+    AHU1 COOLING COIL,       !- Key Value
+    Cooling Coil Total Cooling Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Baseboard Total Heating Energy,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Baseboard Total Heating Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Fan Electricity Energy,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Fan Electricity Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,occupancy,Schedule Value,Timestep;
+Output:Variable,
+    occupancy,               !- Key Value
+    Schedule Value,          !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Heating Setpoint Not Met Time,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Heating Setpoint Not Met Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Heating Setpoint Not Met While Occupied Time,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Heating Setpoint Not Met While Occupied Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Cooling Setpoint Not Met Time,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Cooling Setpoint Not Met Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Cooling Setpoint Not Met While Occupied Time,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Cooling Setpoint Not Met While Occupied Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone People Total Heating Rate,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone People Total Heating Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Zone Total Internal Total Heating Rate,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Zone Total Internal Total Heating Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Variable,*,Site Outdoor Air Density,Timestep;
+Output:Variable,
+    *,                       !- Key Value
+    Site Outdoor Air Density,!- Variable Name
+    Timestep;                !- Reporting Frequency
+
 
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUT:METER ===========
 
-  Output:Meter,Baseboard:EnergyTransfer,Timestep;
+Output:Meter,
+    Baseboard:EnergyTransfer,!- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:SOUTHWEST,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:SOUTHWEST,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:SOUTHEAST,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:SOUTHEAST,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:SOUTH,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:SOUTH,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:NORTHWEST,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:NORTHWEST,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:NORTHEAST,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:NORTHEAST,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:NORTH,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:NORTH,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:EAST,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:EAST,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:WEST,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:WEST,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:EnergyTransfer:Zone:CORE,Timestep;
+Output:Meter,
+    Heating:EnergyTransfer:Zone:CORE,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,InteriorLights:Electricity,Timestep;
+Output:Meter,
+    InteriorLights:Electricity,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,InteriorEquipment:Electricity,Timestep;
+Output:Meter,
+    InteriorEquipment:Electricity,  !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Cooling:Electricity,Timestep;
+Output:Meter,
+    Cooling:Electricity,     !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Heating:Electricity,Timestep;
+Output:Meter,
+    Heating:Electricity,     !- Key Name
+    Timestep;                !- Reporting Frequency
 
-  Output:Meter,Fans:Electricity,Timestep;
+Output:Meter,
+    Fans:Electricity,        !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    CoolingCoils:EnergyTransfer,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    HeatingCoils:EnergyTransfer,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
 
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUTCONTROL:FILES ===========
 
-  OutputControl:Files,
+OutputControl:Files,
     Yes,                     !- Output CSV
     Yes,                     !- Output MTR
     Yes,                     !- Output ESO

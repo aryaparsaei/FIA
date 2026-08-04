@@ -18,5 +18,7 @@ fault_Id,Category,Fault_Name,Severity
 17,sat_reset,fixed_sat,1
 18,mode_of_operation,always_on,1
 19,mode_of_operation,no_setup,1
-20,mode_of_operation,improper_unocc_clg_sp,0.5
-21,mode_of_operation,improper_unocc_clg_sp,1
+20,mode_of_operation,unocc_clg_sp_too_low,0.5
+21,mode_of_operation,unocc_clg_sp_too_low,1.0
+22,mode_of_operation,unocc_clg_sp_too_high,0.5
+23,mode_of_operation,unocc_clg_sp_too_high,1.0
