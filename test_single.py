@@ -22,8 +22,7 @@ TEST_OUTPUT_DIR = os.path.join('output')
 # 1. Setup configurations
 baseline_cfg = {'sat_reset': True, 'economizer': True}
 faults_cfg = {}
-faults_cfg = {"high_htg_limit_tmp": 0.68}
-  # Test the always_on fault first
+# faults_cfg = {"high_htg_limit_tmp": 0.68}
 
 print("Initializing HVAC Controller...")
 simController = HVACController(baseline_config=baseline_cfg, fault_config=faults_cfg)
