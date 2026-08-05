@@ -4,8 +4,6 @@ Contains all system-level fault logic functions designed to override baseline G3
 for the Fault Impact Analysis (FIA) training dataset generation.
 """
 
-from src.g36_sequences import economizer_flow_2
-
 def leaky_damper_fault(target_oa, sa_flow, leak_ratio):
     """
     Simulates a leaky mixing box damper fault.
