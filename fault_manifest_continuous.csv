@@ -1,0 +1,15 @@
+fault_id,category,fault_name,is_continuous
+1,mixing_box,leaky_damper,True
+2,mixing_box,stuck_damper,True
+3,cooling_coil,clg_valve_stuck_open,False
+4,cooling_coil,clg_valve_stuck_closed,False
+5,heating_coil,htg_valve_stuck_open,False
+6,heating_coil,htg_valve_stuck_closed,False
+7,state_of_operation,no_eco_clg,False
+8,state_of_operation,high_htg_limit_tmp,True
+9,sat_reset,manual_sat_reset,False
+10,sat_reset,fixed_sat,True
+11,mode_of_operation,always_on,False
+12,mode_of_operation,no_setup,False
+13,mode_of_operation,unocc_clg_sp_too_low,True
+14,mode_of_operation,unocc_clg_sp_too_high,True
