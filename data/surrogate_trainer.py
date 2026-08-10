@@ -102,17 +102,43 @@ def load_and_split_dataset(csv_path, test_size=0.20, random_state=42):
 # 3. Model Training & Cross-Validation Pipeline
 # -----------------------------------------------------------------------------
 def calculate_metrics(y_true, y_pred):
-    """Calculates R2, MAE, RMSE, and MAPE metrics."""
+    """
+    Calculates standard ML metrics alongside ASHRAE G14 calibration metrics.
+    Includes zero-division safeguards for zero-inflated targets (unmet hours).
+    """
     r2 = r2_score(y_true, y_pred)
     mae = mean_absolute_error(y_true, y_pred)
     rmse = np.sqrt(mean_squared_error(y_true, y_pred))
     
-    # Avoid division by zero in MAPE
-    non_zero = y_true != 0
-    mape = np.mean(np.abs((y_true[non_zero] - y_pred[non_zero]) / y_true[non_zero])) * 100 if np.any(non_zero) else 0.0
+    y_mean = np.mean(y_true)
     
-    return {'R2': r2, 'MAE': mae, 'RMSE': rmse, 'MAPE_%': mape}
-
+    # Safeguard against zero-division (crucial for baseline unmet_occupied_hours)
+    if y_mean == 0:
+        cv_rmse = 0.0
+        nmbe = 0.0
+    else:
+        # CV(RMSE): Normalized standard deviation of the error (%)
+        cv_rmse = (rmse / y_mean) * 100
+        
+        # NMBE: Global bias (Positive = Model under-predicts, Negative = Model over-predicts)
+        nmbe = (np.sum(y_true - y_pred) / (len(y_true) * y_mean)) * 100
+    
+    # MAPE calculation with zero-masking
+    non_zero = y_true != 0
+    if np.any(non_zero):
+        mape = np.mean(np.abs((y_true[non_zero] - y_pred[non_zero]) / y_true[non_zero])) * 100
+    else:
+        mape = 0.0
+        
+    return {
+        'R2': r2, 
+        'MAE': mae, 
+        'RMSE': rmse, 
+        'CV_RMSE_%': cv_rmse,
+        'NMBE_%': nmbe,
+        'MAPE_%': mape
+    }
+    
 
 def train_surrogate_models(X_train, Y_train, X_test, Y_test):
     """
