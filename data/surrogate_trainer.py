@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import xgboost as xgb
+import shap
 
 # -----------------------------------------------------------------------------
 # 1. Configuration & Constants
@@ -189,13 +190,18 @@ def train_surrogate_models(X_train, Y_train, X_test, Y_test):
 
 
 # -----------------------------------------------------------------------------
-# 4. Diagnostic Visualization Generator
+# 4. Diagnostic Visualization Generator (Parity Plots, SHAP Importance, Beeswarm)
 # -----------------------------------------------------------------------------
-def generate_diagnostic_plots(target, y_true, y_pred, model, feature_names):
-    """Generates Parity Plots (Actual vs Predicted) and Feature Importance plots."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+def generate_diagnostic_plots(target, y_true, y_pred, model, X_test):
+    """
+    Generates Parity Plots (Actual vs Predicted), a Global SHAP Feature 
+    Importance bar chart, and saves a standalone SHAP beeswarm plot.
+    """
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
     
+    # ---------------------------------------------------------
     # Plot A: Parity Plot (Actual vs Predicted)
+    # ---------------------------------------------------------
     ax1.scatter(y_true, y_pred, alpha=0.7, color='#2B5C8F', edgecolors='k', linewidth=0.5)
     min_val = min(y_true.min(), y_pred.min())
     max_val = max(y_true.max(), y_pred.max())
@@ -208,20 +214,44 @@ def generate_diagnostic_plots(target, y_true, y_pred, model, feature_names):
     ax1.grid(True, linestyle=':', alpha=0.5)
     ax1.legend()
     
-    # Plot B: Feature Importance Bar Chart
-    importances = model.feature_importances_
-    indices = np.argsort(importances)[::-1]
+    # ---------------------------------------------------------
+    # Calculate SHAP Values
+    # ---------------------------------------------------------
+    explainer = shap.TreeExplainer(model)
+    shap_values = explainer.shap_values(X_test)
     
-    ax2.barh(range(len(feature_names)), importances[indices][::-1], color='#1E8449', align='center')
+    # Calculate mean absolute SHAP values for global importance
+    shap_abs_mean = np.abs(shap_values).mean(axis=0)
+    feature_names = X_test.columns
+    
+    # Sort features by SHAP importance
+    indices = np.argsort(shap_abs_mean)
+    
+    # ---------------------------------------------------------
+    # Plot B: Global SHAP Feature Importance (Bar Chart)
+    # ---------------------------------------------------------
+    ax2.barh(range(len(feature_names)), shap_abs_mean[indices], color='#1E8449', align='center')
     ax2.set_yticks(range(len(feature_names)))
-    ax2.set_yticklabels([feature_names[i] for i in indices][::-1], fontsize=9)
-    ax2.set_title(f"Feature Importance (XGBoost Weight)\nTarget: {target}", fontweight='bold')
-    ax2.set_xlabel("Relative Importance Score")
+    ax2.set_yticklabels([feature_names[i] for i in indices], fontsize=9)
+    ax2.set_title(f"Global SHAP Feature Importance\nTarget: {TARGET_LABELS.get(target, target)}", fontweight='bold')
+    ax2.set_xlabel("mean(|SHAP value|) - Average Impact Magnitude")
     ax2.grid(True, linestyle=':', alpha=0.5)
     
     plt.tight_layout()
     plot_path = os.path.join(PLOTS_SAVE_DIR, f"surrogate_diag_{target}.png")
     plt.savefig(plot_path, dpi=300)
+    plt.close()
+
+    # ---------------------------------------------------------
+    # Plot C: Standalone SHAP Summary (Beeswarm Plot)
+    # ---------------------------------------------------------
+    # We save this separately because SHAP's internal formatting conflicts with subplots
+    plt.figure(figsize=(10, 6))
+    shap.summary_plot(shap_values, X_test, show=False)
+    plt.title(f"SHAP Summary (Directional Impact): {TARGET_LABELS.get(target, target)}", fontweight='bold')
+    
+    beeswarm_path = os.path.join(PLOTS_SAVE_DIR, f"shap_beeswarm_{target}.png")
+    plt.savefig(beeswarm_path, dpi=300, bbox_inches='tight')
     plt.close()
 
 
