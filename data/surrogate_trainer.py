@@ -206,11 +206,13 @@ def train_surrogate_models(X_train, Y_train, X_test, Y_test):
             'Test_R2': test_metrics['R2'],
             'Test_MAE': test_metrics['MAE'],
             'Test_RMSE': test_metrics['RMSE'],
+            'Test_CV_RMSE_%': test_metrics['CV_RMSE_%'],
+            'Test_NMBE_%': test_metrics['NMBE_%'],
             'Test_MAPE_%': test_metrics['MAPE_%']
         })
         
         # Diagnostic Visualizations
-        generate_diagnostic_plots(target, y_te, y_pred, model, X_train.columns)
+        generate_diagnostic_plots(target, y_te, y_pred, model, X_test)
 
     return trained_models, pd.DataFrame(metrics_summary)
 
