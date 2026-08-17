@@ -8,11 +8,11 @@ sys.path.insert(0, r'C:\EnergyPlusV26-1-0')
 from pyenergyplus.api import EnergyPlusAPI
 
 # Import your newly separated logic modules
-from src.g36_sequences import (
+from src.core.g36_sequences import (
     get_cooling_requests, airflow_requests, SAT_reset_trim_respond, 
     economizer_flow_2, mode_of_operation
 )
-from src.fault_library import (
+from src.core.fault_library import (
     leaky_damper_fault, stuck_damper_fault, stuck_coil_fault, 
     no_eco_clg_fault_2, high_htg_limit_fault, sat_sp_reset_fault, 
     fixed_sat_sp_fault, manual_sat_reset_fault, setup_sp_fault, no_setup_fault
