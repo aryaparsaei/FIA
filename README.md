@@ -58,10 +58,6 @@ FIA_Workspace/
 │
 ├── output/                         # Temporary EnergyPlus execution directory (Git ignored)
 │
-├── test_single.py                  # CLI wrapper for single-run debugging
-├── test_batch.py                   # CLI wrapper for sequential batch runs
-├── generate_dataset.py             # CLI wrapper for single-core dataset generation
-├── generate_dataset_parallel.py    # CLI wrapper for multi-core parallel dataset generation
 ├── app.py                          # Streamlit web interactive dashboard
 ├── requirements.txt                # Python dependencies
 └── README.md                       # Repository documentation
@@ -158,24 +154,6 @@ The pipeline utilizes **Latin Hypercube Sampling** (`scipy.stats.qmc.LatinHyperc
 
 ---
 
-## 🤖 Surrogate Model Training & Evaluation
-
-The surrogate model pipeline (`src/ml/surrogate_trainer.py`) builds fast, high-precision approximators of annual EnergyPlus output metrics:
-
-### Target Metrics
-1. **Total Cooling Energy Transfer (GJ)**: Annual thermal energy extracted across central cooling coil.
-2. **Total Heating Energy Transfer (GJ)**: Annual thermal energy supplied across preheat coil.
-3. **Total Fan Energy Use (GJ)**: Total electrical energy consumed by the supply air fan.
-4. **Unmet Occupied Hours (hrs)**: Total occupied timesteps violating ASHRAE 90.1 thermal comfort setpoints.
-
-### Machine Learning Architecture
-- **Model Engine**: Gradient Boosted Decision Trees via **XGBoost Regressor** (`xgb.XGBRegressor`).
-- **Validation Protocol**: 5-Fold Stratified Cross-Validation combined with an untouched 20% holdout test set.
-- **ASHRAE Guideline 14 Metrics**: Evaluates model performance using Coefficient of Variation of Root Mean Square Error ($\text{CV(RMSE)} \le 15\%$) and Normalized Mean Bias Error ($\text{NMBE} \le \pm 5\%$).
-- **Explainable AI (SHAP)**: Computes SHapley Additive exPlanations (`shap.TreeExplainer`) to generate feature importance rankings and directional beeswarm plots (`data/visualizations/`).
-
----
-
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
@@ -209,26 +187,26 @@ pip install -r requirements.txt
 ### 1. Run a Single Simulation Scenario
 To test a single fault scenario and generate time-series diagnostic validation plots:
 ```bash
-python test_single.py
+python -m src.simulation.runner_single
 ```
 *Outputs are saved to `output/` and plotted via `src/analysis/post_analysis.py`.*
 
 ### 2. Run Batch Simulations (Sequential)
 To run combinatorial category-safe fault iterations sequentially on a single CPU core:
 ```bash
-python test_batch.py
+python -m src.simulation.runner_batch
 ```
 
 ### 3. Generate ML Dataset (Single-Core LHS)
 To generate an LHS-sampled machine learning feature matrix using a single core:
 ```bash
-python generate_dataset.py
+python -m src.simulation.generator_seq
 ```
 
 ### 4. Generate ML Dataset (Multi-Core Parallel)
 To run high-speed parallel LHS dataset generation across available CPU cores:
 ```bash
-python generate_dataset_parallel.py --max-workers 6 --output-csv test_batch_outputs.csv
+python -m src.simulation.generator_parallel --max-workers 6 --output-csv test_batch_outputs.csv
 ```
 *Flags:*
 - `-w, --max-workers`: Number of CPU worker cores (default: total cores - 2).
