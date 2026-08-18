@@ -1,0 +1,3403 @@
+!-Generator IDFEditor 1.55
+!-Option SortedOrder
+
+!-NOTE: All comments with '!-' are ignored by the IDFEditor and are generated automatically.
+!-      Use '!' comments if they need to be retained when using the IDFEditor.
+
+
+!-   ===========  ALL OBJECTS IN CLASS: VERSION ===========
+
+Version,
+    26.1;                    !- Version Identifier
+
+
+!-   ===========  ALL OBJECTS IN CLASS: SIMULATIONCONTROL ===========
+
+SimulationControl,
+    Yes,                     !- Do Zone Sizing Calculation
+    Yes,                     !- Do System Sizing Calculation
+    No,                      !- Do Plant Sizing Calculation
+    Yes,                     !- Run Simulation for Sizing Periods
+    Yes,                     !- Run Simulation for Weather File Run Periods
+    Yes,                     !- Do HVAC Sizing Simulation for Sizing Periods
+    1;                       !- Maximum Number of HVAC Sizing Simulation Passes
+
+
+!-   ===========  ALL OBJECTS IN CLASS: BUILDING ===========
+
+Building,
+    Untitled,                !- Name
+    0.0,                     !- North Axis {deg}
+    City,                    !- Terrain
+    0.04,                    !- Loads Convergence Tolerance Value {W}
+    0.4,                     !- Temperature Convergence Tolerance Value {deltaC}
+    FullInteriorAndExterior, !- Solar Distribution
+    25,                      !- Maximum Number of Warmup Days
+    ;                        !- Minimum Number of Warmup Days
+
+
+!-   ===========  ALL OBJECTS IN CLASS: TIMESTEP ===========
+
+Timestep,
+    4;                       !- Number of Timesteps per Hour
+
+
+!-   ===========  ALL OBJECTS IN CLASS: SIZINGPERIOD:WEATHERFILEDAYS ===========
+
+SizingPeriod:WeatherFileDays,
+    heatingSizing,           !- Name
+    1,                       !- Begin Month
+    1,                       !- Begin Day of Month
+    1,                       !- End Month
+    31,                      !- End Day of Month
+    Tuesday,                 !- Day of Week for Start Day
+    Yes,                     !- Use Weather File Daylight Saving Period
+    Yes;                     !- Use Weather File Rain and Snow Indicators
+
+SizingPeriod:WeatherFileDays,
+    coolingMonth,            !- Name
+    7,                       !- Begin Month
+    1,                       !- Begin Day of Month
+    7,                       !- End Month
+    31,                      !- End Day of Month
+    Monday,                  !- Day of Week for Start Day
+    Yes,                     !- Use Weather File Daylight Saving Period
+    Yes;                     !- Use Weather File Rain and Snow Indicators
+
+
+!-   ===========  ALL OBJECTS IN CLASS: RUNPERIOD ===========
+
+RunPeriod,
+    runPeriod,               !- Name
+    1,                       !- Begin Month
+    1,                       !- Begin Day of Month
+    2019,                    !- Begin Year
+    12,                      !- End Month
+    31,                      !- End Day of Month
+    2019,                    !- End Year
+    Tuesday,                 !- Day of Week for Start Day
+    Yes,                     !- Use Weather File Holidays and Special Days
+    Yes,                     !- Use Weather File Daylight Saving Period
+    No,                      !- Apply Weekend Holiday Rule
+    Yes,                     !- Use Weather File Rain Indicators
+    Yes,                     !- Use Weather File Snow Indicators
+    No,                      !- Treat Weather as Actual
+    Hour24;                  !- First Hour Interpolation Starting Values
+
+
+!-   ===========  ALL OBJECTS IN CLASS: RUNPERIODCONTROL:SPECIALDAYS ===========
+
+RunPeriodControl:SpecialDays,
+    New Years Day,           !- Name
+    January 1,               !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Veterans Day,            !- Name
+    November 11,             !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Christmas,               !- Name
+    December 25,             !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Independence Day,        !- Name
+    July 4,                  !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    MLK Day,                 !- Name
+    3rd Monday in January,   !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Presidents Day,          !- Name
+    3rd Monday in February,  !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Memorial Day,            !- Name
+    Last Monday in May,      !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Labor Day,               !- Name
+    1st Monday in September, !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Columbus Day,            !- Name
+    2nd Monday in October,   !- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+RunPeriodControl:SpecialDays,
+    Thanksgiving,            !- Name
+    4th Thursday in November,!- Start Date
+    1,                       !- Duration {days}
+    Holiday;                 !- Special Day Type
+
+
+!-   ===========  ALL OBJECTS IN CLASS: RUNPERIODCONTROL:DAYLIGHTSAVINGTIME ===========
+
+! Daylight Saving Period in US
+RunPeriodControl:DaylightSavingTime,
+    2nd Sunday in March,     !- Start Date
+    1st Sunday in November;  !- End Date
+
+
+!-   ===========  ALL OBJECTS IN CLASS: SCHEDULETYPELIMITS ===========
+
+ScheduleTypeLimits,
+    Any Number;              !- Name
+
+ScheduleTypeLimits,
+    Fraction,                !- Name
+    0.0,                     !- Lower Limit Value
+    1.0,                     !- Upper Limit Value
+    CONTINUOUS;              !- Numeric Type
+
+ScheduleTypeLimits,
+    Temperature,             !- Name
+    -60,                     !- Lower Limit Value
+    200,                     !- Upper Limit Value
+    CONTINUOUS;              !- Numeric Type
+
+ScheduleTypeLimits,
+    On/Off,                  !- Name
+    0,                       !- Lower Limit Value
+    1,                       !- Upper Limit Value
+    DISCRETE;                !- Numeric Type
+
+ScheduleTypeLimits,
+    Control Type,            !- Name
+    0,                       !- Lower Limit Value
+    4,                       !- Upper Limit Value
+    DISCRETE;                !- Numeric Type
+
+ScheduleTypeLimits,
+    Humidity,                !- Name
+    10,                      !- Lower Limit Value
+    90,                      !- Upper Limit Value
+    CONTINUOUS;              !- Numeric Type
+
+ScheduleTypeLimits,
+    Number;                  !- Name
+
+
+!-   ===========  ALL OBJECTS IN CLASS: SCHEDULE:COMPACT ===========
+
+Schedule:Compact,
+    Office Lights Schedule,  !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+        For: Weekdays,           !- Field 2
+    Until: 06:34,            !- Field 3
+    0.0,                     !- Field 4
+    Until: 17:26,            !- Field 5
+    1.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    0.0,
+    For: SummerDesignDay,    !- Field 21
+    Until: 24:00,            !- Field 22
+    1.0,                     !- Field 23
+    For: Saturday,           !- Field 24
+    Until: 06:00,            !- Field 25
+    0.05,                    !- Field 26
+    Until: 08:00,            !- Field 27
+    0.1,                     !- Field 28
+    Until: 12:00,            !- Field 29
+    0.3,                     !- Field 30
+    Until: 17:00,            !- Field 31
+    0.15,                    !- Field 32
+    Until: 24:00,            !- Field 33
+    0.05,                    !- Field 34
+    For: WinterDesignDay,    !- Field 35
+    Until: 24:00,            !- Field 36
+    0.0,                     !- Field 37
+    For: Sunday Holidays AllOtherDays,  !- Field 38
+    Until: 24:00,            !- Field 39
+    0.05;                    !- Field 40
+
+Schedule:Compact,
+    Office Equipment Schedule,  !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+        For: Weekdays,           !- Field 2
+    Until: 06:34,            !- Field 3
+    0.0,                     !- Field 4
+    Until: 17:26,            !- Field 5
+    1.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    0.0,
+    For: SummerDesignDay,    !- Field 15
+    Until: 24:00,            !- Field 16
+    1.0,                     !- Field 17
+    For: Saturday,           !- Field 18
+    Until: 06:00,            !- Field 19
+    0.30,                    !- Field 20
+    Until: 08:00,            !- Field 21
+    0.4,                     !- Field 22
+    Until: 12:00,            !- Field 23
+    0.5,                     !- Field 24
+    Until: 17:00,            !- Field 25
+    0.35,                    !- Field 26
+    Until: 24:00,            !- Field 27
+    0.30,                    !- Field 28
+    For: WinterDesignDay,    !- Field 29
+    Until: 24:00,            !- Field 30
+    0.0,                     !- Field 31
+    For: Sunday Holidays AllOtherDays,  !- Field 32
+    Until: 24:00,            !- Field 33
+    0.30;                    !- Field 34
+
+Schedule:Compact,
+    Office Occupancy Schedule,  !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+        For: Weekdays,           !- Field 2
+    Until: 06:34,            !- Field 3
+    0.0,                     !- Field 4
+    Until: 17:26,            !- Field 5
+    1.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    0.0,
+    For: SummerDesignDay,    !- Field 21
+    Until: 06:00,            !- Field 22
+    0.0,                     !- Field 23
+    Until: 22:00,            !- Field 24
+    1.0,                     !- Field 25
+    Until: 24:00,            !- Field 26
+    0.05,                    !- Field 27
+    For: Saturday,           !- Field 28
+    Until: 06:00,            !- Field 29
+    0.0,                     !- Field 30
+    Until: 08:00,            !- Field 31
+    0.1,                     !- Field 32
+    Until: 12:00,            !- Field 33
+    0.3,                     !- Field 34
+    Until: 17:00,            !- Field 35
+    0.1,                     !- Field 36
+    Until: 19:00,            !- Field 37
+    0.0,                     !- Field 38
+    Until: 24:00,            !- Field 39
+    0.0,                     !- Field 40
+    For: WinterDesignDay,    !- Field 41
+    Until: 24:00,            !- Field 42
+    0.0,                     !- Field 43
+    For: Sunday Holidays AllOtherDays,  !- Field 44
+    Until: 06:00,            !- Field 45
+    0.0,                     !- Field 46
+    Until: 18:00,            !- Field 47
+    0.0,                     !- Field 48
+    Until: 24:00,            !- Field 49
+    0.0;                     !- Field 50
+
+Schedule:Compact,
+    Infiltration Schedule,   !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    1.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    0.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    1.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    1.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    0.0,                     !- Field 13
+    Until: 24:00,            !- Field 14
+    1.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    1.0;                     !- Field 18
+
+Schedule:Compact,
+    Infiltration Half On Schedule,  !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    1.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    0.5,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    1.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    1.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    0.5,                     !- Field 13
+    Until: 24:00,            !- Field 14
+    1.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    1.0;                     !- Field 18
+
+Schedule:Compact,
+    Infiltration Quarter On Schedule,  !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    1.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    0.25,                    !- Field 6
+    Until: 24:00,            !- Field 7
+    1.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    1.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    0.25,                    !- Field 13
+    Until: 24:00,            !- Field 14
+    1.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    1.0;                     !- Field 18
+
+Schedule:Compact,
+    Hours of Operation Schedule,  !- Name
+    On/Off,                  !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    0.0,                     !- Field 4
+    Until: 22:00,            !- Field 5
+    1.0,                     !- Field 6
+    Until: 24:00,            !- Field 7
+    0.0,                     !- Field 8
+    For: Saturday WinterDesignDay,  !- Field 9
+    Until: 06:00,            !- Field 10
+    0.0,                     !- Field 11
+    Until: 18:00,            !- Field 12
+    1.0,                     !- Field 13
+    Until: 24:00,            !- Field 14
+    0.0,                     !- Field 15
+    For: Sunday Holidays AllOtherDays,  !- Field 16
+    Until: 24:00,            !- Field 17
+    0.0;                     !- Field 18
+
+Schedule:Compact,
+    Always On,               !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00,            !- Field 3
+    1.0;                     !- Field 4
+
+Schedule:Compact,
+    Always Off,              !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00,            !- Field 3
+    0.0;                     !- Field 4
+
+Schedule:Compact,
+    Heating Setpoint Schedule,  !- Name
+    Temperature,             !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: Weekdays,           !- Field 2
+    Until: 05:00,            !- Field 3
+    15.6,                    !- Field 4
+    Until: 19:00,            !- Field 5
+    21.0,                    !- Field 6
+    Until: 24:00,            !- Field 7
+    15.6,                    !- Field 8
+    For SummerDesignDay,     !- Field 9
+    Until: 24:00,            !- Field 10
+    15.6,                    !- Field 11
+    For: Saturday,           !- Field 12
+    Until: 06:00,            !- Field 13
+    15.6,                    !- Field 14
+    Until: 17:00,            !- Field 15
+    21.0,                    !- Field 16
+    Until: 24:00,            !- Field 17
+    15.6,                    !- Field 18
+    For: WinterDesignDay,    !- Field 19
+    Until: 24:00,            !- Field 20
+    21.0,                    !- Field 21
+    For: Sunday Holidays AllOtherDays,  !- Field 22
+    Until: 24:00,            !- Field 23
+    15.6;                    !- Field 24
+
+Schedule:Compact,
+    Cooling Setpoint Schedule,  !- Name
+    Temperature,             !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: Weekdays SummerDesignDay,  !- Field 2
+    Until: 06:00,            !- Field 3
+    30.0,                    !- Field 4
+    Until: 22:00,            !- Field 5
+    24.0,                    !- Field 6
+    Until: 24:00,            !- Field 7
+    30.0,                    !- Field 8
+    For: Saturday,           !- Field 9
+    Until: 06:00,            !- Field 10
+    30.0,                    !- Field 11
+    Until: 18:00,            !- Field 12
+    24.0,                    !- Field 13
+    Until: 24:00,            !- Field 14
+    30.0,                    !- Field 15
+    For WinterDesignDay,     !- Field 16
+    Until: 24:00,            !- Field 17
+    30.0,                    !- Field 18
+    For: Sunday Holidays AllOtherDays,  !- Field 19
+    Until: 24:00,            !- Field 20
+    30.0;                    !- Field 21
+
+Schedule:Compact,
+    Office Activity Schedule,!- Name
+    Any Number,              !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00,            !- Field 3
+    120.;                    !- Field 4
+
+Schedule:Compact,
+    Office Work Eff. Schedule,  !- Name
+    Fraction,                !- Schedule Type Limits Name
+    Through: 12/31,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00,            !- Field 3
+    0.0;                     !- Field 4
+
+Schedule:Compact,
+    Office Clothing Schedule,!- Name
+    Any Number,              !- Schedule Type Limits Name
+    Through: 04/30,          !- Field 1
+    For: AllDays,            !- Field 2
+    Until: 24:00,            !- Field 3
+    1.0,                     !- Field 4
+    Through: 09/30,          !- Field 5
+    For: AllDays,            !- Field 6
+    Until: 24:00,            !- Field 7
+    0.5,                     !- Field 8
+    Through: 12/31,          !- Field 9
+    For: AllDays,            !- Field 10
+    Until: 24:00,            !- Field 11
+    1.0;                     !- Field 12
+
+
+!-   ===========  ALL OBJECTS IN CLASS: SCHEDULE:CONSTANT ===========
+
+Schedule:Constant,
+    heatingSch,              !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    coolingSch,              !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    AHUSch,                  !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_S,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_S,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    occupancy,               !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    SAT_SP_h,                !- Name
+    Any Number,              !- Schedule Type Limits Name
+    18;                      !- Hourly Value
+
+Schedule:Constant,
+    SAT_SP_c,                !- Name
+    Any Number,              !- Schedule Type Limits Name
+    12.8;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_SE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_SE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_SW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_SW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_N,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_N,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_NE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_NE,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_NW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_NW,         !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_W,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_W,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_E,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_E,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    thermostat_c_C,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    23.5;                    !- Hourly Value
+
+Schedule:Constant,
+    thermostat_h_C,          !- Name
+    Any Number,              !- Schedule Type Limits Name
+    22;                      !- Hourly Value
+
+Schedule:Constant,
+    lightSch,                !- Name
+    Fraction,                !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    plugSch,                 !- Name
+    Fraction,                !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    minOA_Sch,               !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+
+!-   ===========  ALL OBJECTS IN CLASS: MATERIAL ===========
+
+Material,
+    F08 Metal surface,       !- Name
+    Smooth,                  !- Roughness
+    0.0008,                  !- Thickness {m}
+    45.28,                   !- Conductivity {W/m-K}
+    7824,                    !- Density {kg/m3}
+    500;                     !- Specific Heat {J/kg-K}
+
+Material,
+    I01 25mm insulation board,  !- Name
+    MediumRough,             !- Roughness
+    0.0254,                  !- Thickness {m}
+    0.03,                    !- Conductivity {W/m-K}
+    43,                      !- Density {kg/m3}
+    1210;                    !- Specific Heat {J/kg-K}
+
+Material,
+    I02 50mm insulation board,  !- Name
+    MediumRough,             !- Roughness
+    0.1215,                  !- Thickness {m}
+    0.03,                    !- Conductivity {W/m-K}
+    43,                      !- Density {kg/m3}
+    1210;                    !- Specific Heat {J/kg-K}
+
+Material,
+    G01a 19mm gypsum board,  !- Name
+    MediumSmooth,            !- Roughness
+    0.019,                   !- Thickness {m}
+    0.16,                    !- Conductivity {W/m-K}
+    800,                     !- Density {kg/m3}
+    1090;                    !- Specific Heat {J/kg-K}
+
+Material,
+    M11 100mm lightweight concrete,  !- Name
+    MediumRough,             !- Roughness
+    0.1016,                  !- Thickness {m}
+    0.53,                    !- Conductivity {W/m-K}
+    1280,                    !- Density {kg/m3}
+    840;                     !- Specific Heat {J/kg-K}
+
+Material,
+    F16 Acoustic tile,       !- Name
+    MediumSmooth,            !- Roughness
+    0.0191,                  !- Thickness {m}
+    0.06,                    !- Conductivity {W/m-K}
+    368,                     !- Density {kg/m3}
+    590;                     !- Specific Heat {J/kg-K}
+
+Material,
+    M01 100mm brick,         !- Name
+    MediumRough,             !- Roughness
+    0.1016,                  !- Thickness {m}
+    0.89,                    !- Conductivity {W/m-K}
+    1920,                    !- Density {kg/m3}
+    790;                     !- Specific Heat {J/kg-K}
+
+Material,
+    M15 200mm heavyweight concrete,  !- Name
+    MediumRough,             !- Roughness
+    0.2032,                  !- Thickness {m}
+    1.95,                    !- Conductivity {W/m-K}
+    2240,                    !- Density {kg/m3}
+    900;                     !- Specific Heat {J/kg-K}
+
+Material,
+    M05 200mm concrete block,!- Name
+    MediumRough,             !- Roughness
+    0.2032,                  !- Thickness {m}
+    1.11,                    !- Conductivity {W/m-K}
+    800,                     !- Density {kg/m3}
+    920;                     !- Specific Heat {J/kg-K}
+
+Material,
+    G05 25mm wood,           !- Name
+    MediumSmooth,            !- Roughness
+    0.0254,                  !- Thickness {m}
+    0.15,                    !- Conductivity {W/m-K}
+    608,                     !- Density {kg/m3}
+    1630;                    !- Specific Heat {J/kg-K}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: MATERIAL:AIRGAP ===========
+
+Material:AirGap,
+    F04 Wall air space resistance,  !- Name
+    0.15;                    !- Thermal Resistance {m2-K/W}
+
+Material:AirGap,
+    F05 Ceiling air space resistance,  !- Name
+    0.18;                    !- Thermal Resistance {m2-K/W}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:SIMPLEGLAZINGSYSTEM ===========
+
+WindowMaterial:SimpleGlazingSystem,
+    simpleWindow,            !- Name
+    2,                       !- U-Factor {W/m2-K}
+    0.5;                     !- Solar Heat Gain Coefficient
+
+
+!-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:GLAZING ===========
+
+WindowMaterial:Glazing,
+    Clear 3mm,               !- Name
+    SpectralAverage,         !- Optical Data Type
+    ,                        !- Window Glass Spectral Data Set Name
+    0.003,                   !- Thickness {m}
+    0.837,                   !- Solar Transmittance at Normal Incidence
+    0.075,                   !- Front Side Solar Reflectance at Normal Incidence
+    0.075,                   !- Back Side Solar Reflectance at Normal Incidence
+    0.898,                   !- Visible Transmittance at Normal Incidence
+    0.081,                   !- Front Side Visible Reflectance at Normal Incidence
+    0.081,                   !- Back Side Visible Reflectance at Normal Incidence
+    0,                       !- Infrared Transmittance at Normal Incidence
+    0.84,                    !- Front Side Infrared Hemispherical Emissivity
+    0.84,                    !- Back Side Infrared Hemispherical Emissivity
+    0.9;                     !- Conductivity {W/m-K}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:GAS ===========
+
+WindowMaterial:Gas,
+    Air 13mm,                !- Name
+    Air,                     !- Gas Type
+    0.0127;                  !- Thickness {m}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: CONSTRUCTION ===========
+
+Construction,
+    Exterior Floor,          !- Name
+    I02 50mm insulation board,  !- Outside Layer
+    M15 200mm heavyweight concrete;  !- Layer 2
+
+Construction,
+    Interior Floor,          !- Name
+    F16 Acoustic tile,       !- Outside Layer
+    F05 Ceiling air space resistance,  !- Layer 2
+    M11 100mm lightweight concrete;  !- Layer 3
+
+Construction,
+    Exterior Wall,           !- Name
+    M01 100mm brick,         !- Outside Layer
+    M15 200mm heavyweight concrete,  !- Layer 2
+    I02 50mm insulation board,  !- Layer 3
+    F04 Wall air space resistance,  !- Layer 4
+    G01a 19mm gypsum board;  !- Layer 5
+
+Construction,
+    Interior Wall,           !- Name
+    G01a 19mm gypsum board,  !- Outside Layer
+    F04 Wall air space resistance,  !- Layer 2
+    G01a 19mm gypsum board;  !- Layer 3
+
+Construction,
+    Exterior Roof,           !- Name
+    M11 100mm lightweight concrete,  !- Outside Layer
+    F05 Ceiling air space resistance,  !- Layer 2
+    F16 Acoustic tile;       !- Layer 3
+
+Construction,
+    Interior Ceiling,        !- Name
+    M11 100mm lightweight concrete,  !- Outside Layer
+    F05 Ceiling air space resistance,  !- Layer 2
+    F16 Acoustic tile;       !- Layer 3
+
+Construction,
+    Exterior Window,         !- Name
+    simpleWindow;            !- Outside Layer
+
+Construction,
+    Interior Window,         !- Name
+    Clear 3mm;               !- Outside Layer
+
+Construction,
+    Exterior Door,           !- Name
+    F08 Metal surface,       !- Outside Layer
+    I01 25mm insulation board;  !- Layer 2
+
+Construction,
+    Interior Door,           !- Name
+    G05 25mm wood;           !- Outside Layer
+
+
+!-   ===========  ALL OBJECTS IN CLASS: GLOBALGEOMETRYRULES ===========
+
+GlobalGeometryRules,
+    UpperLeftCorner,         !- Starting Vertex Position
+    Counterclockwise,        !- Vertex Entry Direction
+    Relative;                !- Coordinate System
+
+
+!-   ===========  ALL OBJECTS IN CLASS: ZONE ===========
+
+Zone,
+    southWest,               !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    south,                   !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    southEast,               !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    core,                    !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    east,                    !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    northEast,               !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    north,                   !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    west,                    !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+Zone,
+    northWest,               !- Name
+    0.0,                     !- Direction of Relative North {deg}
+    0.0,                     !- X Origin {m}
+    0.0,                     !- Y Origin {m}
+    0.0,                     !- Z Origin {m}
+    ,                        !- Type
+    1;                       !- Multiplier
+
+
+!-   ===========  ALL OBJECTS IN CLASS: ZONELIST ===========
+
+ZoneList,
+    allZones,                !- Name
+    southWest,               !- Zone 1 Name
+    south,                   !- Zone 2 Name
+    southEast,               !- Zone 3 Name
+    core,                    !- Zone 4 Name
+    east,                    !- Zone 5 Name
+    northEast,               !- Zone 6 Name
+    north,                   !- Zone 7 Name
+    west,                    !- Zone 8 Name
+    northWest;               !- Zone 9 Name
+
+ZoneList,
+    perZones,                !- Name
+    southWest,               !- Zone 1 Name
+    south,                   !- Zone 2 Name
+    southEast,               !- Zone 3 Name
+    east,                    !- Zone 4 Name
+    northEast,               !- Zone 5 Name
+    north,                   !- Zone 6 Name
+    west,                    !- Zone 7 Name
+    northWest;               !- Zone 8 Name
+
+
+!-   ===========  ALL OBJECTS IN CLASS: BUILDINGSURFACE:DETAILED ===========
+
+BuildingSurface:Detailed,
+    4DC48F,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    southWest,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    9EEC6C,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    southWest,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    9413D6,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    southWest,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    23ECC0,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    57EA61,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    southWest,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    9C6079,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    50E81D,                  !- Name
+    Roof,                    !- Surface Type
+    Exterior Roof,           !- Construction Name
+    southWest,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    2CE9ED,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    southWest,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    57BB81,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    south,                   !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    9D68BB,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    south,                   !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    9C9C64,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    south,                   !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    23ECC0,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    south,                   !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    9413D6,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    A8971B,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    south,                   !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    A7425A,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    736A53,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    south,                   !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    2B7E30,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    D4BDF5,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    southEast,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    C7F770,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    southEast,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    35B430,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    southEast,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    2B7E30,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    southEast,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    736A53,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    29AF37,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    southEast,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    DB49B0,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    0.0,                     !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    DE5FCD,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    southEast,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    269A12,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    core,                    !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    956509,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    core,                    !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    A7425A,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    core,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    A8971B,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    A50CFB,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    core,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    E21471,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    ADB240,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    core,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    28EF27,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    15BE36,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    core,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    644254,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    0.0,                     !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    5C7607,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    east,                    !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    428E76,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    east,                    !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    812086,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    east,                    !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    DB49B0,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    east,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    29AF37,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    0.0,                     !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    644254,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    east,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    15BE36,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    0.0,                     !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    1F6164,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    east,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    D7E31B,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    47F3D7,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    northEast,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    34A308,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    northEast,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    1F303D,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    northEast,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    D7E31B,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    northEast,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    1F6164,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    15.000000000000,         !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    15.000000000000,         !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    E2290C,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    northEast,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    A62979,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    0.0,                     !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    51FD4C,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    northEast,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    15.000000000000,         !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    15.000000000000,         !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    2FF84C,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    north,                   !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    B0FF23,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    north,                   !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    28EF27,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    north,                   !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    ADB240,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    223E2A,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    north,                   !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    3BA44C,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    E9ABFB,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    north,                   !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    A62979,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    north,                   !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    E2290C,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    0.0,                     !- View Factor to Ground
+    4,                       !- Number of Vertices
+    11,                      !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    11,                      !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    11,                      !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    11,                      !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    313383,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    west,                    !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    9BD86D,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    west,                    !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    9C6079,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    west,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    57EA61,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    CC8CE4,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    west,                    !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    4,                       !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    8C4BE8,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    west,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    976945,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    E21471,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    west,                    !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    A50CFB,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    4,                       !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    922E83,                  !- Name
+    Floor,                   !- Surface Type
+    Interior Floor,          !- Construction Name
+    northWest,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    3BC55C,                  !- Name
+    Roof,                    !- Surface Type
+    Interior Ceiling,        !- Construction Name
+    northWest,               !- Zone Name
+    ,                        !- Space Name
+    Adiabatic,               !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    3.500000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    3.500000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    976945,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    northWest,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    8C4BE8,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    1243A9,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    northWest,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    0.000000000000,          !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    0.000000000000,          !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    11,                      !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    39A078,                  !- Name
+    Wall,                    !- Surface Type
+    Exterior Wall,           !- Construction Name
+    northWest,               !- Zone Name
+    ,                        !- Space Name
+    Outdoors,                !- Outside Boundary Condition
+    ,                        !- Outside Boundary Condition Object
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    0.000000000000,          !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    0.000000000000,          !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+BuildingSurface:Detailed,
+    3BA44C,                  !- Name
+    Wall,                    !- Surface Type
+    Interior Wall,           !- Construction Name
+    northWest,               !- Zone Name
+    ,                        !- Space Name
+    Surface,                 !- Outside Boundary Condition
+    223E2A,                  !- Outside Boundary Condition Object
+    NoSun,                   !- Sun Exposure
+    NoWind,                  !- Wind Exposure
+    ,                        !- View Factor to Ground
+    4,                       !- Number of Vertices
+    4,                       !- Vertex 1 X-coordinate {m}
+    11,                      !- Vertex 1 Y-coordinate {m}
+    3.500000000000,          !- Vertex 1 Z-coordinate {m}
+    4,                       !- Vertex 2 X-coordinate {m}
+    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000000000,          !- Vertex 2 Z-coordinate {m}
+    4,                       !- Vertex 3 X-coordinate {m}
+    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000000000,          !- Vertex 3 Z-coordinate {m}
+    4,                       !- Vertex 4 X-coordinate {m}
+    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    3.500000000000;          !- Vertex 4 Z-coordinate {m}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: FENESTRATIONSURFACE:DETAILED ===========
+
+FenestrationSurface:Detailed,
+    87D9EC,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    9EEC6C,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    0.429989,          !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    0.429989,          !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    3.570011,                       !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    3.570011,                       !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    72F089,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    9C9C64,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    4.956292,          !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
+    3.021854,          !- Vertex 1 Z-coordinate {m}
+    4.956292,          !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
+    0.478146,          !- Vertex 2 Z-coordinate {m}
+    10.043708,          !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
+    0.478146,          !- Vertex 3 Z-coordinate {m}
+    10.043708,          !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
+    3.021854;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    6E2437,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    35B430,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    11.429989,                      !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    11.429989,                      !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    14.570011,         !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    14.570011,         !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    FF2C82,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    812086,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    15.000000,         !- Vertex 1 X-coordinate {m}
+    4.956292,          !- Vertex 1 Y-coordinate {m}
+    3.021854,          !- Vertex 1 Z-coordinate {m}
+    15.000000,         !- Vertex 2 X-coordinate {m}
+    4.956292,          !- Vertex 2 Y-coordinate {m}
+    0.478146,          !- Vertex 2 Z-coordinate {m}
+    15.000000,         !- Vertex 3 X-coordinate {m}
+    10.043708,          !- Vertex 3 Y-coordinate {m}
+    0.478146,          !- Vertex 3 Z-coordinate {m}
+    15.000000,         !- Vertex 4 X-coordinate {m}
+    10.043708,          !- Vertex 4 Y-coordinate {m}
+    3.021854;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    9BDB24,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    1F303D,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    15.000000,         !- Vertex 1 X-coordinate {m}
+    11.429989,                      !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    15.000000,         !- Vertex 2 X-coordinate {m}
+    11.429989,                      !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    15.000000,         !- Vertex 3 X-coordinate {m}
+    14.570011,         !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    15.000000,         !- Vertex 4 X-coordinate {m}
+    14.570011,         !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    B5D543,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    2CE9ED,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    3.570011,                       !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    3.570011,                       !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    0.429989,          !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    0.429989,          !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    77C5AD,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    CC8CE4,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    10.043708,          !- Vertex 1 Y-coordinate {m}
+    3.021854,          !- Vertex 1 Z-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    10.043708,          !- Vertex 2 Y-coordinate {m}
+    0.478146,          !- Vertex 2 Z-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    4.956292,          !- Vertex 3 Y-coordinate {m}
+    0.478146,          !- Vertex 3 Z-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    4.956292,          !- Vertex 4 Y-coordinate {m}
+    3.021854;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    E79456,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    1243A9,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    14.570011,         !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    14.570011,         !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    11.429989,                      !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    11.429989,                      !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    704EC2,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    DE5FCD,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    15.000000,         !- Vertex 1 X-coordinate {m}
+    0.429989,          !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    15.000000,         !- Vertex 2 X-coordinate {m}
+    0.429989,          !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    15.000000,         !- Vertex 3 X-coordinate {m}
+    3.570011,                       !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    15.000000,         !- Vertex 4 X-coordinate {m}
+    3.570011,                       !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    8063A7,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    51FD4C,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    14.570011,         !- Vertex 1 X-coordinate {m}
+    15.000000,         !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    14.570011,         !- Vertex 2 X-coordinate {m}
+    15.000000,         !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    11.429989,                      !- Vertex 3 X-coordinate {m}
+    15.000000,         !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    11.429989,                      !- Vertex 4 X-coordinate {m}
+    15.000000,         !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    143FF9,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    E9ABFB,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    10.043708,          !- Vertex 1 X-coordinate {m}
+    15.000000,         !- Vertex 1 Y-coordinate {m}
+    3.021854,          !- Vertex 1 Z-coordinate {m}
+    10.043708,          !- Vertex 2 X-coordinate {m}
+    15.000000,         !- Vertex 2 Y-coordinate {m}
+    0.478146,          !- Vertex 2 Z-coordinate {m}
+    4.956292,          !- Vertex 3 X-coordinate {m}
+    15.000000,         !- Vertex 3 Y-coordinate {m}
+    0.478146,          !- Vertex 3 Z-coordinate {m}
+    4.956292,          !- Vertex 4 X-coordinate {m}
+    15.000000,         !- Vertex 4 Y-coordinate {m}
+    3.021854;          !- Vertex 4 Z-coordinate {m}
+
+FenestrationSurface:Detailed,
+    1D9C77,                  !- Name
+    Window,                  !- Surface Type
+    Exterior Window,         !- Construction Name
+    39A078,                  !- Building Surface Name
+    ,                        !- Outside Boundary Condition Object
+    ,                        !- View Factor to Ground
+    ,                        !- Frame and Divider Name
+    ,                        !- Multiplier
+    4,                       !- Number of Vertices
+    3.570011,                       !- Vertex 1 X-coordinate {m}
+    15.000000,         !- Vertex 1 Y-coordinate {m}
+    2.927508,          !- Vertex 1 Z-coordinate {m}
+    3.570011,                       !- Vertex 2 X-coordinate {m}
+    15.000000,         !- Vertex 2 Y-coordinate {m}
+    0.572492,          !- Vertex 2 Z-coordinate {m}
+    0.429989,          !- Vertex 3 X-coordinate {m}
+    15.000000,         !- Vertex 3 Y-coordinate {m}
+    0.572492,          !- Vertex 3 Z-coordinate {m}
+    0.429989,          !- Vertex 4 X-coordinate {m}
+    15.000000,         !- Vertex 4 Y-coordinate {m}
+    2.927508;          !- Vertex 4 Z-coordinate {m}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: PEOPLE ===========
+
+People,
+    people,                  !- Name
+    allZones,                !- Zone or ZoneList or Space or SpaceList Name
+    occupancy,               !- Number of People Schedule Name
+    People,                  !- Number of People Calculation Method
+    1,                       !- Number of People
+    ,                        !- People per Floor Area {person/m2}
+    ,                        !- Floor Area per Person {m2/person}
+    0.3,                     !- Fraction Radiant
+    autocalculate,           !- Sensible Heat Fraction
+    Office Activity Schedule,!- Activity Level Schedule Name
+    0.0000000382,            !- Carbon Dioxide Generation Rate {m3/s-W}
+    No,                      !- Enable ASHRAE 55 Comfort Warnings
+    EnclosureAveraged,       !- Mean Radiant Temperature Calculation Type
+    ,                        !- Surface Name/Angle Factor List Name
+    ,                        !- Work Efficiency Schedule Name
+    ClothingInsulationSchedule;  !- Clothing Insulation Calculation Method
+
+
+!-   ===========  ALL OBJECTS IN CLASS: LIGHTS ===========
+
+Lights,
+    lights,                  !- Name
+    allZones,                !- Zone or ZoneList or Space or SpaceList Name
+    lightSch,                !- Schedule Name
+    Watts/Area,              !- Design Level Calculation Method
+    ,                        !- Lighting Level {W}
+    8.5,                     !- Watts per Floor Area {W/m2}
+    ,                        !- Watts per Person {W/person}
+    ,                        !- Return Air Fraction
+    ,                        !- Fraction Radiant
+    ,                        !- Fraction Visible
+    1,                       !- Fraction Replaceable
+    General,                 !- End-Use Subcategory
+    No;                      !- Return Air Fraction Calculated from Plenum Temperature
+
+
+!-   ===========  ALL OBJECTS IN CLASS: ELECTRICEQUIPMENT ===========
+
+ElectricEquipment,
+    plugs,                   !- Name
+    allZones,                !- Zone or ZoneList or Space or SpaceList Name
+    plugSch,                 !- Schedule Name
+    Watts/Area,              !- Design Level Calculation Method
+    ,                        !- Design Level {W}
+    7.5,                     !- Watts per Floor Area {W/m2}
+    ,                        !- Watts per Person {W/person}
+    ,                        !- Fraction Latent
+    ,                        !- Fraction Radiant
+    ,                        !- Fraction Lost
+    General;                 !- End-Use Subcategory
+
+
+!-   ===========  ALL OBJECTS IN CLASS: ZONEINFILTRATION:DESIGNFLOWRATE ===========
+
+ZoneInfiltration:DesignFlowRate,
+    infiltration,            !- Name
+    allZones,                !- Zone or ZoneList or Space or SpaceList Name
+    Infiltration Quarter On Schedule,  !- Schedule Name
+    Flow/ExteriorArea,       !- Design Flow Rate Calculation Method
+    ,                        !- Design Flow Rate {m3/s}
+    ,                        !- Flow Rate per Floor Area {m3/s-m2}
+    0.00025,                 !- Flow Rate per Exterior Surface Area {m3/s-m2}
+    ,                        !- Air Changes per Hour {1/hr}
+    1,                       !- Constant Term Coefficient
+    ,                        !- Temperature Term Coefficient
+    ,                        !- Velocity Term Coefficient
+    ;                        !- Velocity Squared Term Coefficient
+
+
+!-   ===========  ALL OBJECTS IN CLASS: HVACTEMPLATE:THERMOSTAT ===========
+
+HVACTemplate:Thermostat,
+    thermostat_south,        !- Name
+    thermostat_h_S,          !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_S,          !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_southEast,    !- Name
+    thermostat_h_SE,         !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_SE,         !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_southWest,    !- Name
+    thermostat_h_SW,         !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_SW,         !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_west,         !- Name
+    thermostat_h_W,          !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_W,          !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_east,         !- Name
+    thermostat_h_E,          !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_E,          !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_core,         !- Name
+    thermostat_h_C,          !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_C,          !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_north,        !- Name
+    thermostat_h_N,          !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_N,          !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_northEast,    !- Name
+    thermostat_h_NE,         !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_NE,         !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+HVACTemplate:Thermostat,
+    thermostat_northWest,    !- Name
+    thermostat_h_NW,         !- Heating Setpoint Schedule Name
+    ,                        !- Constant Heating Setpoint {C}
+    thermostat_c_NW,         !- Cooling Setpoint Schedule Name
+    ;                        !- Constant Cooling Setpoint {C}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: HVACTEMPLATE:ZONE:VAV ===========
+
+HVACTemplate:Zone:VAV,
+    south,                   !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_south,        !- Template Thermostat Name
+    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1000,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    southEast,               !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_southEast,    !- Template Thermostat Name
+    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1500,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    southWest,               !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_southWest,    !- Template Thermostat Name
+    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1500,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    west,                    !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_west,         !- Template Thermostat Name
+    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1000,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    east,                    !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_east,         !- Template Thermostat Name
+    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1000,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    core,                    !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_core,         !- Template Thermostat Name
+    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.3,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    500,                     !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    north,                   !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_north,        !- Template Thermostat Name
+    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1000,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    northWest,               !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_northWest,    !- Template Thermostat Name
+    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1500,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+HVACTemplate:Zone:VAV,
+    northEast,               !- Zone Name
+    AHU1,                    !- Template VAV System Name
+    thermostat_northEast,    !- Template Thermostat Name
+    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
+    1.5,                     !- Zone Heating Sizing Factor
+    1.2,                     !- Zone Cooling Sizing Factor
+    Constant,                !- Zone Minimum Air Flow Input Method
+    0.2,                     !- Constant Minimum Air Flow Fraction
+    ,                        !- Fixed Minimum Air Flow Rate {m3/s}
+    ,                        !- Minimum Air Flow Fraction Schedule Name
+    Sum,                     !- Outdoor Air Method
+    0.003125,                !- Outdoor Air Flow Rate per Person {m3/s}
+    0.000375,                !- Outdoor Air Flow Rate per Zone Floor Area {m3/s-m2}
+    ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
+    None,                    !- Reheat Coil Type
+    ,                        !- Reheat Coil Availability Schedule Name
+    Reverse,                 !- Damper Heating Action
+    ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
+    ,                        !- Maximum Flow Fraction During Reheat
+    35,                      !- Maximum Reheat Air Temperature {C}
+    ,                        !- Design Specification Outdoor Air Object Name for Control
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    Electric,                !- Baseboard Heating Type
+    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    1500,                    !- Baseboard Heating Capacity {W}
+    SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
+    12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
+    11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
+    SupplyAirTemperature,    !- Zone Heating Design Supply Air Temperature Input Method
+    50,                      !- Zone Heating Design Supply Air Temperature {C}
+    30;                      !- Zone Heating Design Supply Air Temperature Difference {deltaC}
+
+
+!-   ===========  ALL OBJECTS IN CLASS: HVACTEMPLATE:SYSTEM:PACKAGEDVAV ===========
+
+HVACTemplate:System:PackagedVAV,
+    AHU1,                    !- Name
+    AHUSch,                  !- System Availability Schedule Name
+    1.55,                    !- Supply Fan Maximum Flow Rate {m3/s}
+    autosize,                !- Supply Fan Minimum Flow Rate {m3/s}
+    DrawThrough,             !- Supply Fan Placement
+    0.7,                     !- Supply Fan Total Efficiency
+    300,                     !- Supply Fan Delta Pressure {Pa}
+    0.9,                     !- Supply Fan Motor Efficiency
+    1,                       !- Supply Fan Motor in Air Stream Fraction
+    TwoSpeedDX,              !- Cooling Coil Type
+    coolingSch,              !- Cooling Coil Availability Schedule Name
+    SAT_SP_c,                !- Cooling Coil Setpoint Schedule Name
+    ,                        !- Cooling Coil Design Setpoint {C}
+    20000,                   !- Cooling Coil Gross Rated Total Capacity {W}
+    0.8,                     !- Cooling Coil Gross Rated Sensible Heat Ratio
+    3,                       !- Cooling Coil Gross Rated COP {W/W}
+    Electric,                !- Heating Coil Type
+    heatingSch,              !- Heating Coil Availability Schedule Name
+    SAT_SP_h,                !- Heating Coil Setpoint Schedule Name
+    ,                        !- Heating Coil Design Setpoint {C}
+    2000,                    !- Heating Coil Capacity {W}
+    0.8,                     !- Gas Heating Coil Efficiency
+    ,                        !- Gas Heating Coil Parasitic Electric Load {W}
+    1.55,                    !- Maximum Outdoor Air Flow Rate {m3/s}
+    0.12,                    !- Minimum Outdoor Air Flow Rate {m3/s}
+    FixedMinimum,            !- Minimum Outdoor Air Control Type
+    minOA_Sch,               !- Minimum Outdoor Air Schedule Name
+    NoEconomizer,            !- Economizer Type
+    NoLockout,               !- Economizer Lockout
+    ,                        !- Economizer Maximum Limit Dry-Bulb Temperature {C}
+    ,                        !- Economizer Maximum Limit Enthalpy {J/kg}
+    ,                        !- Economizer Maximum Limit Dewpoint Temperature {C}
+    ,                        !- Economizer Minimum Limit Dry-Bulb Temperature {C}
+    ,                        !- Supply Plenum Name
+    ,                        !- Return Plenum Name
+    VariableSpeedMotorPressureReset,  !- Supply Fan Part-Load Power Coefficients
+    StayOff,                 !- Night Cycle Control
+    ,                        !- Night Cycle Control Zone Name
+    None,                    !- Heat Recovery Type
+    0.7,                     !- Sensible Heat Recovery Effectiveness
+    0.65,                    !- Latent Heat Recovery Effectiveness
+    None,                    !- Cooling Coil Setpoint Reset Type
+    None,                    !- Heating Coil Setpoint Reset Type
+    None,                    !- Dehumidification Control Type
+    ,                        !- Dehumidification Control Zone Name
+    60,                      !- Dehumidification Setpoint {percent}
+    None,                    !- Humidifier Type
+    ,                        !- Humidifier Availability Schedule Name
+    0.000001,                !- Humidifier Rated Capacity {m3/s}
+    ,                        !- Humidifier Rated Electric Power {W}
+    ,                        !- Humidifier Control Zone Name
+    30,                      !- Humidifier Setpoint {percent}
+    NonCoincident,           !- Sizing Option
+    Yes,                     !- Return Fan
+    0.7,                     !- Return Fan Total Efficiency
+    300,                     !- Return Fan Delta Pressure {Pa}
+    0.9,                     !- Return Fan Motor Efficiency
+    1,                       !- Return Fan Motor in Air Stream Fraction
+    InletVaneDampers;        !- Return Fan Part-Load Power Coefficients
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:VARIABLEDICTIONARY ===========
+
+Output:VariableDictionary,
+    IDF;                     !- Key Field
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:ENERGYMANAGEMENTSYSTEM ===========
+
+Output:EnergyManagementSystem,
+    NotByUniqueKeyNames,     !- Actuator Availability Dictionary Reporting
+    Verbose,                 !- Internal Variable Availability Dictionary Reporting
+    None;                    !- EMS Runtime Language Debug Output Level
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:TABLE:SUMMARYREPORTS ===========
+
+Output:Table:SummaryReports,
+    AllSummary;              !- Report 1 Name
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:VARIABLE ===========
+
+Output:Variable,
+    *,                       !- Key Value
+    Site Outdoor Air Drybulb Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Mean Air Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Thermostat Heating Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Thermostat Cooling Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 OUTSIDE AIR INLET,  !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 COOLING COIL OUTLET,!- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 HEATING COIL OUTLET,!- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 MIXED AIR OUTLET,   !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 RETURN FAN OUTLET,  !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 SUPPLY FAN OUTLET,  !- Key Value
+    System Node Temperature, !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 COOLING COIL OUTLET,!- Key Value
+    System Node Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 HEATING COIL OUTLET,!- Key Value
+    System Node Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 SUPPLY FAN OUTLET,  !- Key Value
+    System Node Setpoint Temperature,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHUSch,                  !- Key Value
+    Schedule Value,          !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    occupancy,               !- Key Value
+    Schedule Value,          !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 SUPPLY FAN OUTLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 OUTSIDE AIR INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    SOUTH SUPPLY INLET,      !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    SOUTHEAST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    SOUTHWEST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    WEST SUPPLY INLET,       !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    EAST SUPPLY INLET,       !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    CORE SUPPLY INLET,       !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    NORTH SUPPLY INLET,      !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    NORTHWEST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    NORTHEAST SUPPLY INLET,  !- Key Value
+    System Node Standard Density Volume Flow Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 HEATING COIL,       !- Key Value
+    Heating Coil Heating Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    AHU1 COOLING COIL,       !- Key Value
+    Cooling Coil Total Cooling Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Baseboard Total Heating Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Fan Electricity Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    occupancy,               !- Key Value
+    Schedule Value,          !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Heating Setpoint Not Met Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Heating Setpoint Not Met While Occupied Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Cooling Setpoint Not Met Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Cooling Setpoint Not Met While Occupied Time,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone People Total Heating Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Zone Total Internal Total Heating Rate,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
+Output:Variable,
+    *,                       !- Key Value
+    Site Outdoor Air Density,!- Variable Name
+    Timestep;                !- Reporting Frequency
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:METER ===========
+
+Output:Meter,
+    Baseboard:EnergyTransfer,!- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:SOUTHWEST,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:SOUTHEAST,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:SOUTH,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:NORTHWEST,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:NORTHEAST,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:NORTH,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:EAST,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:WEST,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:EnergyTransfer:Zone:CORE,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    InteriorLights:Electricity,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    InteriorEquipment:Electricity,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Cooling:Electricity,     !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Heating:Electricity,     !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    Fans:Electricity,        !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    CoolingCoils:EnergyTransfer,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+Output:Meter,
+    HeatingCoils:EnergyTransfer,  !- Key Name
+    Timestep;                !- Reporting Frequency
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUTCONTROL:FILES ===========
+
+OutputControl:Files,
+    Yes,                     !- Output CSV
+    Yes,                     !- Output MTR
+    Yes,                     !- Output ESO
+    Yes,                     !- Output EIO
+    Yes,                     !- Output Tabular
+    Yes,                     !- Output SQLite
+    Yes,                     !- Output JSON
+    Yes,                     !- Output AUDIT
+    Yes,                     !- Output Space Sizing
+    Yes,                     !- Output Zone Sizing
+    Yes,                     !- Output System Sizing
+    Yes,                     !- Output DXF
+    Yes,                     !- Output BND
+    Yes,                     !- Output RDD
+    Yes,                     !- Output MDD
+    Yes,                     !- Output MTD
+    Yes,                     !- Output END
+    Yes,                     !- Output SHD
+    Yes,                     !- Output DFS
+    Yes,                     !- Output GLHE
+    Yes,                     !- Output DelightIn
+    Yes,                     !- Output DelightELdmp
+    Yes,                     !- Output DelightDFdmp
+    Yes,                     !- Output EDD
+    Yes,                     !- Output DBG
+    Yes,                     !- Output PerfLog
+    Yes,                     !- Output SLN
+    Yes,                     !- Output SCI
+    Yes,                     !- Output WRL
+    Yes,                     !- Output Screen
+    Yes;                     !- Output ExtShd
+

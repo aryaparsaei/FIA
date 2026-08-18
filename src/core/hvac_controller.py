@@ -31,6 +31,11 @@ class HVACController:
         self.baseline_conf = baseline_config if baseline_config else {'sat_reset': False, 'economizer': False, 'fan_flow_reset': False}
         self.active_faults = fault_config if fault_config else {}
 
+        # Derived occupied schedule bounds (default 8 to 20 for 12.0 hours)
+        occ_hours = self.baseline_conf.get('occ_hours', 12.0)
+        self.wk_start = self.baseline_conf.get('wk_start', 12.0 - occ_hours / 2.0)
+        self.wk_end = self.baseline_conf.get('wk_end', 12.0 + occ_hours / 2.0)
+
         self.zone_names = [
             'NORTHWEST', 'NORTH', 'NORTHEAST', 'WEST', 'CORE', 'EAST', 
             'SOUTHWEST', 'SOUTH', 'SOUTHEAST'
@@ -215,8 +220,8 @@ class HVACController:
         ahu_mode = mode_of_operation(
             hour=hour, 
             day=day, 
-            wk_start=8,
-            wk_end=20, 
+            wk_start=self.wk_start,
+            wk_end=self.wk_end, 
             wn_start=9, 
             wn_end=18, 
             setup_sp=27.0, 
@@ -434,7 +439,7 @@ class HVACController:
 
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
-            wk_start, wk_end = 8, 20 # Weekday occupied hours
+            wk_start, wk_end = self.wk_start, self.wk_end
             wn_start, wn_end = 9, 18 # Weekend occupied hours
             zone_temps = [
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
@@ -453,7 +458,7 @@ class HVACController:
 
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
-            wk_start, wk_end = 8, 20 # Weekday occupied hours
+            wk_start, wk_end = self.wk_start, self.wk_end
             wn_start, wn_end = 9, 18 # Weekend occupied hours
             zone_temps = [
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
@@ -471,7 +476,7 @@ class HVACController:
 
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
-            wk_start, wk_end = 8, 20 # Weekday occupied hours
+            wk_start, wk_end = self.wk_start, self.wk_end
             wn_start, wn_end = 9, 18 # Weekend occupied hours
             zone_temps = [
                 self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])

@@ -1,0 +1,533 @@
+"""
+generator_multi_archetype.py
+Multi-archetype parametric simulation pipeline and dataset generator for HVAC Fault Impact Analysis.
+Generates cross-building/climate datasets covering continuous building archetypes (WWR, Occ_Hours, HDD18, CDD10)
+and stratified category-safe LHS fault scenarios with 1:1 baseline matching.
+"""
+
+import os
+import sys
+import time
+import shutil
+import argparse
+import traceback
+import itertools
+import pandas as pd
+import numpy as np
+from scipy.stats import qmc
+import multiprocessing as mp
+
+# Link EnergyPlus API path
+if os.path.exists(r'C:\EnergyPlusV26-1-0'):
+    sys.path.insert(0, r'C:\EnergyPlusV26-1-0')
+
+from src.core.hvac_controller import HVACController
+from src.analysis.post_analysis import extract_yearly_metrics
+from src.analysis.weather_utils import calculate_degree_days
+from src.simulation.idf_modifier import create_archetype_idf
+
+# Default relative paths
+BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
+BUILDING_DIR = os.path.join('models', 'building')
+ARCHETYPE_IDF_DIR = os.path.join('models', 'building', 'archetypes')
+FAULT_CSV_PATH = os.path.join('config', 'fault_types.csv')
+OUTPUT_ROOT = os.path.join('output')
+DATA_DIR = os.path.join('data')
+DEFAULT_CSV_NAME = 'multi_archetype_outputs.csv'
+
+
+def safe_rmtree(dir_path: str, max_retries: int = 5, delay: float = 0.2):
+    """File-lock safe directory cleanup handler for Windows environments."""
+    if not os.path.exists(dir_path):
+        return
+    for attempt in range(max_retries):
+        try:
+            shutil.rmtree(dir_path)
+            break
+        except Exception:
+            time.sleep(delay)
+
+
+def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_idf_path=BASE_IDF_PATH) -> list[dict]:
+    """
+    Generates M building/climate archetypes using 2D LHS for (WWR, Occ_Hours) 
+    paired with available EPW weather files and parsed degree days (HDD18, CDD10).
+    """
+    # 1. 2D LHS sampling for WWR [0.20, 0.60] and Occ_Hours [8.0, 16.0]
+    sampler = qmc.LatinHypercube(d=2, seed=42)
+    samples = sampler.random(n=num_archetypes)
+
+    # 2. Locate EPW files in epw_dir
+    epw_files = []
+    if os.path.exists(epw_dir):
+        for root, _, files in os.walk(epw_dir):
+            for file in files:
+                if file.lower().endswith('.epw'):
+                    epw_files.append(os.path.join(root, file))
+
+    if not epw_files:
+        default_epw = os.path.join(BUILDING_DIR, 'ON_OTTAWA-INTL-ONT_716280_19.epw')
+        epw_files = [default_epw]
+
+    epw_files = sorted(epw_files)
+    os.makedirs(ARCHETYPE_IDF_DIR, exist_ok=True)
+
+    archetypes = []
+    for idx, s in enumerate(samples):
+        arch_num = idx + 1
+        arch_id = f"arch_{arch_num:02d}"
+        
+        wwr = float(np.round(0.20 + s[0] * (0.60 - 0.20), 4))
+        occ_hours = float(np.round(8.0 + s[1] * (16.0 - 8.0), 2))
+        
+        # Round-robin weather file assignment
+        epw_path = epw_files[idx % len(epw_files)]
+        epw_filename = os.path.basename(epw_path)
+
+        # Parse climate metrics
+        degree_days = calculate_degree_days(epw_path)
+        
+        idf_path = os.path.join(ARCHETYPE_IDF_DIR, f"{arch_id}.idf")
+
+        archetypes.append({
+            "archetype_id": arch_id,
+            "wwr": wwr,
+            "occ_hours": occ_hours,
+            "epw_path": epw_path,
+            "epw_filename": epw_filename,
+            "hdd18": degree_days["hdd18"],
+            "cdd10": degree_days["cdd10"],
+            "idf_path": idf_path
+        })
+
+    return archetypes
+
+
+def generate_archetype_fault_scenarios(fault_types_csv=FAULT_CSV_PATH, seed=42) -> tuple[list[dict], list[list[dict]], list[str]]:
+    """
+    Generates single fault scenarios (38 mandatory scenarios present in ALL archetypes)
+    and 365 dual fault scenarios divided into 3 roughly equal slices (122, 122, 121) 
+    assigned round-robin across the 30 archetypes.
+    
+    Returns
+    -------
+    tuple[list[dict], list[list[dict]], list[str]]
+        (single_scenarios, dual_slices, fault_names)
+    """
+    df = pd.read_csv(fault_types_csv)
+    df.columns = [c.strip() for c in df.columns]
+    df['is_continuous'] = df['is_continuous'].astype(str).str.lower().isin(['true', '1', 't', 'y'])
+    
+    faults = df.to_dict('records')
+    fault_names = [f['fault_name'] for f in faults]
+
+    def base_feature_row():
+        return {name: 0.0 for name in fault_names}
+
+    # 1. Single Fault Scenarios (38 scenarios: 6 continuous * 5 LHS + 8 discrete * 1)
+    single_scenarios = []
+    for f in faults:
+        n1 = f['fault_name']
+        if f['is_continuous']:
+            sampler = qmc.LatinHypercube(d=1, seed=seed)
+            samples = sampler.random(n=5).flatten()
+            for s in samples:
+                val = float(np.round(max(0.01, s), 4))
+                features = base_feature_row()
+                features[n1] = val
+                single_scenarios.append({
+                    "desc": f"single_{n1}",
+                    "config": {n1: val},
+                    "features": features
+                })
+        else:
+            features = base_feature_row()
+            features[n1] = 1.0
+            single_scenarios.append({
+                "desc": f"single_{n1}",
+                "config": {n1: 1.0},
+                "features": features
+            })
+
+    # 2. Dual Fault Scenarios (365 scenarios: 13 cont-cont * 10 + 25 disc-disc * 1 + 42 disc-cont * 5)
+    dual_scenarios = []
+    for pair in itertools.combinations(faults, 2):
+        f1, f2 = pair
+        if f1['category'] == f2['category']:
+            continue
+
+        n1, n2 = f1['fault_name'], f2['fault_name']
+        is_c1, is_c2 = f1['is_continuous'], f2['is_continuous']
+
+        if is_c1 and is_c2:
+            # 13 cont-cont pairs * 10 samples = 130 scenarios
+            sampler = qmc.LatinHypercube(d=2, seed=seed)
+            samples = sampler.random(n=10)
+            for s in samples:
+                v1, v2 = float(np.round(max(0.01, s[0]), 4)), float(np.round(max(0.01, s[1]), 4))
+                features = base_feature_row()
+                features[n1], features[n2] = v1, v2
+                dual_scenarios.append({
+                    "desc": f"dual_{n1}_{n2}",
+                    "config": {n1: v1, n2: v2},
+                    "features": features
+                })
+        elif not is_c1 and not is_c2:
+            # 25 disc-disc pairs * 1 sample = 25 scenarios
+            features = base_feature_row()
+            features[n1], features[n2] = 1.0, 1.0
+            dual_scenarios.append({
+                "desc": f"dual_{n1}_{n2}",
+                "config": {n1: 1.0, n2: 1.0},
+                "features": features
+            })
+        else:
+            # 42 disc-cont pairs * 5 samples = 210 scenarios
+            sampler = qmc.LatinHypercube(d=2, seed=seed)
+            samples = sampler.random(n=5)
+            for s in samples:
+                v1 = float(np.round(max(0.01, s[0]), 4)) if is_c1 else 1.0
+                v2 = float(np.round(max(0.01, s[1]), 4)) if is_c2 else 1.0
+                features = base_feature_row()
+                features[n1] = v1
+                features[n2] = v2
+                dual_scenarios.append({
+                    "desc": f"dual_{n1}_{n2}",
+                    "config": {n1: v1, n2: v2},
+                    "features": features
+                })
+
+    # Divide 365 dual scenarios into 3 roughly equal slices: 122, 122, 121
+    slice1 = dual_scenarios[0:122]
+    slice2 = dual_scenarios[122:244]
+    slice3 = dual_scenarios[244:]
+
+    dual_slices = [slice1, slice2, slice3]
+
+    return single_scenarios, dual_slices, fault_names
+
+
+def worker_run_archetype_simulation(task_tuple) -> dict:
+    """
+    Process-isolated worker task executed by multiprocessing.Pool.
+    Executes EnergyPlus simulation in output/<run_id>/, extracts KPIs, and purges files.
+    """
+    run_id, archetype, scenario, base_idf_path, output_root = task_tuple
+    
+    # 1. Ensure archetype IDF exists
+    if not os.path.exists(archetype["idf_path"]):
+        create_archetype_idf(
+            base_idf_path=base_idf_path,
+            output_idf_path=archetype["idf_path"],
+            wwr=archetype["wwr"],
+            occ_hours=archetype["occ_hours"]
+        )
+
+    worker_dir = os.path.join(output_root, run_id)
+    worker_dir_abs = os.path.abspath(worker_dir)
+    epw_abs = os.path.abspath(archetype["epw_path"])
+    idf_abs = os.path.abspath(archetype["idf_path"])
+
+    safe_rmtree(worker_dir_abs)
+    os.makedirs(worker_dir_abs, exist_ok=True)
+
+    metrics = {
+        "total_cooling_energy_transfer": None,
+        "total_heating_energy_transfer": None,
+        "total_fan_energy_use": None,
+        "unmet_occupied_hours": None
+    }
+    status = "SUCCESS"
+    error_msg = ""
+
+    orig_cwd = os.getcwd()
+
+    try:
+        os.chdir(worker_dir_abs)
+
+        baseline_cfg = {
+            'sat_reset': True, 
+            'economizer': True, 
+            'occ_hours': archetype["occ_hours"]
+        }
+        
+        simController = HVACController(baseline_config=baseline_cfg, fault_config=scenario["config"])
+        state = simController.api.state_manager.new_state()
+
+        simController.api.runtime.callback_after_predictor_before_hvac_managers(
+            state, simController.timestep_callback
+        )
+        simController.api.runtime.set_console_output_status(state, False)
+
+        args = ['-w', epw_abs, '-d', worker_dir_abs, '-x', idf_abs]
+        rc = simController.api.runtime.run_energyplus(state, args)
+
+        if rc == 0:
+            parsed = extract_yearly_metrics(worker_dir_abs)
+            metrics = {
+                "total_cooling_energy_transfer": parsed["annual_cooling_coil_energy_gj"],
+                "total_heating_energy_transfer": parsed["annual_heating_total_energy_gj"],
+                "total_fan_energy_use": parsed["annual_fan_electricity_gj"],
+                "unmet_occupied_hours": parsed["total_occupied_unmet_hours"]
+            }
+        else:
+            status = "FAILED"
+            error_msg = f"EnergyPlus exited with status code: {rc}"
+
+        simController.api.state_manager.delete_state(state)
+
+    except Exception as e:
+        status = "ERROR"
+        error_msg = f"{str(e)}\nTraceback:\n{traceback.format_exc()}"
+    finally:
+        os.chdir(orig_cwd)
+        safe_rmtree(worker_dir_abs)
+
+    return {
+        "run_id": run_id,
+        "archetype_id": archetype["archetype_id"],
+        "scenario_type": scenario["desc"],
+        "epw_filename": archetype["epw_filename"],
+        "wwr": archetype["wwr"],
+        "occ_hours": archetype["occ_hours"],
+        "hdd18": archetype["hdd18"],
+        "cdd10": archetype["cdd10"],
+        **scenario["features"],
+        **metrics,
+        "_status": status,
+        "_error": error_msg
+    }
+
+
+def compute_relative_targets(row: dict, baseline_metrics: dict) -> dict:
+    """
+    Computes 1:1 relative targets strictly against archetype's matched baseline.
+    Zero-division safeguards applied for zero-baseline energy.
+    """
+    E_clg_fault = row.get("total_cooling_energy_transfer")
+    E_htg_fault = row.get("total_heating_energy_transfer")
+    E_fan_fault = row.get("total_fan_energy_use")
+    Unmet_fault = row.get("unmet_occupied_hours")
+
+    E_clg_base = baseline_metrics.get("total_cooling_energy_transfer", 0.0) or 0.0
+    E_htg_base = baseline_metrics.get("total_heating_energy_transfer", 0.0) or 0.0
+    E_fan_base = baseline_metrics.get("total_fan_energy_use", 0.0) or 0.0
+    Unmet_base = baseline_metrics.get("unmet_occupied_hours", 0.0) or 0.0
+
+    # Cooling % Delta
+    if E_clg_fault is not None and E_clg_base > 0:
+        pct_delta_cooling = ((E_clg_fault - E_clg_base) / E_clg_base) * 100.0
+    else:
+        pct_delta_cooling = 0.0
+
+    # Heating % Delta
+    if E_htg_fault is not None and E_htg_base > 0:
+        pct_delta_heating = ((E_htg_fault - E_htg_base) / E_htg_base) * 100.0
+    else:
+        pct_delta_heating = 0.0
+
+    # Fan % Delta
+    if E_fan_fault is not None and E_fan_base > 0:
+        pct_delta_fan = ((E_fan_fault - E_fan_base) / E_fan_base) * 100.0
+    else:
+        pct_delta_fan = 0.0
+
+    # Absolute Unmet Hours Delta
+    if Unmet_fault is not None:
+        delta_unmet_hours = Unmet_fault - Unmet_base
+    else:
+        delta_unmet_hours = 0.0
+
+    return {
+        "pct_delta_cooling": round(float(pct_delta_cooling), 4),
+        "pct_delta_heating": round(float(pct_delta_heating), 4),
+        "pct_delta_fan": round(float(pct_delta_fan), 4),
+        "delta_unmet_hours": round(float(delta_unmet_hours), 4)
+    }
+
+
+def run_multi_archetype_dataset_generation(
+    num_archetypes=30,
+    max_workers=None,
+    test_limit_archetypes=None,
+    output_csv_name=DEFAULT_CSV_NAME
+):
+    total_cpus = os.cpu_count() or 4
+    if max_workers is None or max_workers <= 0:
+        max_workers = max(1, total_cpus - 2)
+    else:
+        max_workers = min(max_workers, total_cpus)
+
+    os.makedirs(DATA_DIR, exist_ok=True)
+    os.makedirs(OUTPUT_ROOT, exist_ok=True)
+    output_csv_path = os.path.join(DATA_DIR, output_csv_name)
+
+    print("=" * 70)
+    print("FIA RESEARCH PIPELINE: MULTI-ARCHETYPE PARALLEL DATASET GENERATOR")
+    print("=" * 70)
+    print(f"System CPU Cores    : {total_cpus}")
+    print(f"Allocated Workers   : {max_workers} Cores")
+    print(f"Target Archetypes   : {num_archetypes}")
+    print(f"Output Matrix CSV   : {output_csv_path}")
+    print("-" * 70)
+
+    # 1. Generate Archetype Manifest
+    print("\n[Phase 1] Generating Building & Climate Archetype Manifest...")
+    archetypes = generate_archetype_manifest(num_archetypes=num_archetypes)
+    
+    if test_limit_archetypes and test_limit_archetypes > 0:
+        print(f"[TEST RUN MODE] Limiting archetypes from {len(archetypes)} to {test_limit_archetypes}.")
+        archetypes = archetypes[:test_limit_archetypes]
+
+    # Pre-create all archetype IDF files
+    print(f"Pre-creating {len(archetypes)} variant archetype IDF files...")
+    for arch in archetypes:
+        create_archetype_idf(
+            base_idf_path=BASE_IDF_PATH,
+            output_idf_path=arch["idf_path"],
+            wwr=arch["wwr"],
+            occ_hours=arch["occ_hours"]
+        )
+    print("  -> Variant IDF creation complete.")
+
+    # 2. Generate Stratified Fault Scenarios (38 single + 365 dual split into 3 slices)
+    print("\n[Phase 2] Generating Stratified Single and Sliced Dual Fault Scenarios...")
+    single_scenarios, dual_slices, fault_names = generate_archetype_fault_scenarios(
+        fault_types_csv=FAULT_CSV_PATH
+    )
+    print(f"  -> Single fault scenarios (included in ALL archetypes) : {len(single_scenarios)}")
+    print(f"  -> Dual fault scenario slices                           : {len(dual_slices)} slices ({[len(s) for s in dual_slices]} scenarios)")
+
+    # 3. Build Full Task Queue (Baselines first per archetype, then single faults + assigned dual slice)
+    tasks = []
+    for arch_idx, arch in enumerate(archetypes):
+        # Baseline task
+        baseline_scenario = {
+            "desc": "baseline",
+            "config": {},
+            "features": {name: 0.0 for name in fault_names}
+        }
+        b_run_id = f"{arch['archetype_id']}_run_0000_baseline"
+        tasks.append((b_run_id, arch, baseline_scenario, BASE_IDF_PATH, OUTPUT_ROOT))
+
+        # Assigned dual slice (round-robin: Slice 1, Slice 2, Slice 3, Slice 1...)
+        assigned_dual_slice = dual_slices[arch_idx % len(dual_slices)]
+        archetype_faults = single_scenarios + assigned_dual_slice
+
+        # Fault tasks
+        for idx, sc in enumerate(archetype_faults):
+            f_run_id = f"{arch['archetype_id']}_run_{idx+1:04d}"
+            tasks.append((f_run_id, arch, sc, BASE_IDF_PATH, OUTPUT_ROOT))
+
+    total_sims = len(tasks)
+    print(f"\nTotal simulations queued: {total_sims} across {len(archetypes)} archetypes.\n")
+
+    # Column ordering specification for master CSV
+    meta_cols = ["run_id", "archetype_id", "scenario_type", "epw_filename", "wwr", "occ_hours", "hdd18", "cdd10"]
+    target_cols = ["pct_delta_cooling", "pct_delta_heating", "pct_delta_fan", "delta_unmet_hours"]
+    abs_cols = ["total_cooling_energy_transfer", "total_heating_energy_transfer", "total_fan_energy_use", "unmet_occupied_hours"]
+    all_ordered_cols = meta_cols + fault_names + target_cols + abs_cols
+
+    baseline_cache = {}
+    pending_results = []
+    completed_records = []
+    raw_results_buffer = []
+
+    start_time = time.perf_counter()
+    completed_count = 0
+    success_count = 0
+
+    try:
+        with mp.Pool(processes=max_workers) as pool:
+            for res in pool.imap_unordered(worker_run_archetype_simulation, tasks):
+                completed_count += 1
+                status = res.pop("_status", "SUCCESS")
+                error = res.pop("_error", "")
+
+                if status == "SUCCESS":
+                    success_count += 1
+                else:
+                    print(f"\n  [WARNING] Run {res['run_id']} failed: {error}")
+
+                raw_results_buffer.append(res)
+                arch_id = res["archetype_id"]
+
+                # Cache baseline if baseline run
+                if res["scenario_type"] == "baseline":
+                    baseline_cache[arch_id] = res
+
+                pending_results.append(res)
+
+                # Process all pending results whose baseline is now cached
+                still_pending = []
+                for p_res in pending_results:
+                    p_arch_id = p_res["archetype_id"]
+                    if p_arch_id in baseline_cache:
+                        rel_targets = compute_relative_targets(p_res, baseline_cache[p_arch_id])
+                        clean_row = {**p_res, **rel_targets}
+                        completed_records.append(clean_row)
+                    else:
+                        still_pending.append(p_res)
+                pending_results = still_pending
+
+                # Incremental CSV save
+                if completed_records:
+                    df_out = pd.DataFrame(completed_records)
+                    existing_cols = [c for c in all_ordered_cols if c in df_out.columns]
+                    df_out = df_out[existing_cols].sort_values(["archetype_id", "run_id"])
+                    df_out.to_csv(output_csv_path, index=False)
+
+                # Progress reporting
+                elapsed = time.perf_counter() - start_time
+                sims_per_sec = completed_count / elapsed if elapsed > 0 else 0
+                rem_sec = (total_sims - completed_count) / sims_per_sec if sims_per_sec > 0 else 0
+
+                rem_m, rem_s = divmod(int(rem_sec), 60)
+                rem_h, rem_m = divmod(rem_m, 60)
+                eta_str = f"{rem_h:02d}h:{rem_m:02d}m:{rem_s:02d}s" if rem_h > 0 else f"{rem_m:02d}m:{rem_s:02d}s"
+                pct = (completed_count / total_sims) * 100
+
+                print(f"\rProgress: [{completed_count}/{total_sims}] ({pct:5.1f}%) | "
+                      f"Successful: {success_count} | Speed: {sims_per_sec*60:.1f} sims/min | ETA: {eta_str}  ",
+                      end="", flush=True)
+
+    except KeyboardInterrupt:
+        print("\n\n[INTERRUPT] Terminating multi-archetype background pool...")
+        sys.exit(0)
+
+    total_time = time.perf_counter() - start_time
+    tot_m, tot_s = divmod(int(total_time), 60)
+    tot_h, tot_m = divmod(tot_m, 60)
+    time_str = f"{tot_h}h {tot_m}m {tot_s}s" if tot_h > 0 else f"{tot_m}m {tot_s}s"
+
+    print(f"\n\n{'=' * 70}")
+    print(f"[SUCCESS] MULTI-ARCHETYPE DATASET GENERATION COMPLETED!")
+    print(f"Executed Runs        : {completed_count}/{total_sims}")
+    print(f"Successful Runs      : {success_count}")
+    print(f"Total Execution Time : {time_str}")
+    print(f"Average Rate         : {(completed_count / total_time)*60:.2f} simulations/minute")
+    print(f"Final Dataset CSV    : {output_csv_path}")
+    print(f"{'=' * 70}\n")
+
+
+if __name__ == "__main__":
+    mp.freeze_support()
+
+    parser = argparse.ArgumentParser(description="Multi-Archetype Parametric HVAC Fault Dataset Generator")
+    parser.add_argument("-a", "--num-archetypes", type=int, default=30,
+                        help="Number of continuous building archetypes to sample (default: 30)")
+    parser.add_argument("-w", "--max-workers", type=int, default=None,
+                        help="Maximum CPU worker cores (default: total cores - 2)")
+    parser.add_argument("-t", "--test-limit-arch", type=int, default=None,
+                        help="Optional limit on total archetypes to run for quick testing")
+    parser.add_argument("-o", "--output-csv", type=str, default=DEFAULT_CSV_NAME,
+                        help="Output CSV filename inside data/ directory")
+
+    args = parser.parse_args()
+
+    run_multi_archetype_dataset_generation(
+        num_archetypes=args.num_archetypes,
+        max_workers=args.max_workers,
+        test_limit_archetypes=args.test_limit_arch,
+        output_csv_name=args.output_csv
+    )
