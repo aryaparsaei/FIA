@@ -19,7 +19,7 @@ import shap
 # -----------------------------------------------------------------------------
 DATA_PATH = os.path.join('data', 'test_batch_outputs.csv')
 MODEL_SAVE_DIR = os.path.join('models', 'surrogates')
-PLOTS_SAVE_DIR = os.path.join('data', 'visualizations')
+PLOTS_SAVE_DIR = os.path.join('visualizations', 'single_archetype', 'surrogate_diagnostics')
 
 FEATURE_COLS = [
     'leaky_damper', 'stuck_damper', 'clg_valve_stuck_open', 'clg_valve_stuck_closed',

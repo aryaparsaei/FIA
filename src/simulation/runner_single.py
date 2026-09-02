@@ -20,6 +20,46 @@ IDF_FILE = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
 TEST_OUTPUT_DIR = os.path.join('output')
 
 
+def run_single_simulation(
+    epw_file=EPW_FILE,
+    idf_file=IDF_FILE,
+    output_dir=TEST_OUTPUT_DIR,
+    fault_config=None,
+    baseline_config=None
+):
+    """Executes a single simulation with runtime fault injection and metric extraction."""
+    if baseline_config is None:
+        baseline_config = {'sat_reset': True, 'economizer': True}
+    if fault_config is None:
+        fault_config = {}
+
+    print("Initializing HVAC Controller...")
+    simController = HVACController(baseline_config=baseline_config, fault_config=fault_config)
+
+    state = simController.api.state_manager.new_state()
+    simController.api.runtime.callback_after_predictor_before_hvac_managers(state, simController.timestep_callback)
+    simController.api.runtime.set_console_output_status(state, False)
+
+    args = ['-d', output_dir, '-w', epw_file, '-x', idf_file]
+    print(f"Running single validation simulation... Output saving to: {output_dir}")
+    start_time = time.perf_counter()
+    try:
+        simReturn = simController.api.runtime.run_energyplus(state, args)
+        end_time = time.perf_counter()
+
+        if simReturn == 0:
+            print("\nSimulation completed successfully!")
+            elapsed_time = end_time - start_time
+            print(f"Simulation time: {elapsed_time:.2f} seconds\n")
+            metrics = extract_yearly_metrics(output_dir)
+            return metrics
+        else:
+            raise RuntimeError(f"EnergyPlus failed with exit code: {simReturn}")
+    finally:
+        print("Cleaning up EnergyPlus state...")
+        simController.api.state_manager.delete_state(state)
+
+
 def main():
     # 1. Setup configurations
     baseline_cfg = {'sat_reset': True, 'economizer': True}

@@ -21,8 +21,8 @@ import shap
 # 1. Configuration & Constants
 # -----------------------------------------------------------------------------
 DATA_PATH = os.path.join('data', 'multi_archetype_outputs.csv')
-MODEL_SAVE_DIR = os.path.join('models', 'surrogates', 'multi_architype')
-PLOTS_SAVE_DIR = os.path.join('models', 'surrogates', 'multi_architype')
+MODEL_SAVE_DIR = os.path.join('models', 'surrogates', 'multi_archetype')
+PLOTS_SAVE_DIR = os.path.join('visualizations', 'multi_archetype', 'surrogate_diagnostics')
 
 FEATURE_COLS = [
     # Archetype & Climate Features

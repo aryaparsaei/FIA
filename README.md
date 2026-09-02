@@ -1,8 +1,8 @@
-# Simulation-Based Fault Impact Analysis (FIA) & Surrogate Framework
+# Simulation-Based Fault Impact Analysis (FIA) & Multi-Archetype Surrogate Framework
 
-An end-to-end, automated building energy simulation and machine learning pipeline designed to model, quantify, and analyze the energy use and thermal comfort impacts of physical HVAC faults and control sequence degradation in commercial buildings.
+An end-to-end, automated building energy simulation, surrogate modeling, and compounding fault analysis pipeline designed to model, quantify, and analyze the energy use and thermal comfort impacts of physical HVAC faults and control sequence degradation in commercial buildings across diverse building archetypes and climate zones.
 
-This repository leverages the **EnergyPlus Python API** to inject single and concurrent multi-fault scenarios into a 9-zone VAV Air Handling Unit (AHU) operating under high-performance **ASHRAE Guideline 36 (G36)** control sequences. The resulting dataset powers high-accuracy **XGBoost surrogate models** and an interactive **Streamlit decision-support dashboard** for facility managers and researchers.
+This repository leverages the **EnergyPlus Python API** to inject single and concurrent multi-fault scenarios into commercial VAV Air Handling Units (AHU) operating under high-performance **ASHRAE Guideline 36 (G36)** control sequences. The resulting datasets power high-accuracy **XGBoost surrogate models**, **14x14 dual-fault compounding interaction analysis**, and an interactive **Streamlit decision-support dashboard**.
 
 ---
 
@@ -11,56 +11,72 @@ This repository leverages the **EnergyPlus Python API** to inject single and con
 ```text
 FIA_Workspace/
 │
-├── config/                         # Configuration and fault manifests
-│   ├── fault_types.csv             # Master list of 14 faults (discrete & continuous flags)
-│   ├── fault_manifest.csv          # Legacy discrete fault severity matrix
-│   ├── fault_types_test.csv        # Test manifest subset
-│   └── fault_manifest_test.csv     # Test manifest subset
+├── config/                                 # Fault manifests, types, and baseline definitions
+│   ├── fault_types.csv                     # Master definition of 14 fault types (properties & ranges)
+│   ├── fault_manifest.csv                  # Standard fault manifest
+│   └── fault_types_test.csv                # Testing subset manifest
 │
-├── models/                         # Building models and trained surrogate artifacts
-│   ├── building/                   # EnergyPlus IDF baseline models and weather files
-│   │   ├── 9_zones_API_fixed_V26-1.idf   # Primary baseline 9-zone VAV model (E+ v26.1)
-│   │   ├── ON_OTTAWA-INTL-ONT_716280_19.epw # EPW weather file (Ottawa, ON)
-│   │   └── OtherModels/            # Alternative baseline IDF variants
-│   └── surrogates/                 # Trained surrogate model binaries & summary
-│       ├── xgb_total_cooling_energy_transfer.joblib
-│       ├── xgb_total_heating_energy_transfer.joblib
-│       ├── xgb_total_fan_energy_use.joblib
-│       ├── xgb_unmet_occupied_hours.joblib
-│       └── surrogate_performance_summary.csv
+├── data/                                   # Clean tabular simulation datasets
+│   ├── multi_archetype_outputs.csv         # Comprehensive multi-archetype dataset (~4.8k runs)
+│   ├── test_batch_outputs.csv              # Single-archetype LHS batch dataset (~1.1k runs)
+│   ├── parallel_run_outputs.csv            # Parallel batch simulation matrix
+│   └── run_1/                              # Versioned benchmark datasets
 │
-├── src/                            # Core Python source code packages
-│   ├── core/                       # EnergyPlus API & Controller Core
-│   │   ├── hvac_controller.py      # Runtime state manager & API callback bridge
-│   │   ├── fault_library.py        # Physical & control fault injection logic
-│   │   └── g36_sequences.py        # Baseline ASHRAE Guideline 36 control sequences
-│   ├── simulation/                 # Simulation runners and dataset generators
-│   │   ├── runner_single.py        # Single scenario simulation runner & plotter
-│   │   ├── runner_batch.py         # Category-safe combinatorial runner
-│   │   ├── generator_seq.py        # Latin Hypercube Sampling (LHS) single-core generator
-│   │   └── generator_parallel.py   # Multi-core parallel dataset generator
-│   ├── ml/                         # Machine learning & surrogate modeling
-│   │   └── surrogate_trainer.py    # XGBoost training, 5-Fold CV, & SHAP interpreter
-│   └── analysis/                   # Metrics extraction & post-analysis
-│       ├── post_analysis.py        # Comfort (ASHRAE 90.1) & energy metrics calculator
-│       ├── analyze_results.py      # Statistical results analyzer
-│       └── summary_plt.py          # Summary visualization script
+├── models/                                 # Building models, weather files, and trained surrogates
+│   ├── building/                           # EnergyPlus IDF models and CWEC EPW weather files
+│   │   ├── 9_zones_API_fixed_V26-1.idf     # Baseline 9-zone commercial office model (E+ v26.1)
+│   │   ├── *.epw                           # Canadian weather files (Ottawa, Toronto, Calgary, Vancouver)
+│   │   ├── archetypes/                     # Parametrically generated archetype IDFs (arch_01 to arch_30)
+│   │   └── OtherModels/                    # Baseline IDF variants
+│   └── surrogates/                         # Trained ML model binaries & evaluation summaries
+│       ├── multi_archetype/                # Multi-archetype XGBoost models & performance summary
+│       │   ├── xgb_pct_delta_cooling.joblib
+│       │   ├── xgb_pct_delta_heating.joblib
+│       │   ├── xgb_pct_delta_fan.joblib
+│       │   ├── xgb_delta_unmet_hours.joblib
+│       │   └── surrogate_performance_summary.csv
+│       ├── xgb_*.joblib                    # Single-archetype model binaries
+│       └── surrogate_performance_summary_single_arch.csv
 │
-├── notebooks/                      # Exploratory & visualization Jupyter Notebooks
-│   ├── FIA.ipynb
-│   ├── FIA Visuals.ipynb
-│   ├── FIA Visuals-baseline.ipynb
-│   └── Visuals.ipynb
+├── visualizations/                         # Centralized outputs organized by methodology
+│   ├── single_archetype/
+│   │   ├── simulation_impacts/             # Master stacked comparison, top impactful, interactive HTML
+│   │   └── surrogate_diagnostics/          # Parity plots and SHAP beeswarms (single building)
+│   ├── multi_archetype/
+│   │   ├── surrogate_diagnostics/          # 2x2 publication parity grids, metric diagnostics, SHAP
+│   │   └── compounding_interactions/       # 14x14 dual-fault heatmaps (1x4, 2x2, SVG/PNG) & summary CSV
+│   └── fault_validation/                   # Time-series simulation verification profiles
 │
-├── data/                           # Generated output datasets & diagnostic plots
-│   ├── test_batch_outputs.csv      # Primary machine learning feature matrix
-│   └── visualizations/             # Generated SHAP beeswarm & parity plots
+├── src/                                    # Modular Python package
+│   ├── core/                               # EnergyPlus API & Controller Core
+│   │   ├── hvac_controller.py              # Runtime state manager & API callback bridge
+│   │   ├── fault_library.py                # Physical & control fault injection logic
+│   │   ├── g36_sequences.py                # Baseline ASHRAE Guideline 36 control sequences
+│   │   └── __init__.py
+│   ├── simulation/                         # Simulation runners and dataset generators
+│   │   ├── idf_modifier.py                 # Parametric IDF modifier (WWR & occupancy schedules)
+│   │   ├── runner_single.py                # Single scenario runner & validation plotter
+│   │   ├── runner_batch.py                 # Category-safe combinatorial batch runner
+│   │   ├── generator_parallel.py           # Multi-core LHS dataset generator (single model)
+│   │   ├── generator_multi_archetype.py    # Multi-archetype parallel stratified generator
+│   │   ├── generator_seq.py                # Sequential LHS dataset generator
+│   │   └── __init__.py
+│   ├── ml/                                 # Surrogate training & cross-validation
+│   │   ├── surrogate_trainer.py            # Single-archetype surrogate trainer
+│   │   ├── surrogate_trainer_multi_archetype.py # Multi-archetype surrogate trainer (XGBoost + SHAP)
+│   │   └── __init__.py
+│   └── analysis/                           # Metrics extraction & specialized visualizers
+│       ├── weather_utils.py                # EPW degree day analysis (HDD18, CDD10)
+│       ├── post_analysis.py                # ASHRAE 90.1 unmet hours & annual energy aggregator
+│       ├── single_archetype_analysis.py    # Stacked comparisons & interactive Plotly dashboard
+│       ├── surrogate_diagnostics.py        # Publication 2x2 parity grids & SHAP beeswarms
+│       ├── compounding_analysis.py         # 14x14 dual-fault interaction compounding heatmaps
+│       └── __init__.py
 │
-├── output/                         # Temporary EnergyPlus execution directory (Git ignored)
-│
-├── app.py                          # Streamlit web interactive dashboard
-├── requirements.txt                # Python dependencies
-└── README.md                       # Repository documentation
+├── notebooks/                              # Exploratory Jupyter Notebooks
+├── app.py                                  # Interactive Streamlit decision-support app
+├── requirements.txt                        # Python dependencies
+└── README.md                               # Repository documentation
 ```
 
 ---
@@ -71,7 +87,7 @@ FIA_Workspace/
 The simulation baseline is built on a 9-zone commercial office building model (`9_zones_API_fixed_V26-1.idf`) featuring:
 - **Central Air Handling Unit (AHU)** with supply fan, hydronic preheat coil, hydronic cooling coil, and outdoor air mixing box.
 - **Variable Air Volume (VAV) Terminal Units** serving 9 distinct thermal zones (Perimeter: Northwest, North, Northeast, East, Southeast, South, Southwest, West; plus Core).
-- **Simulated Weather Location**: Ottawa International Airport, Ontario (`ON_OTTAWA-INTL-ONT_716280_19.epw`).
+- **Simulated Weather Locations**: Canadian Weather Year for Energy Calculation (CWEC) files for Ottawa, Toronto, Calgary, and Vancouver.
 
 ### ASHRAE Guideline 36 (G36) Control Logic (`src/core/g36_sequences.py`)
 The baseline AHU controller strictly implements high-performance G36 advanced control sequences:
@@ -90,7 +106,7 @@ The baseline AHU controller strictly implements high-performance G36 advanced co
 
 3. **Mode of Operation State Machine**:
    - **Occupied Mode**: Full ventilation and thermal control during scheduled hours.
-   - **Warm-Up / Cooldown Mode**: 2 hours prior to occupancy; AHU running with OA damper closed to condition zones efficiently.
+   - **Warm-Up / Cooldown Mode**: 2 hours prior to occupancy; AHU running with OA damper closed.
    - **Unoccupied Mode**: AHU off and OA damper closed during non-scheduled hours.
    - **Night Setup Mode**: Unoccupied override activated if any zone temperature exceeds the setup threshold ($27^\circ\text{C}$ baseline).
 
@@ -98,146 +114,83 @@ The baseline AHU controller strictly implements high-performance G36 advanced co
 
 ## 🛠️ Implemented Fault Library
 
-The framework contains **14 distinct fault types** organized across **6 physical component and control categories**. Faults possess either **Discrete** (binary active/inactive state) or **Continuous** (magnitude scalar from 0.01 to 1.00) properties.
+The framework models **14 distinct fault types** organized across **6 physical component and control categories**. Faults possess either **Discrete** (binary active/inactive) or **Continuous** (magnitude scalar from 0.01 to 1.00) properties.
 
 | Category | Fault Name | Property | Severity Range | Physical / Control Mechanism |
 | --- | --- | --- | --- | --- |
-| **mixing_box** | `leaky_damper` | Continuous | 0.01 – 1.00 | Minimum OA damper closure position threshold offset (prevents damper from closing below leakage floor). |
-| **mixing_box** | `stuck_damper` | Continuous | 0.01 – 1.00 | Outdoor air damper jammed at a fixed ratio relative to supply air volume regardless of control signal. |
-| **cooling_coil** | `clg_valve_stuck_open` | Discrete | 0.0 / 1.0 | Hydronic cooling valve stuck 100% open by forcing cooling setpoint below Mixed Air Temp (MAT). |
-| **cooling_coil** | `clg_valve_stuck_closed` | Discrete | 0.0 / 1.0 | Hydronic cooling valve stuck 100% closed by forcing cooling setpoint above MAT. |
-| **heating_coil** | `htg_valve_stuck_open` | Discrete | 0.0 / 1.0 | Hydronic preheat valve stuck 100% open by driving heating setpoint high relative to MAT. |
-| **heating_coil** | `htg_valve_stuck_closed` | Discrete | 0.0 / 1.0 | Hydronic preheat valve stuck 100% closed by suppressing heat demand setpoint below MAT. |
+| **mixing_box** | `leaky_damper` | Continuous | 0.01 – 1.00 | Minimum OA damper closure position threshold offset (leakage floor). |
+| **mixing_box** | `stuck_damper` | Continuous | 0.01 – 1.00 | Outdoor air damper jammed at a fixed ratio relative to supply air volume. |
+| **cooling_coil** | `clg_valve_stuck_open` | Discrete | 0.0 / 1.0 | Hydronic cooling valve stuck 100% open (cooling setpoint forced below MAT). |
+| **cooling_coil** | `clg_valve_stuck_closed` | Discrete | 0.0 / 1.0 | Hydronic cooling valve stuck 100% closed (cooling setpoint forced above MAT). |
+| **heating_coil** | `htg_valve_stuck_open` | Discrete | 0.0 / 1.0 | Hydronic preheat valve stuck 100% open (heating setpoint driven high). |
+| **heating_coil** | `htg_valve_stuck_closed` | Discrete | 0.0 / 1.0 | Hydronic preheat valve stuck 100% closed (heating setpoint suppressed). |
 | **state_of_operation** | `no_eco_clg` | Discrete | 0.0 / 1.0 | Overrides G36 state machine to bypass free air economizer, forcing mechanical cooling. |
-| **state_of_operation** | `high_htg_limit_tmp` | Continuous | 0.01 – 1.00 | Erroneous low-temperature economizer lockout threshold scaling from $-10^\circ\text{C}$ to $5^\circ\text{C}$. |
-| **sat_reset** | `manual_sat_reset` | Discrete | 0.0 / 1.0 | Disables G36 Trim-and-Respond logic; forces static seasonal SAT setpoints ($18^\circ\text{C}$ winter / $12^\circ\text{C}$ summer). |
-| **sat_reset** | `fixed_sat` | Continuous | 0.01 – 1.00 | Disables dynamic reset; forces static SAT setpoint ($15^\circ\text{C}$ for severity $\le 0.5$, $12^\circ\text{C}$ for severity $> 0.5$). |
-| **mode_of_operation** | `always_on` | Discrete | 0.0 / 1.0 | AHU supply fan override forcing continuous 24/7 operation, eliminating night setback/unoccupied modes. |
-| **mode_of_operation** | `no_setup` | Discrete | 0.0 / 1.0 | Disables unoccupied night setup cooling by setting setup threshold to $99^\circ\text{C}$. |
-| **mode_of_operation** | `unocc_clg_sp_too_low` | Continuous | 0.01 – 1.00 | Shifts unoccupied cooling setup threshold downwards towards aggressive cooling ($27^\circ\text{C} \rightarrow 22^\circ\text{C}$). |
-| **mode_of_operation** | `unocc_clg_sp_too_high` | Continuous | 0.01 – 1.00 | Shifts unoccupied cooling setup threshold upwards towards loose cooling ($27^\circ\text{C} \rightarrow 32^\circ\text{C}$). |
+| **state_of_operation** | `high_htg_limit_tmp` | Continuous | 0.01 – 1.00 | Erroneous low-temperature economizer lockout threshold ($-10^\circ\text{C} \rightarrow 5^\circ\text{C}$). |
+| **sat_reset** | `manual_sat_reset` | Discrete | 0.0 / 1.0 | Disables dynamic reset; forces static seasonal SAT ($18^\circ\text{C}$ winter / $12^\circ\text{C}$ summer). |
+| **sat_reset** | `fixed_sat` | Continuous | 0.01 – 1.00 | Forces static SAT setpoint ($15^\circ\text{C}$ for $\le 0.5$, $12^\circ\text{C}$ for $> 0.5$). |
+| **mode_of_operation** | `always_on` | Discrete | 0.0 / 1.0 | AHU supply fan override forcing continuous 24/7 operation. |
+| **mode_of_operation** | `no_setup` | Discrete | 0.0 / 1.0 | Disables unoccupied night setup cooling. |
+| **mode_of_operation** | `unocc_clg_sp_too_low` | Continuous | 0.01 – 1.00 | Shifts unoccupied cooling setup threshold downwards ($27^\circ\text{C} \rightarrow 22^\circ\text{C}$). |
+| **mode_of_operation** | `unocc_clg_sp_too_high` | Continuous | 0.01 – 1.00 | Shifts unoccupied cooling setup threshold upwards ($27^\circ\text{C} \rightarrow 32^\circ\text{C}$). |
 
 ---
 
-## ⚡ EnergyPlus API Integration & Runtime Architecture
+## ⚡ EnergyPlus API Integration & Multi-Processing
 
-The simulation engine couples Python directly to the C++ EnergyPlus API runtime:
-
-1. **State Manager Bridge (`src/core/hvac_controller.py`)**:
-   - Manages API execution states (`api.state_manager.new_state()`).
-   - Retrieves runtime variable handles for zone temperatures, airflow rates, coil node temperatures, fan electricity, and coil energy transfers.
-
-2. **Timestep Callback Binding**:
-   - Registers custom control and fault logic at `callback_after_predictor_before_hvac_managers`.
-   - Executes G36 setpoint updates and applies fault overrides before EnergyPlus evaluates system HVAC component energy balances.
-
-3. **Multiprocessing Isolation & Deadlock Prevention**:
-   - Native C++ EnergyPlus API calls retain global memory structures that prevent thread-level cleanup.
-   - All dataset generation runners spawn process-isolated workers (`multiprocessing.Process` or `mp.Pool`).
-   - Each worker operates in a dedicated workspace directory (`output/worker_XX`), executing the simulation, extracting annual metrics, and performing disk cleanup to guarantee total system stability.
-
----
-
-## 🎲 Dataset Generation & Sampling Rules
-
-### Category-Safe Independence Rules
-When sampling single and concurrent dual-fault scenarios ($K \le 2$):
-- **Category Exclusivity**: Multiple active faults within the same physical component/subsystem category (e.g., `leaky_damper` AND `stuck_damper`) are **prohibited** as physical contradictions.
-- **Maximum Concurrent Faults ($K \le 2$)**: Evaluates single fault sweeps and pairwise interaction scenarios.
-
-### Latin Hypercube Sampling (LHS)
-The pipeline utilizes **Latin Hypercube Sampling** (`scipy.stats.qmc.LatinHypercube`) to generate ML-ready feature matrices:
-- **Single Continuous Faults**: 15 samples per fault type across $[0.01, 1.00]$.
-- **Dual Continuous Fault Pairs**: 2D LHS sampling producing 25 interaction pairs.
-- **Mixed (Continuous + Discrete) Pairs**: 1D/2D LHS sampling producing 15 interaction pairs.
-- **Discrete Pair Combinations**: Binary vector representations.
-
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-- **Python**: Version 3.10+
-- **EnergyPlus**: Version 26.1+ (Installed at standard system location e.g., `C:\EnergyPlusV26-1-0` or accessible via standard library path).
-
-### 2. Installation & Virtual Environment
-
-```bash
-# Clone repository
-git clone https://github.com/your-username/HVAC-Fault-Impact-Analysis.git
-cd HVAC-Fault-Impact-Analysis
-
-# Create and activate virtual environment
-python -m venv venv
-
-# Windows (CMD / PowerShell)
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
+The simulation engine directly interfaces Python with the C++ EnergyPlus API runtime:
+1. **State Manager Bridge (`src/core/hvac_controller.py`)**: Manages runtime variable handles for zone temperatures, airflow rates, coil node temperatures, and energy transfers.
+2. **Timestep Callback Binding**: Registers custom G36 control and fault logic at `callback_after_predictor_before_hvac_managers`.
+3. **Multiprocessing Isolation**: Spawns isolated worker processes operating in dedicated workspace folders (`output/worker_XX`) with automatic per-run cleanup to prevent C++ memory leaks and disk saturation.
 
 ---
 
 ## 💻 Usage & Execution Commands
 
-### 1. Run a Single Simulation Scenario
-To test a single fault scenario and generate time-series diagnostic validation plots:
+### 1. Multi-Archetype Dataset Generation (Parallel)
+To generate the multi-archetype dataset across 30 building archetypes, varied climates, and stratified single/dual fault matrices:
 ```bash
-python -m src.simulation.runner_single
-```
-*Outputs are saved to `output/` and plotted via `src/analysis/post_analysis.py`.*
-
-### 2. Run Batch Simulations (Sequential)
-To run combinatorial category-safe fault iterations sequentially on a single CPU core:
-```bash
-python -m src.simulation.runner_batch
+python -m src.simulation.generator_multi_archetype --max-workers 8
 ```
 
-### 3. Generate ML Dataset (Single-Core LHS)
-To generate an LHS-sampled machine learning feature matrix using a single core:
+### 2. Multi-Archetype Surrogate Training & Evaluation
+To train XGBoost models for relative energy changes (`pct_delta_cooling`, `pct_delta_heating`, `pct_delta_fan`) and comfort changes (`delta_unmet_hours`):
 ```bash
-python -m src.simulation.generator_seq
+python -m src.ml.surrogate_trainer_multi_archetype
+```
+*Model artifacts are saved in `models/surrogates/multi_archetype/` and diagnostics in `visualizations/multi_archetype/surrogate_diagnostics/`.*
+
+### 3. Dual-Fault Compounding Interaction Analysis
+To quantify non-linear synergies/antagonisms and generate 14x14 interaction heatmaps:
+```bash
+python -m src.analysis.compounding_analysis
+```
+*Outputs are saved in `visualizations/multi_archetype/compounding_interactions/`.*
+
+### 4. Surrogate Model Diagnostics & Parity Grids
+To generate publication-quality 2x2 parity grids (`paper_2x2_parity_grid.png/svg`) and SHAP feature importance beeswarms:
+```bash
+python -m src.analysis.surrogate_diagnostics
 ```
 
-### 4. Generate ML Dataset (Multi-Core Parallel)
-To run high-speed parallel LHS dataset generation across available CPU cores:
+### 5. Single-Archetype Simulation & Analysis
+To analyze single-building batch simulation results and generate interactive Plotly dashboards:
 ```bash
-python -m src.simulation.generator_parallel --max-workers 6 --output-csv test_batch_outputs.csv
+python -m src.analysis.single_archetype_analysis
 ```
-*Flags:*
-- `-w, --max-workers`: Number of CPU worker cores (default: total cores - 2).
-- `-t, --test-limit`: Optional limit on number of scenarios for quick testing.
-- `-o, --output-csv`: Filename for output CSV matrix saved in `data/`.
+*Outputs are saved in `visualizations/single_archetype/simulation_impacts/`.*
 
-### 5. Train Surrogate Models
-To train XGBoost surrogate models, execute cross-validation, and generate SHAP diagnostic plots:
-```bash
-python -m src.ml.surrogate_trainer
-```
-*Model binaries are saved to `models/surrogates/` and evaluation summaries to `models/surrogate_performance_summary.csv`.*
-
-### 6. Launch Interactive Web Dashboard
-To launch the Streamlit decision-support app for interactive fault impact analysis:
+### 6. Interactive Streamlit Dashboard
+To launch the decision-support web application:
 ```bash
 streamlit run app.py
 ```
-Access the interactive web UI in your browser at `http://localhost:8501`.
+Access the dashboard at `http://localhost:8501`.
 
 ---
 
-## 🎯 Decision Support Impact
+## 📌 Research & Practical Impact
 
-This framework enables building facility managers, energy auditors, and researchers to:
-1. **Quantify Operational Penalties**: Instantly assess how physical and control faults degrade annual energy consumption and comfort compliance.
-2. **Prioritize Maintenance Actions**: Use surrogate models to rank repair activities based on real-world energy recovery potential.
-3. **Analyze Fault Interactions**: Evaluate complex dual-fault interaction effects without spending hours running annual EnergyPlus building simulations.
-
----
-
-## 📌 License & Citation
-
-Distributed for research and operational building performance analysis workflows. Built with EnergyPlus™ and ASHRAE Guideline 36 sequence standards.
+This framework enables building owners, facility engineers, and researchers to:
+1. **Quantify Multi-Fault Synergies**: Identify severe compounding fault combinations where joint degradation far exceeds individual fault penalties.
+2. **Generalize Across Climates & Archetypes**: Use surrogate models trained on building geometry ($WWR$), occupancy schedules, and climate degree days ($HDD_{18}$, $CDD_{10}$) without re-running full annual simulations.
+3. **Optimize Building Decarbonization**: Prioritize HVAC control maintenance by directly evaluating the comfort, energy, and carbon penalties of operational drift.
