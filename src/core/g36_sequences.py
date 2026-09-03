@@ -6,25 +6,25 @@ Contains all fault-free baseline control logic adhering to ASHRAE Guideline 36.
 
 import numpy as np
 
-def get_cooling_requests(allZones,tIn, tInSp_c ):
+def get_cooling_requests(allZones, tIn, tInSp_c):
     room_requests = np.zeros(len(allZones))
     for i in range(len(allZones)):
-        if tIn[i] > tInSp_c[i] + 3:
+        if tIn[i] > tInSp_c[i] + 1.5:
             room_requests[i] += 3
-        elif tIn[i] > tInSp_c[i] + 2:
+        elif tIn[i] > tInSp_c[i] + 0.8:
             room_requests[i] += 2
-        elif tIn[i] > tInSp_c[i] + 1:
+        elif tIn[i] > tInSp_c[i] + 0.3:
             room_requests[i] += 1
     return room_requests
 
-def get_heating_requests(allZones,tIn, tInSp_h):
+def get_heating_requests(allZones, tIn, tInSp_h):
     room_requests = np.zeros(len(allZones))
     for i in range(len(allZones)):
-        if tIn[i] < tInSp_h[i] - 3:
+        if tIn[i] < tInSp_h[i] - 1.5:
             room_requests[i] += 3
-        elif tIn[i] < tInSp_h[i] - 2:
+        elif tIn[i] < tInSp_h[i] - 0.8:
             room_requests[i] += 2
-        elif tIn[i] < tInSp_h[i] - 1:
+        elif tIn[i] < tInSp_h[i] - 0.3:
             room_requests[i] += 1
     return room_requests
 

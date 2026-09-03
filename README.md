@@ -112,6 +112,33 @@ The baseline AHU controller strictly implements high-performance G36 advanced co
 
 ---
 
+## 🔄 Dynamic Archetype Autosizing & Capacity Hardcoding
+
+To ensure baseline models have climate- and geometry-appropriate equipment capacities while preventing EnergyPlus from dynamically recalculating capacities during fault scenarios, the pipeline employs a two-stage sizing workflow:
+
+1. **Sizing Pass (`run_sizing_only`)**: Each archetype is sized once under its assigned weather file and parameters ($WWR$, occupancy schedules) with weather file simulation bypassed (`Run Simulation for Weather File Run Periods: No`).
+2. **SQLite Extraction & Hardcoding (`hardcode_autosized_values`)**: Explicit design capacities are extracted from the `ComponentSizes` table in `eplusout.sql` and hardcoded into the archetype IDF before parallel fault simulations begin.
+
+### `HVACTemplate` Subcomponent & Sizing Table Mapping
+
+| `HVACTemplate` Object & Parameter | Expanded Subcomponent Name | Extracted Sizing Metric Description | Unit |
+|---|---|---|---|
+| **`HVACTemplate:System:PackagedVAV`** | | | |
+| `Supply Fan Maximum Flow Rate` | `AHU1 SUPPLY FAN` | `DESIGN SIZE MAXIMUM FLOW RATE` | $\text{m}^3/\text{s}$ |
+| `Cooling Coil Gross Rated Total Capacity` | `AHU1 COOLING COIL` | `DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY` | $\text{W}$ |
+| `Cooling Coil Gross Rated Sensible Heat Ratio`| `AHU1 COOLING COIL` | `DESIGN SIZE HIGH SPEED RATED SENSIBLE HEAT RATIO` | $-$ |
+| `Heating Coil Capacity` | `AHU1 HEATING COIL` | `DESIGN SIZE NOMINAL CAPACITY` | $\text{W}$ |
+| `Maximum Outdoor Air Flow Rate` | `AHU1 OA CONTROLLER` | `MAXIMUM OUTDOOR AIR FLOW RATE` | $\text{m}^3/\text{s}$ |
+| `Minimum Outdoor Air Flow Rate` | `AHU1 OA CONTROLLER` | `MINIMUM OUTDOOR AIR FLOW RATE` | $\text{m}^3/\text{s}$ |
+| `Humidifier Rated Electric Power` | System Default | Direct constant fallback | $\text{W}$ |
+| **`HVACTemplate:Zone:VAV` (per zone)** | | | |
+| `Supply Air Maximum Flow Rate` | `<ZONE> VAV` | `DESIGN SIZE MAXIMUM AIR FLOW RATE` | $\text{m}^3/\text{s}$ |
+| `Baseboard Heating Capacity` | `<ZONE> BASEBOARD HEAT` | `DESIGN SIZE HEATING DESIGN CAPACITY` | $\text{W}$ |
+
+*Note: The pipeline also natively supports explicit standard EnergyPlus components (`Fan:VariableVolume`, `Coil:Cooling:Water`, `Coil:Heating:Water`, `AirTerminal:SingleDuct:VAV:Reheat`, `ZoneHVAC:Baseboard:Convective:Electric`, and direct DX/electric coils) for detailed non-template models.*
+
+---
+
 ## 🛠️ Implemented Fault Library
 
 The framework models **14 distinct fault types** organized across **6 physical component and control categories**. Faults possess either **Discrete** (binary active/inactive) or **Continuous** (magnitude scalar from 0.01 to 1.00) properties.

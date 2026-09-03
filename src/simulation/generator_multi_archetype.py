@@ -24,7 +24,7 @@ if os.path.exists(r'C:\EnergyPlusV26-1-0'):
 from src.core.hvac_controller import HVACController
 from src.analysis.post_analysis import extract_yearly_metrics
 from src.analysis.weather_utils import calculate_degree_days
-from src.simulation.idf_modifier import create_archetype_idf
+from src.simulation.idf_modifier import create_and_size_archetype_idf, create_archetype_idf, safe_rmtree
 
 # Default relative paths
 BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
@@ -214,13 +214,16 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
     """
     run_id, archetype, scenario, base_idf_path, output_root = task_tuple
     
-    # 1. Ensure archetype IDF exists
+    # 1. Ensure archetype IDF exists and has sized capacities hardcoded
     if not os.path.exists(archetype["idf_path"]):
-        create_archetype_idf(
+        worker_sizing_temp = os.path.join(output_root, "temp_sizing", f"{archetype['archetype_id']}_worker")
+        create_and_size_archetype_idf(
             base_idf_path=base_idf_path,
-            output_idf_path=archetype["idf_path"],
+            final_idf_path=archetype["idf_path"],
+            epw_path=archetype["epw_path"],
             wwr=archetype["wwr"],
-            occ_hours=archetype["occ_hours"]
+            occ_hours=archetype["occ_hours"],
+            temp_dir=worker_sizing_temp
         )
 
     worker_dir = os.path.join(output_root, run_id)
@@ -350,6 +353,7 @@ def run_multi_archetype_dataset_generation(
     num_archetypes=30,
     max_workers=None,
     test_limit_archetypes=None,
+    test_limit_scenarios=None,
     output_csv_name=DEFAULT_CSV_NAME
 ):
     total_cpus = os.cpu_count() or 4
@@ -379,16 +383,23 @@ def run_multi_archetype_dataset_generation(
         print(f"[TEST RUN MODE] Limiting archetypes from {len(archetypes)} to {test_limit_archetypes}.")
         archetypes = archetypes[:test_limit_archetypes]
 
-    # Pre-create all archetype IDF files
-    print(f"Pre-creating {len(archetypes)} variant archetype IDF files...")
-    for arch in archetypes:
-        create_archetype_idf(
+    # Pre-generate and size all archetype IDF files
+    print(f"Pre-generating and autosizing {len(archetypes)} archetype IDF files...")
+    for arch_i, arch in enumerate(archetypes):
+        t_start_arch = time.perf_counter()
+        temp_sizing_dir = os.path.join(OUTPUT_ROOT, "temp_sizing", arch["archetype_id"])
+        create_and_size_archetype_idf(
             base_idf_path=BASE_IDF_PATH,
-            output_idf_path=arch["idf_path"],
+            final_idf_path=arch["idf_path"],
+            epw_path=arch["epw_path"],
             wwr=arch["wwr"],
-            occ_hours=arch["occ_hours"]
+            occ_hours=arch["occ_hours"],
+            temp_dir=temp_sizing_dir
         )
-    print("  -> Variant IDF creation complete.")
+        elapsed_arch = time.perf_counter() - t_start_arch
+        print(f"  [{arch_i+1}/{len(archetypes)}] Sized {arch['archetype_id']} "
+              f"(WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
+    print("  -> Dynamic sizing and capacity hardcoding complete for all archetypes.")
 
     # 2. Generate Stratified Fault Scenarios (38 single + 365 dual split into 3 slices)
     print("\n[Phase 2] Generating Stratified Single and Sliced Dual Fault Scenarios...")
@@ -413,6 +424,8 @@ def run_multi_archetype_dataset_generation(
         # Assigned dual slice (round-robin: Slice 1, Slice 2, Slice 3, Slice 1...)
         assigned_dual_slice = dual_slices[arch_idx % len(dual_slices)]
         archetype_faults = single_scenarios + assigned_dual_slice
+        if test_limit_scenarios and test_limit_scenarios > 0:
+            archetype_faults = archetype_faults[:test_limit_scenarios]
 
         # Fault tasks
         for idx, sc in enumerate(archetype_faults):
@@ -520,6 +533,8 @@ if __name__ == "__main__":
                         help="Maximum CPU worker cores (default: total cores - 2)")
     parser.add_argument("-t", "--test-limit-arch", type=int, default=None,
                         help="Optional limit on total archetypes to run for quick testing")
+    parser.add_argument("-s", "--test-limit-scenarios", type=int, default=None,
+                        help="Optional limit on fault scenarios per archetype for quick testing (e.g. 10)")
     parser.add_argument("-o", "--output-csv", type=str, default=DEFAULT_CSV_NAME,
                         help="Output CSV filename inside data/ directory")
 
@@ -529,5 +544,6 @@ if __name__ == "__main__":
         num_archetypes=args.num_archetypes,
         max_workers=args.max_workers,
         test_limit_archetypes=args.test_limit_arch,
+        test_limit_scenarios=args.test_limit_scenarios,
         output_csv_name=args.output_csv
     )

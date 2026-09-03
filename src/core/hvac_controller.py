@@ -186,29 +186,31 @@ class HVACController:
         is_weekend = True if (day == 1 or day == 7) else False
 
         # --- 1. Occupancy Schedule ---
-        # Weekdays/Weekends: 8am-6pm (Weekends at 0.5)
         occ_val = 0.0
-        if 8 <= hour < 18:
-            occ_val = 0.5 if is_weekend else 1.0
+        if is_weekend:
+            if 9 <= hour < 18:
+                occ_val = 0.5
+        else:
+            if self.wk_start <= hour < self.wk_end:
+                occ_val = 1.0
         control_actions['occ_sch'] = occ_val
 
         # --- 2. Lighting and Plugs ---
-        # 8am-6pm (Assuming 0 at night)
-        gain_val = 1.0 if (8 <= hour < 18) else 0.0
+        gain_val = 0.0
+        if is_weekend:
+            if 9 <= hour < 18:
+                gain_val = 0.5
+        else:
+            if self.wk_start <= hour < self.wk_end:
+                gain_val = 1.0
         control_actions['light_sch'] = gain_val
         control_actions['plug_sch'] = gain_val
 
-        # Heating/Cooling availability schedules
-        current_month = self.api.exchange.month(state)
-        is_heating_season = (current_month >= 10 or current_month <= 4)
-
-        # Allow heating if in season OR warm-up OR any zone is too cold
-        any_zone_too_cold = any(self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"]) < 20.5 for z in self.zone_names)
-        heating_on = 1.0 if (is_heating_season or any_zone_too_cold) else 0.0
-        cooling_on = 1.0 if (5 <= current_month <= 9) else 0.0
-       
-        control_actions['htg_sch'] = heating_on
-        control_actions['clg_sch'] = cooling_on
+        # --- 3. Heating/Cooling Availability Schedules ---
+        # G36 Best Practice: Always available 24/7/365. Zone dual-maximum deadbands
+        # and AHU SAT split resets prevent simultaneous heating and cooling dynamically.
+        control_actions['htg_sch'] = 1.0
+        control_actions['clg_sch'] = 1.0
 
         ############################### Mode of Operation ###############################
         # Read current temperatures to check for Setup/Setback violations
@@ -256,7 +258,7 @@ class HVACController:
                 tInSp_c.append(csp)
 
             ## Calculate new SAT_SP
-            mode = 'cooling' if cooling_on == 1 else 'heating' if heating_on == 1 else 'none'
+            mode = 'cooling'
 
             clg_requests = get_cooling_requests(self.zone_names, tIn, tInSp_c)
             temp_sat_sp = SAT_reset_trim_respond(self.last_sat_sp['clg_sp'], sum(clg_requests))
