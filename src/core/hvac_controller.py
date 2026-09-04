@@ -293,8 +293,6 @@ class HVACController:
                 tInSp_c.append(csp)
 
             ## Calculate new SAT_SP for cooling
-            mode = 'cooling'
-
             clg_requests = get_cooling_requests(self.zone_names, tIn, tInSp_c)
             temp_sat_sp = SAT_reset_trim_respond(self.last_sat_sp['clg_sp'], sum(clg_requests))
 
@@ -335,10 +333,7 @@ class HVACController:
                 counter = self.api.exchange.current_time(state)
                 # Baseline heating lockout / freeze protection limit (-25.0°C by default; can be overridden in fault scenarios)
                 frz_protect_temp = self.baseline_conf.get('heating_lockout_temp', -25.0)
-                if mode == 'cooling':
-                    target_oa_vol = economizer_flow_2(frz_protect_temp, oat, rat, mat, new_sat_sp['clg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
-                else:
-                    target_oa_vol = economizer_flow_2(frz_protect_temp, oat, rat, mat, new_sat_sp['htg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
+                target_oa_vol = economizer_flow_2(frz_protect_temp, oat, rat, mat, new_sat_sp['clg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
                 target_oa_mass = target_oa_vol * rho # kg/s
 
                 control_actions['target_oa'] = target_oa_mass
