@@ -23,7 +23,7 @@ class HVACController:
         self.api = EnergyPlusAPI()
         self.handles_done = False
 
-        self.last_sat_sp = {"clg_sp": 18, "htg_sp": 12}
+        self.last_sat_sp = {"clg_sp": 18.0, "htg_sp": 10.0}
         self.last_fan_flow = 0.12
         self.last_oa_flow = 0.12
         self.last_sap = 300
@@ -35,6 +35,12 @@ class HVACController:
         occ_hours = self.baseline_conf.get('occ_hours', 12.0)
         self.wk_start = self.baseline_conf.get('wk_start', 12.0 - occ_hours / 2.0)
         self.wk_end = self.baseline_conf.get('wk_end', 12.0 + occ_hours / 2.0)
+
+        # Parametric Guideline 36 Temperature Setpoints
+        self.occ_hsp = self.baseline_conf.get('occ_hsp', 21.0)
+        self.occ_csp = self.baseline_conf.get('occ_csp', 24.0)
+        self.unocc_hsp = self.baseline_conf.get('unocc_hsp', 18.0)
+        self.unocc_csp = self.baseline_conf.get('unocc_csp', 27.0)
 
         self.zone_names = [
             'NORTHWEST', 'NORTH', 'NORTHEAST', 'WEST', 'CORE', 'EAST', 
@@ -207,18 +213,13 @@ class HVACController:
         control_actions['plug_sch'] = gain_val
 
         # --- 3. Heating/Cooling Availability Schedules ---
-        # G36 Best Practice: Always available 24/7/365. Zone dual-maximum deadbands
-        # and AHU SAT split resets prevent simultaneous heating and cooling dynamically.
-        control_actions['htg_sch'] = 1.0
-        control_actions['clg_sch'] = 1.0
-
-        ############################### Mode of Operation ###############################
+        # --- 3. Mode of Operation & Coil Availability ---
         # Read current temperatures to check for Setup/Setback violations
         zone_temps = [
             self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
             for z in self.zone_names
-            ]
-        # Call the standalone function
+        ]
+        # Call the standalone G36 mode selector function with parametric setpoints
         ahu_mode = mode_of_operation(
             hour=hour, 
             day=day, 
@@ -226,24 +227,58 @@ class HVACController:
             wk_end=self.wk_end, 
             wn_start=9, 
             wn_end=18, 
-            setup_sp=27.0, 
+            occ_hsp=self.occ_hsp,
+            occ_csp=self.occ_csp,
+            unocc_hsp=self.unocc_hsp,
+            unocc_csp=self.unocc_csp,
             zone_temperatures=zone_temps
-            )
+        )
         
-        # Map G36 modes to physical AHU fan schedule (1.0 = On, 0.0 = Off)
-        # Fan runs during Occupied (1), Warm-up (2), and Setup (4)
-        control_actions['ahu_sch'] = 1.0 if ahu_mode > 0 else 0.0
+        # Map G36 modes to physical AHU fan schedule
+        # AHU Fan is active for: Occupied (1), Warm-up (2), Cool-down (3), Setup (5)
+        # AHU Fan is OFF for: Unoccupied (0) and Setback (4) - radiant panels provide setback heating without AHU
+        control_actions['ahu_sch'] = 1.0 if ahu_mode in [1, 2, 3, 5] else 0.0
         control_actions['ahu_mode'] = ahu_mode
 
-        # Zone Setpoint Overrides: Establish target setpoints based on operational mode
-        target_hsp = 22.0 if (ahu_mode == 1 or ahu_mode == 2) else 18.0  # 18.0°C Night Setback
-        target_csp = 23.5 if (ahu_mode == 1 or ahu_mode == 2) else 27.0  # 27.0°C Night Setup
+        # Mode-based Coil Availability & Zone Setpoints (Parametric G36 mapping)
+        if ahu_mode == 1:  # Occupied Mode
+            htg_on = 1.0
+            clg_on = 1.0
+            target_hsp = self.occ_hsp
+            target_csp = self.occ_csp
+        elif ahu_mode == 2:  # Warm-Up Mode (Pre-Occupancy Heating)
+            htg_on = 1.0
+            clg_on = 0.0  # Physically lock cooling coil OFF during warmup
+            target_hsp = self.occ_hsp
+            target_csp = self.unocc_csp
+        elif ahu_mode == 3:  # Cool-Down Mode (Pre-Occupancy Cooling)
+            htg_on = 0.0  # Physically lock heating OFF during cooldown
+            clg_on = 1.0
+            target_hsp = self.unocc_hsp
+            target_csp = self.occ_csp
+        elif ahu_mode == 4:  # Unoccupied Night Setback Heating Override
+            htg_on = 1.0
+            clg_on = 0.0
+            target_hsp = self.unocc_hsp + 2.0  # 18.0 °C
+            target_csp = self.unocc_csp        # 32.0 °C
+        elif ahu_mode == 5:  # Unoccupied Night Setup Cooling Override
+            htg_on = 0.0
+            clg_on = 1.0
+            target_hsp = self.unocc_hsp        # 16.0 °C
+            target_csp = self.unocc_csp - 2.0  # 30.0 °C
+        else:  # Mode 0: Unoccupied
+            htg_on = 1.0  # Keep heating availability available for radiant setback if needed
+            clg_on = 0.0
+            target_hsp = self.unocc_hsp        # 16.0 °C
+            target_csp = self.unocc_csp        # 32.0 °C
+
+        control_actions['htg_sch'] = htg_on
+        control_actions['clg_sch'] = clg_on
 
         # Dictionary to store per-zone setpoint overrides
         control_actions['zone_setpoints'] = {}
-
         for zone in self.zone_names:
-            control_actions['zone_setpoints'][zone] = {'htg_sp': target_hsp,'clg_sp': target_csp}
+            control_actions['zone_setpoints'][zone] = {'htg_sp': target_hsp, 'clg_sp': target_csp}
 
         ############################### SAT_SP Reset ###############################
         # If enabled, calculate it. If disabled, read what the IDF is doing.
@@ -257,19 +292,28 @@ class HVACController:
                 tIn.append(temp)
                 tInSp_c.append(csp)
 
-            ## Calculate new SAT_SP
+            ## Calculate new SAT_SP for cooling
             mode = 'cooling'
 
             clg_requests = get_cooling_requests(self.zone_names, tIn, tInSp_c)
             temp_sat_sp = SAT_reset_trim_respond(self.last_sat_sp['clg_sp'], sum(clg_requests))
-            new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": temp_sat_sp}
+
+            # Decouple Cooling and Heating coil setpoints to prevent simultaneous heating & cooling
+            # During Warm-Up (mode 2), central heating coil can heat up to occ_hsp (21°C)
+            # During other modes, central heating coil setpoint is kept at freeze protection lower bound (10.0°C)
+            if ahu_mode == 2:
+                htg_sat_sp = self.occ_hsp
+            else:
+                htg_sat_sp = 10.0
+
+            new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": htg_sat_sp}
             
             # Add to actions dict
             control_actions['sat_sp'] = new_sat_sp
         else:
             # If disabled, trust the IDF, but read it so Economizer can use it
             temp_sat_sp = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sat_sp"])
-            new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": temp_sat_sp} # Assuming same SP for heating and cooling in this case
+            new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": 10.0}
             self.last_sat_sp = new_sat_sp # Keep internal state synced
 
         ############################### Economizer Control ###############################
@@ -289,12 +333,11 @@ class HVACController:
                 min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s (Fixed minimum OA for ventilation - fixed autosized value)
                 max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s (Fixed maximum OA based on design - fixed autosized value)
                 counter = self.api.exchange.current_time(state)
-                frz_protect_temp = -10.0 # C, hard-coded freeze protection limit
+                # Baseline heating lockout / freeze protection limit (-25.0°C by default; can be overridden in fault scenarios)
+                frz_protect_temp = self.baseline_conf.get('heating_lockout_temp', -25.0)
                 if mode == 'cooling':
-                    #target_oa_vol = economizer_flow(oat, rat, new_sat_sp['clg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
                     target_oa_vol = economizer_flow_2(frz_protect_temp, oat, rat, mat, new_sat_sp['clg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
                 else:
-                    #target_oa_vol = economizer_flow(oat, rat, new_sat_sp['htg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
                     target_oa_vol = economizer_flow_2(frz_protect_temp, oat, rat, mat, new_sat_sp['htg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
                 target_oa_mass = target_oa_vol * rho # kg/s
 
@@ -437,7 +480,7 @@ class HVACController:
         # 6.2 Mode of Operation Fault: No Set-Up 
         if "no_setup" in self.active_faults:
             severity = self.active_faults["no_setup"]
-            faulty_setup_sp = no_setup_fault(severity) # This returns a setpoint value too high for setup, effectively disabling it
+            faulty_setup_sp = no_setup_fault(severity, baseline_sp=self.unocc_csp) # This returns a setpoint value too high for setup, effectively disabling it
 
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
@@ -448,15 +491,18 @@ class HVACController:
                 for z in self.zone_names
             ]
             faulty_mode = mode_of_operation(
-                hour, day, wk_start, wk_end, wn_start, wn_end, faulty_setup_sp, zone_temps
-                )
+                hour, day, wk_start, wk_end, wn_start, wn_end,
+                occ_hsp=self.occ_hsp, occ_csp=self.occ_csp,
+                unocc_hsp=self.unocc_hsp, unocc_csp=faulty_setup_sp,
+                zone_temperatures=zone_temps
+            )
             fault_results["ahu_mode"] = faulty_mode
-            fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
+            fault_results["ahu_sch"] = 1.0 if faulty_mode in [1, 2, 3, 5] else 0.0
             
         # 6.3 Mode of Operation Fault: Improper Set-Up Setpoint (AHU runs during unoccupied hours)
         if "unocc_clg_sp_too_high" in self.active_faults:
             severity = self.active_faults["unocc_clg_sp_too_high"]
-            faulty_setup_sp = setup_sp_fault(fault_type="too_high", severity=severity)
+            faulty_setup_sp = setup_sp_fault(fault_type="too_high", severity=severity, baseline_sp=self.unocc_csp)
 
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
@@ -467,14 +513,17 @@ class HVACController:
                 for z in self.zone_names
             ]
             faulty_mode = mode_of_operation(
-                hour, day, wk_start, wk_end, wn_start, wn_end, faulty_setup_sp, zone_temps
-                )
+                hour, day, wk_start, wk_end, wn_start, wn_end,
+                occ_hsp=self.occ_hsp, occ_csp=self.occ_csp,
+                unocc_hsp=self.unocc_hsp, unocc_csp=faulty_setup_sp,
+                zone_temperatures=zone_temps
+            )
             fault_results["ahu_mode"] = faulty_mode
-            fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
+            fault_results["ahu_sch"] = 1.0 if faulty_mode in [1, 2, 3, 5] else 0.0
 
         if "unocc_clg_sp_too_low" in self.active_faults:
             severity = self.active_faults["unocc_clg_sp_too_low"]
-            faulty_setup_sp = setup_sp_fault(fault_type="too_low", severity=severity)
+            faulty_setup_sp = setup_sp_fault(fault_type="too_low", severity=severity, baseline_sp=self.unocc_csp)
 
             hour = self.api.exchange.hour(state)
             day = self.api.exchange.day_of_week(state) # 1=Sunday, 2=Monday... 7=Saturday
@@ -485,10 +534,13 @@ class HVACController:
                 for z in self.zone_names
             ]
             faulty_mode = mode_of_operation(
-                hour, day, wk_start, wk_end, wn_start, wn_end, faulty_setup_sp, zone_temps
-                )
+                hour, day, wk_start, wk_end, wn_start, wn_end,
+                occ_hsp=self.occ_hsp, occ_csp=self.occ_csp,
+                unocc_hsp=self.unocc_hsp, unocc_csp=faulty_setup_sp,
+                zone_temperatures=zone_temps
+            )
             fault_results["ahu_mode"] = faulty_mode
-            fault_results["ahu_sch"] = 1.0 if faulty_mode > 0 else 0.0
+            fault_results["ahu_sch"] = 1.0 if faulty_mode in [1, 2, 3, 5] else 0.0
 
 
 

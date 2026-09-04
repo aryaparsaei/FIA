@@ -2742,7 +2742,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_south,        !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2754,7 +2754,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2776,7 +2776,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_southEast,    !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2788,7 +2788,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2810,7 +2810,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_southWest,    !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2822,7 +2822,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2844,7 +2844,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_west,         !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2856,7 +2856,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2878,7 +2878,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_east,         !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2890,7 +2890,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2912,7 +2912,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_core,         !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.3,                     !- Constant Minimum Air Flow Fraction
@@ -2924,7 +2924,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2946,7 +2946,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_north,        !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2958,7 +2958,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2980,7 +2980,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_northWest,    !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2992,7 +2992,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -3014,7 +3014,7 @@ HVACTemplate:Zone:VAV,
     AHU1,                    !- Template VAV System Name
     thermostat_northEast,    !- Template Thermostat Name
     autosize,                !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -3026,7 +3026,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -3106,12 +3106,6 @@ HVACTemplate:System:PackagedVAV,
     0.9,                     !- Return Fan Motor Efficiency
     1,                       !- Return Fan Motor in Air Stream Fraction
     InletVaneDampers;        !- Return Fan Part-Load Power Coefficients
-
-
-!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:SQLITE ===========
-
-Output:SQLite,
-    SimpleAndTabular;        !- Option Type
 
 
 !-   ===========  ALL OBJECTS IN CLASS: OUTPUT:VARIABLEDICTIONARY ===========
@@ -3436,4 +3430,10 @@ OutputControl:Files,
     Yes,                     !- Output WRL
     Yes,                     !- Output Screen
     Yes;                     !- Output ExtShd
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:SQLITE ===========
+
+Output:SQLite,
+    SimpleAndTabular;        !- Option Type
 

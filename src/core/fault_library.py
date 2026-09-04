@@ -219,13 +219,13 @@ def manual_sat_reset_fault(month, severity=1.0):
         
     return sat_sp
 
-def no_setup_fault(severity):
+def no_setup_fault(severity, baseline_sp=32.0):
     """
     Models a logic deletion fault where the unoccupied night-setup cooling override 
     is disabled.
     
     Discrete Severity Mapping:
-    - severity < 0.5: Baseline behavior (Setup override active at 27.0 °C)
+    - severity < 0.5: Baseline behavior (Setup override active at baseline_sp, default 32.0 °C)
     - severity >= 0.5: Fault active (Setup setpoint overridden to 99.0 °C to prevent activation)
     
     Returns:
@@ -237,31 +237,30 @@ def no_setup_fault(severity):
         setup_sp = 99.0
     else:
         # Baseline / Fault-Free
-        setup_sp = 27.0
+        setup_sp = baseline_sp
 
     return setup_sp
 
-def setup_sp_fault(fault_type, severity):
+def setup_sp_fault(fault_type, severity, baseline_sp=32.0):
     """
     Calculates the overridden unoccupied cooling setup setpoint based on the fault direction and severity.
     Parameters:
         fault_type (str): "too_high" or "too_low"
         severity (float): Continuous value in range [0.0, 1.0]
+        baseline_sp (float): Baseline unoccupied cooling setpoint (default 32.0 °C)
     Returns:
         setup_sp (float): The modified unoccupied setup setpoint in °C
     """
-    baseline_sp = 27.0
-    
     if fault_type == "too_high":
-        # Severity 0.0 -> 27.0 °C (Baseline)
-        # Severity 1.0 -> 30.0 °C (Loose / Delayed setup cooling)
-        max_sp = 30.0
+        # Severity 0.0 -> 32.0 °C (Baseline)
+        # Severity 1.0 -> 36.0 °C (Loose / Delayed setup cooling)
+        max_sp = 36.0
         setup_sp = baseline_sp + severity * (max_sp - baseline_sp)
         
     elif fault_type == "too_low":
-        # Severity 0.0 -> 27.0 °C (Baseline)
-        # Severity 1.0 -> 23.5 °C (Aggressive / Over-cooling during unoccupied hours)
-        min_sp = 23.5
+        # Severity 0.0 -> 32.0 °C (Baseline)
+        # Severity 1.0 -> 24.0 °C (Aggressive / Over-cooling during unoccupied hours)
+        min_sp = 24.0
         setup_sp = baseline_sp - severity * (baseline_sp - min_sp)
         
     else:

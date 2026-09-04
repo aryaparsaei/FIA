@@ -94,14 +94,22 @@ def economizer_flow_2(frz_protect_temp, oat, rat, mat, sat_sp, sa_flow, min_oa, 
     
     return target_oa
 
-def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, zone_temperatures):
+def mode_of_operation(
+    hour, day, 
+    wk_start, wk_end, wn_start, wn_end, 
+    occ_hsp=21.0, occ_csp=24.0, 
+    unocc_hsp=16.0, unocc_csp=32.0, 
+    zone_temperatures=None
+):
     """
-    Determines the AHU operational mode based on G36.
+    Determines the AHU operational mode based on ASHRAE Guideline 36.
     Returns:
         0: Unoccupied mode (AHU off, OA closed)
         1: Occupied mode (AHU on, OA active/economizing)
-        2: Warm-up/Cooldown mode (AHU on, OA closed)
-        4: Setup mode (AHU on, OA closed)
+        2: Warm-up mode (Pre-occupancy heating, AHU on, OA closed, cooling locked OFF)
+        3: Cool-down mode (Pre-occupancy cooling, AHU on, OA closed, heating locked OFF)
+        4: Night Setback recovery mode (Unoccupied heating override, AHU off, radiant panels active)
+        5: Night Setup recovery mode (Unoccupied cooling override, AHU on, OA closed)
     """
     is_weekend = True if (day == 1 or day == 7) else False
     mode = 0  # Default to Unoccupied
@@ -110,7 +118,7 @@ def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, z
     start_time = wn_start if is_weekend else wk_start
     end_time = wn_end if is_weekend else wk_end
     
-    # Define Warm-up period (2 hours prior to occupancy)
+    # Define Pre-Occupancy conditioning period (2 hours prior to occupancy)
     warmup_duration = 2
     warmup_start = start_time - warmup_duration
 
@@ -118,12 +126,32 @@ def mode_of_operation(hour, day, wk_start, wk_end, wn_start, wn_end, setup_sp, z
     if start_time <= hour < end_time:
         mode = 1  # Occupied
     elif warmup_start <= hour < start_time:
-        mode = 2  # Warm-up / Cooldown
+        # Evaluate whether Warm-Up (heating) or Cool-Down (cooling) is needed
+        if zone_temperatures and len(zone_temperatures) > 0:
+            min_temp = min(zone_temperatures)
+            max_temp = max(zone_temperatures)
+            avg_temp = sum(zone_temperatures) / len(zone_temperatures)
+
+            # If average/minimum zone temp is below occupied heating setpoint -> Warm-up
+            if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.5):
+                mode = 2  # Warm-Up (Heating required)
+            # If average/maximum zone temp is above occupied cooling setpoint -> Cool-Down
+            elif avg_temp > occ_csp or max_temp > (occ_csp + 0.5):
+                mode = 3  # Cool-Down (Cooling required)
+            else:
+                # Within comfort deadband, coast until occupancy starts
+                mode = 0  # Unoccupied
+        else:
+            mode = 2  # Default to Warm-Up
     else:
-        # 2. Evaluate Setup Violation (Unoccupied Cooling Override)
-        if len(zone_temperatures) > 0:
+        # 2. Evaluate Unoccupied Setback / Setup Violations
+        if zone_temperatures and len(zone_temperatures) > 0:
+            min_zone_temp = min(zone_temperatures)
             max_zone_temp = max(zone_temperatures)
-            if max_zone_temp > setup_sp:
-                mode = 4  # Setup (Cooling required during unoccupied hours)
+
+            if min_zone_temp < unocc_hsp:
+                mode = 4  # Night Setback Heating Override
+            elif max_zone_temp > unocc_csp:
+                mode = 5  # Night Setup Cooling Override
 
     return mode
