@@ -54,51 +54,46 @@ def SAT_reset_trim_respond(current_sp, requests):
     # Calculate and clamp to hardware limits
     return max(SAT_MIN, min(SAT_MAX, current_sp + change))
 
-def economizer_flow_2(frz_protect_temp, oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
+def economizer_flow_2(htg_lockout, oat, rat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
     """
-    Advanced Economizer Logic
-    Region 1: OAT < frz_protect_temp -> Locked to Minimum OA (Heating/Protection Mode)
-    Region 2: frz_protect_temp < OAT < SAT_sp -> Modulate OA to maintain SAT_sp
-    Region 3: SAT_sp < OAT < RAT -> Maximize OA (Free Cooling Mode)
+    Advanced Economizer Logic adhering to ASHRAE Guideline 36
+    Region 1: OAT < htg_lockout -> Locked to Minimum OA (Heating Lockout Mode)
+    Region 2: htg_lockout <= OAT < SAT_sp -> Modulate OA to maintain SAT_sp
+    Region 3: SAT_sp <= OAT <= RAT -> Maximize OA (Free Cooling Mode)
     Region 4: OAT > RAT -> Return to Minimum OA (High Limit Shutoff)
     """
     target_oa = min_oa  # Default to minimum OA
-    # Region 1: Very Cold OAT (Freeze protection / Minimum Ventilation) &
+    # Region 1: Cold OAT (Heating Lockout / Minimum Ventilation) &
     # Region 4: High Limit Shutoff (OAT is too hot)
-    if oat < frz_protect_temp or oat > rat:
+    if oat < htg_lockout or oat > rat:
         target_oa = min_oa
 
-    # Region 2: Modulating Range (frz_protect_temp < OAT < SAT_sp)
+    # Region 2: Modulating Range (htg_lockout <= OAT < SAT_sp)
     # We calculate the fraction needed to hit SAT_sp without mechanical cooling.
-    elif frz_protect_temp <= oat < sat_sp:
+    elif htg_lockout <= oat < sat_sp:
         deadband = 0.1  # C, to prevent rapid cycling around the setpoint
         step_size = 0.1  # m3/s per timestep
-        # Avoid division by zero if OAT equals RAT (though Region 4 handles this)
         if mat < (sat_sp - deadband): # Heating Demand
-            target_oa = prev_oa - step_size  # Step DOWN the outdoor air to use more warm return air
+            target_oa = prev_oa - step_size  # Step DOWN outdoor air to use warmer return air
         elif mat > (sat_sp + deadband): # Cooling Demand
-            target_oa = prev_oa + step_size  # Step UP the outdoor air for more free cooling
+            target_oa = prev_oa + step_size  # Step UP outdoor air for more free cooling
         else:
             target_oa = prev_oa  # Hold if within deadband
     
-    # Region 3: The "Sweet Spot" (OAT is cooler than RAT but warmer than SAT_sp)
-    # We want 100% OA because even at max flow, we still need mechanical cooling.
+    # Region 3: Free Cooling Mode (OAT cooler than RAT but warmer than SAT_sp)
+    # Maximum OA to reduce mechanical cooling load
     elif sat_sp <= oat <= rat:
         target_oa = max_oa
 
     # --- FINAL PHYSICAL CLAMPING ---
-    # 1. Never go below ventilation minimum
-    # 2. Never exceed the hardware design limit (intake louver size)
-    # 3. Never exceed the current total air being moved by the fan
     target_oa = max(min_oa, min(target_oa, max_oa, sa_flow))
-    
     return target_oa
 
 def mode_of_operation(
     hour, day, 
     wk_start, wk_end, wn_start, wn_end, 
     occ_hsp=21.0, occ_csp=24.0, 
-    unocc_hsp=16.0, unocc_csp=32.0, 
+    unocc_hsp=18.0, unocc_csp=27.0, 
     zone_temperatures=None
 ):
     """
@@ -155,3 +150,81 @@ def mode_of_operation(
                 mode = 5  # Night Setup Cooling Override
 
     return mode
+
+def get_mode_setpoints_and_schedules(
+    ahu_mode, 
+    occ_hsp=21.0, 
+    occ_csp=24.0, 
+    unocc_hsp=18.0, 
+    unocc_csp=27.0
+):
+    """
+    Translates ASHRAE Guideline 36 operational mode into system availability schedules,
+    central heating setpoint logic, and zone temperature setpoints.
+    
+    Returns:
+        dict: {
+            'ahu_sch': float,      # 1.0 (Fan ON) or 0.0 (Fan OFF)
+            'htg_sch': float,      # 1.0 (Heating Available) or 0.0 (Heating Locked OFF)
+            'clg_sch': float,      # 1.0 (Cooling Available) or 0.0 (Cooling Locked OFF)
+            'target_hsp': float,   # Zone heating thermostat setpoint (°C)
+            'target_csp': float,   # Zone cooling thermostat setpoint (°C)
+            'htg_sat_sp': float    # Central AHU heating coil SAT setpoint (°C)
+        }
+    """
+    if ahu_mode == 1:  # Occupied Mode
+        ahu_sch = 1.0
+        htg_sch = 1.0
+        clg_sch = 1.0
+        target_hsp = occ_hsp
+        target_csp = occ_csp
+        htg_sat_sp = 10.0
+
+    elif ahu_mode == 2:  # Warm-Up Mode (Pre-Occupancy Heating)
+        ahu_sch = 1.0
+        htg_sch = 1.0
+        clg_sch = 0.0  # Physically lock cooling coil OFF during warmup
+        target_hsp = occ_hsp
+        target_csp = unocc_csp
+        htg_sat_sp = occ_hsp  # Central AHU heating coil active for warm-up
+
+    elif ahu_mode == 3:  # Cool-Down Mode (Pre-Occupancy Cooling)
+        ahu_sch = 1.0
+        htg_sch = 0.0  # Physically lock heating OFF during cooldown
+        clg_sch = 1.0
+        target_hsp = unocc_hsp
+        target_csp = occ_csp
+        htg_sat_sp = 10.0
+
+    elif ahu_mode == 4:  # Unoccupied Night Setback Heating Override
+        ahu_sch = 0.0  # AHU off; radiant baseboards provide setback heating
+        htg_sch = 1.0
+        clg_sch = 0.0
+        target_hsp = unocc_hsp + 2.0
+        target_csp = unocc_csp
+        htg_sat_sp = 10.0
+
+    elif ahu_mode == 5:  # Unoccupied Night Setup Cooling Override
+        ahu_sch = 1.0  # AHU fan on to provide night setup cooling
+        htg_sch = 0.0
+        clg_sch = 1.0
+        target_hsp = unocc_hsp
+        target_csp = unocc_csp - 2.0
+        htg_sat_sp = 10.0
+
+    else:  # Mode 0: Unoccupied
+        ahu_sch = 0.0
+        htg_sch = 1.0  # Radiant heating available for setback if needed
+        clg_sch = 0.0
+        target_hsp = unocc_hsp
+        target_csp = unocc_csp
+        htg_sat_sp = 10.0
+
+    return {
+        'ahu_sch': ahu_sch,
+        'htg_sch': htg_sch,
+        'clg_sch': clg_sch,
+        'target_hsp': target_hsp,
+        'target_csp': target_csp,
+        'htg_sat_sp': htg_sat_sp
+    }

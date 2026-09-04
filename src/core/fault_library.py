@@ -108,81 +108,72 @@ def no_eco_clg_fault(oat, rat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
     # 1. Never go below ventilation minimum
     # 2. Never exceed the hardware design limit (intake louver size)
 
-def no_eco_clg_fault_2(oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
+def no_eco_clg_fault_2(htg_lockout, oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
     """
-    Advanced Economizer Logic
-    Region 1: OAT < -10C -> Locked to Minimum OA (Heating/Protection Mode)
-    Region 2: -10C < OAT < SAT_sp -> Modulate OA to maintain SAT_sp
-    Region 3 (Not Implemented in this Fault): SAT_sp < OAT < RAT -> Maximize OA (Free Cooling Mode)
+    Fault Scenario: Economizer damper fails to open during integrated free cooling with mechanical cooling (Region 3).
+    When OAT > sat_sp, damper closes to minimum outdoor air instead of remaining 100% open up to RAT.
+    
+    Region 1: OAT < htg_lockout -> Locked to Minimum OA (Heating Lockout Mode)
+    Region 2: htg_lockout <= OAT < SAT_sp -> Modulate OA to maintain SAT_sp
+    Region 3 (Faulted): SAT_sp <= OAT <= RAT -> Returns to Minimum OA (Missing economizer with mechanical cooling)
     Region 4: OAT > RAT -> Return to Minimum OA (High Limit Shutoff)
     """
     target_oa = min_oa  # Default to minimum OA
-    # Region 1: Very Cold OAT (Freeze protection / Minimum Ventilation) &
-    # Region 4: High Limit Shutoff (OAT is too hot)
-    if oat < -10.0 or oat > sat_sp:
+    # Region 1: Cold OAT (Heating Lockout / Minimum Ventilation) &
+    # Region 3 & 4 (Faulted): When OAT > sat_sp, locks to minimum OA
+    if oat < htg_lockout or oat > sat_sp:
         target_oa = min_oa
 
-    # Region 2: Modulating Range (-10C < OAT < SAT_sp)
-    # We calculate the fraction needed to hit SAT_sp without mechanical cooling.
-    elif -10.0 <= oat <= sat_sp:
+    # Region 2: Modulating Range (htg_lockout <= OAT <= SAT_sp)
+    elif htg_lockout <= oat <= sat_sp:
         deadband = 0.1  # C, to prevent rapid cycling around the setpoint
         step_size = 0.2  # m3/s per timestep
-        # Avoid division by zero if OAT equals RAT (though Region 4 handles this)
         if mat < (sat_sp - deadband): # Heating Demand
-            target_oa = prev_oa - step_size  # Step DOWN the outdoor air to use more warm return air
+            target_oa = prev_oa - step_size  # Step DOWN outdoor air to use warmer return air
         elif mat > (sat_sp + deadband): # Cooling Demand
-            target_oa = prev_oa + step_size  # Step UP the outdoor air for more free cooling
+            target_oa = prev_oa + step_size  # Step UP outdoor air for more free cooling
         else:
             target_oa = prev_oa  # Hold if within deadband
 
     # --- FINAL PHYSICAL CLAMPING ---
-    # 1. Never go below ventilation minimum
-    # 2. Never exceed the hardware design limit (intake louver size)
-    # 3. Never exceed the current total air being moved by the fan
     target_oa = max(min_oa, min(target_oa, max_oa, sa_flow))
-    
     return target_oa
 
-def high_htg_limit_fault(severity):
+def high_htg_limit_fault(severity, min_temp=-25.0, max_temp=5.0):
     """
-    Fault Scenario: Outdoor air temperature heating limit is configured too high.
+    Fault Scenario: Outdoor air temperature heating lockout limit is configured too high.
     
     Continuous Severity Mapping:
-    - severity == 0.0 -> Baseline freeze protection limit (-10.0 °C)
-    - severity == 1.0 -> Restrictive / High freeze protection limit (+5.0 °C)
-    - severity in (0, 1) -> Linear interpolation between -10.0 °C and +5.0 °C
+    - severity == 0.0 -> Baseline heating lockout limit (-25.0 °C)
+    - severity == 1.0 -> Restrictive / High heating lockout limit (+5.0 °C)
+    - severity in (0, 1) -> Linear interpolation between -25.0 °C and +5.0 °C
     """
-    # Linear continuous mapping: T = -10.0 + severity * (5.0 - (-10.0))
-    min_temp = -10.0
-    max_temp = 5.0
     htg_limit_temp = min_temp + severity * (max_temp - min_temp)
-    # Pass the modified minimum into your the economizer logic
     return htg_limit_temp 
 
-def sat_sp_reset_fault(month, reset_type = "fixed_sat", severity = 1.0):
+def sat_sp_reset_fault(month, reset_type="fixed_sat", severity=1.0):
     """
     Fault Scenario: Supply Air Temperature (SAT) setpoint is fixed or manually reset.
     month (int): Current month (1-12)
     reset_type (str): Type of SAT reset fault ("manual_reset", "fixed_sat")
     """
-    sat_sp = 18 # Default to 18C if month is invalid
+    sat_sp = 18.0  # Default to 18C if month is invalid
     
-    # Apply fault logic based on reset_type
     if reset_type == "fixed_sat":
         if severity <= 0.5:
-            sat_sp = 15 # Fixed SAT setpoint regardless of conditions
+            sat_sp = 15.0  # Fixed SAT setpoint
         elif severity <= 1.0:
-            sat_sp = 12 # More restrictive fixed SAT setpoint
+            sat_sp = 12.0  # More restrictive fixed SAT setpoint
         return sat_sp
     elif reset_type == "manual_reset":
         if (month >= 10 or month <= 4): 
-            sat_sp = 18 # Winter months (Oct-Apr)
+            sat_sp = 18.0  # Winter months (Oct-Apr)
         else:
-            sat_sp = 12 # Summer months (May-Sep)
+            sat_sp = 12.0  # Summer months (May-Sep)
         return sat_sp
     else:
         print(f"ERROR: Invalid reset_type '{reset_type}' passed to sat_sp_fault.")
-        return sat_sp # Safe fallback
+        return sat_sp  # Safe fallback
 
 def fixed_sat_sp_fault(severity):
     """
@@ -195,10 +186,7 @@ def fixed_sat_sp_fault(severity):
     """
     max_sat = 15.0
     min_sat = 12.0
-    
-    # Linear continuous mapping: sat_sp = 15.0 - severity * (15.0 - 12.0)
     sat_sp = max_sat - severity * (max_sat - min_sat)
-    
     return sat_sp
 
 def manual_sat_reset_fault(month, severity=1.0):
@@ -210,22 +198,19 @@ def manual_sat_reset_fault(month, severity=1.0):
     - Heating Season (Oct - Apr): 18.0 °C
     - Cooling Season (May - Sep): 12.0 °C
     """
-    # Winter months (October through April)
     if month >= 10 or month <= 4:
         sat_sp = 18.0
-    # Summer months (May through September)
     else:
         sat_sp = 12.0
-        
     return sat_sp
 
-def no_setup_fault(severity, baseline_sp=32.0):
+def no_setup_fault(severity, baseline_sp=27.0):
     """
     Models a logic deletion fault where the unoccupied night-setup cooling override 
     is disabled.
     
     Discrete Severity Mapping:
-    - severity < 0.5: Baseline behavior (Setup override active at baseline_sp, default 32.0 °C)
+    - severity < 0.5: Baseline behavior (Setup override active at baseline_sp, default 27.0 °C)
     - severity >= 0.5: Fault active (Setup setpoint overridden to 99.0 °C to prevent activation)
     
     Returns:
@@ -241,30 +226,29 @@ def no_setup_fault(severity, baseline_sp=32.0):
 
     return setup_sp
 
-def setup_sp_fault(fault_type, severity, baseline_sp=32.0):
+def setup_sp_fault(fault_type, severity, baseline_sp=27.0):
     """
     Calculates the overridden unoccupied cooling setup setpoint based on the fault direction and severity.
     Parameters:
         fault_type (str): "too_high" or "too_low"
         severity (float): Continuous value in range [0.0, 1.0]
-        baseline_sp (float): Baseline unoccupied cooling setpoint (default 32.0 °C)
+        baseline_sp (float): Baseline unoccupied cooling setpoint (default 27.0 °C)
     Returns:
         setup_sp (float): The modified unoccupied setup setpoint in °C
     """
     if fault_type == "too_high":
-        # Severity 0.0 -> 32.0 °C (Baseline)
-        # Severity 1.0 -> 36.0 °C (Loose / Delayed setup cooling)
-        max_sp = 36.0
+        # Severity 0.0 -> 27.0 °C (Baseline)
+        # Severity 1.0 -> 32.0 °C (Loose / Delayed setup cooling)
+        max_sp = 32.0
         setup_sp = baseline_sp + severity * (max_sp - baseline_sp)
         
     elif fault_type == "too_low":
-        # Severity 0.0 -> 32.0 °C (Baseline)
-        # Severity 1.0 -> 24.0 °C (Aggressive / Over-cooling during unoccupied hours)
-        min_sp = 24.0
+        # Severity 0.0 -> 27.0 °C (Baseline)
+        # Severity 1.0 -> 22.0 °C (Aggressive / Over-cooling during unoccupied hours)
+        min_sp = 22.0
         setup_sp = baseline_sp - severity * (baseline_sp - min_sp)
         
     else:
-        # Fallback to baseline if an invalid string is passed
         setup_sp = baseline_sp
         
     return setup_sp
