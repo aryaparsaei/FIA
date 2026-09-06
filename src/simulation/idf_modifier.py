@@ -504,7 +504,9 @@ def hardcode_autosized_values(idf, sizes: dict):
                     elif 'AIR FLOW RATE' in comm_u or 'DESIGN AIR' in comm_u:
                         target_val = get_val(obj_name, ['DESIGN SIZE DESIGN AIR FLOW RATE'])
                     elif 'CAPACITY' in comm_u:
-                        target_val = get_val(obj_name, ['DESIGN SIZE GROSS RATED TOTAL COOLING CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        raw_c = get_val(obj_name, ['DESIGN SIZE GROSS RATED TOTAL COOLING CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        if raw_c is not None:
+                            target_val = math.ceil(raw_c / 500.0) * 500.0
 
                 # 3. Coil:Heating:Water
                 elif obj_type_u == 'COIL:HEATING:WATER':
@@ -513,7 +515,9 @@ def hardcode_autosized_values(idf, sizes: dict):
                     elif 'AIR VOLUME FLOW RATE' in comm_u or 'AIR FLOW RATE' in comm_u:
                         target_val = get_val(obj_name, ['DESIGN SIZE RATED AIR VOLUME FLOW RATE', 'DESIGN SIZE DESIGN AIR FLOW RATE'])
                     elif 'CAPACITY' in comm_u:
-                        target_val = get_val(obj_name, ['DESIGN SIZE RATED CAPACITY', 'DESIGN SIZE NOMINAL CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        raw_h = get_val(obj_name, ['DESIGN SIZE RATED CAPACITY', 'DESIGN SIZE NOMINAL CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        if raw_h is not None:
+                            target_val = max(1000.0, math.ceil(raw_h / 500.0) * 500.0)
 
                 # 4. AirTerminal:SingleDuct:VAV:Reheat / NoReheat
                 elif 'AIRTERMINAL:SINGLEDUCT:VAV' in obj_type_u:
@@ -525,18 +529,28 @@ def hardcode_autosized_values(idf, sizes: dict):
                     if 'MAXIMUM FLOW RATE' in comm_u or 'SUPPLY AIR' in comm_u:
                         target_val = get_val(f"{obj_name} VAV", ['DESIGN SIZE MAXIMUM AIR FLOW RATE'])
                     elif 'BASEBOARD' in comm_u and 'CAPACITY' in comm_u:
-                        target_val = get_val(f"{obj_name} BASEBOARD HEAT", ['DESIGN SIZE HEATING DESIGN CAPACITY'])
+                        raw_b = get_val(f"{obj_name} BASEBOARD HEAT", ['DESIGN SIZE HEATING DESIGN CAPACITY'])
+                        if raw_b is not None:
+                            target_val = max(500.0, math.ceil(raw_b / 500.0) * 500.0)
+                        else:
+                            target_val = 500.0
 
                 # 6. HVACTemplate:System:PackagedVAV
                 elif obj_type_u == 'HVACTEMPLATE:SYSTEM:PACKAGEDVAV':
                     if 'SUPPLY FAN MAXIMUM FLOW RATE' in comm_u:
                         target_val = get_val(f"{obj_name} SUPPLY FAN", ['DESIGN SIZE MAXIMUM FLOW RATE']) or get_val(obj_name, ['DESIGN SUPPLY AIR FLOW RATE', 'ADJUSTED COOLING DESIGN AIR FLOW RATE'])
                     elif 'COOLING COIL GROSS RATED TOTAL CAPACITY' in comm_u:
-                        target_val = get_val(f"{obj_name} COOLING COIL", ['DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        raw_c = get_val(f"{obj_name} COOLING COIL", ['DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        if raw_c is not None:
+                            target_val = math.ceil(raw_c / 500.0) * 500.0
                     elif 'COOLING COIL GROSS RATED SENSIBLE HEAT RATIO' in comm_u:
                         target_val = get_val(f"{obj_name} COOLING COIL", ['DESIGN SIZE HIGH SPEED RATED SENSIBLE HEAT RATIO'])
                     elif 'HEATING COIL CAPACITY' in comm_u:
-                        target_val = get_val(f"{obj_name} HEATING COIL", ['DESIGN SIZE NOMINAL CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        raw_h = get_val(f"{obj_name} HEATING COIL", ['DESIGN SIZE NOMINAL CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
+                        if raw_h is not None:
+                            target_val = max(1000.0, math.ceil(raw_h / 500.0) * 500.0)
+                        else:
+                            target_val = 1000.0
                     elif 'MAXIMUM OUTDOOR AIR FLOW RATE' in comm_u:
                         target_val = get_val(f"{obj_name} OA CONTROLLER", ['MAXIMUM OUTDOOR AIR FLOW RATE']) or get_val(obj_name, ['DESIGN SUPPLY AIR FLOW RATE'])
                     elif 'MINIMUM OUTDOOR AIR FLOW RATE' in comm_u:
@@ -549,23 +563,35 @@ def hardcode_autosized_values(idf, sizes: dict):
                     if 'HIGH SPEED RATED AIR FLOW RATE' in comm_u:
                         target_val = get_val(obj_name, ['DESIGN SIZE HIGH SPEED RATED AIR FLOW RATE'])
                     elif 'HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY' in comm_u:
-                        target_val = get_val(obj_name, ['DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY'])
+                        raw_c = get_val(obj_name, ['DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY'])
+                        if raw_c is not None:
+                            target_val = math.ceil(raw_c / 500.0) * 500.0
                     elif 'HIGH SPEED RATED SENSIBLE HEAT RATIO' in comm_u:
                         target_val = get_val(obj_name, ['DESIGN SIZE HIGH SPEED RATED SENSIBLE HEAT RATIO'])
                     elif 'LOW SPEED RATED AIR FLOW RATE' in comm_u:
                         target_val = get_val(obj_name, ['DESIGN SIZE LOW SPEED RATED AIR FLOW RATE'])
                     elif 'LOW SPEED GROSS RATED TOTAL COOLING CAPACITY' in comm_u:
-                        target_val = get_val(obj_name, ['DESIGN SIZE LOW SPEED GROSS RATED TOTAL COOLING CAPACITY'])
+                        raw_lc = get_val(obj_name, ['DESIGN SIZE LOW SPEED GROSS RATED TOTAL COOLING CAPACITY'])
+                        if raw_lc is not None:
+                            target_val = math.ceil(raw_lc / 500.0) * 500.0
                     elif 'LOW SPEED GROSS RATED SENSIBLE HEAT RATIO' in comm_u:
                         target_val = get_val(obj_name, ['DESIGN SIZE LOW SPEED GROSS RATED SENSIBLE HEAT RATIO'])
 
                 elif obj_type_u == 'COIL:HEATING:ELECTRIC':
                     if 'NOMINAL CAPACITY' in comm_u:
-                        target_val = get_val(obj_name, ['DESIGN SIZE NOMINAL CAPACITY'])
+                        raw_h = get_val(obj_name, ['DESIGN SIZE NOMINAL CAPACITY'])
+                        if raw_h is not None:
+                            target_val = max(1000.0, math.ceil(raw_h / 500.0) * 500.0)
+                        else:
+                            target_val = 1000.0
 
                 elif 'ZONEHVAC:BASEBOARD' in obj_type_u:
                     if 'CAPACITY' in comm_u:
-                        target_val = get_val(obj_name, ['DESIGN SIZE HEATING DESIGN CAPACITY'])
+                        raw_b = get_val(obj_name, ['DESIGN SIZE HEATING DESIGN CAPACITY'])
+                        if raw_b is not None:
+                            target_val = max(500.0, math.ceil(raw_b / 500.0) * 500.0)
+                        else:
+                            target_val = 500.0
 
                 if target_val is not None:
                     if isinstance(target_val, float):
