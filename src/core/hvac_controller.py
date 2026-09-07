@@ -384,6 +384,10 @@ class HVACController:
             fault_results["sat_sp"]["clg_sp"] = sat_sp
             if current_mode == 2:
                 fault_results["sat_sp"]["htg_sp"] = self.occ_hsp
+            if current_mode == 1 and "clg_valve_stuck_open" not in self.active_faults and "clg_valve_stuck_closed" not in self.active_faults:
+                oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
+                if oat is not None:
+                    fault_results["clg_sch"] = 0.0 if (oat <= sat_sp) else 1.0
 
         if "fixed_sat" in self.active_faults:
             severity = self.active_faults["fixed_sat"]
@@ -391,6 +395,10 @@ class HVACController:
             fault_results["sat_sp"]["clg_sp"] = sat_sp
             if current_mode == 2:
                 fault_results["sat_sp"]["htg_sp"] = self.occ_hsp
+            if current_mode == 1 and "clg_valve_stuck_open" not in self.active_faults and "clg_valve_stuck_closed" not in self.active_faults:
+                oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
+                if oat is not None:
+                    fault_results["clg_sch"] = 0.0 if (oat <= sat_sp) else 1.0
 
         # =========================================================================
         # 5. Mode of Operation Faults (Always On / Unoccupied Setpoint Shifts)

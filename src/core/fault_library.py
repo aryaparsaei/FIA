@@ -74,44 +74,10 @@ def stuck_coil_fault(mat, coil_type, status="open"):
     
     return mat # Fallback: No change
 
-def no_eco_clg_fault(oat, rat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
+def no_eco_clg_fault(htg_lockout, oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
     """
-    Advanced Economizer Logic
-    Region 1: OAT < -10C -> Locked to Minimum OA (Heating/Protection Mode)
-    Region 2: -10C < OAT < SAT_sp -> Modulate OA to maintain SAT_sp
-    Region 3 (Not Implemented in this Fault): SAT_sp < OAT < RAT -> Maximize OA (Free Cooling Mode)
-    Region 4: OAT > RAT -> Return to Minimum OA (High Limit Shutoff)
-    """
-    target_oa = min_oa  # Default to minimum OA
-    # Region 1: Very Cold OAT (Freeze protection / Minimum Ventilation) &
-    # Region 4: High Limit Shutoff (OAT is too hot)
-    if oat < -10.0 or oat > sat_sp:
-        target_oa = min_oa
-
-    # Region 2: Modulating Range (-10C < OAT < SAT_sp)
-    # We calculate the fraction needed to hit SAT_sp without mechanical cooling.
-    elif -10.0 <= oat <= sat_sp:
-        # Avoid division by zero if OAT equals RAT (though Region 4 handles this)
-        if abs(oat - rat) < 0.1:
-            target_oa = min_oa
-        else:    
-            # Calculate theoretical fraction (X)
-            oa_fraction = (sat_sp - rat) / (oat - rat)
-            # Clamp the fraction between 0 and 1
-            oa_fraction = max(0.0, min(1.0, oa_fraction))
-            # Calculate target mass flow
-            target_flow = oa_fraction * sa_flow
-            # Ensure we never go below the required Minimum OA for ventilation
-            target_oa = max(min_oa, target_flow)
-
-    # --- FINAL PHYSICAL CLAMPING ---
-    # 1. Never go below ventilation minimum
-    # 2. Never exceed the hardware design limit (intake louver size)
-
-def no_eco_clg_fault_2(htg_lockout, oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
-    """
-    Fault Scenario: Economizer damper fails to open during integrated free cooling with mechanical cooling (Region 3).
-    When OAT > sat_sp, damper closes to minimum outdoor air instead of remaining 100% open up to RAT.
+    Fault Scenario: Economizer damper fails to open during integrated free cooling with mechanical cooling.
+    When OAT > sat_sp, damper closes to minimum outdoor air instead of remaining open up to RAT.
     
     Region 1: OAT < htg_lockout -> Locked to Minimum OA (Heating Lockout Mode)
     Region 2: htg_lockout <= OAT < SAT_sp -> Modulate OA to maintain SAT_sp
@@ -119,25 +85,25 @@ def no_eco_clg_fault_2(htg_lockout, oat, mat, sat_sp, sa_flow, min_oa, max_oa, p
     Region 4: OAT > RAT -> Return to Minimum OA (High Limit Shutoff)
     """
     target_oa = min_oa  # Default to minimum OA
-    # Region 1: Cold OAT (Heating Lockout / Minimum Ventilation) &
-    # Region 3 & 4 (Faulted): When OAT > sat_sp, locks to minimum OA
     if oat < htg_lockout or oat > sat_sp:
         target_oa = min_oa
-
-    # Region 2: Modulating Range (htg_lockout <= OAT <= SAT_sp)
     elif htg_lockout <= oat <= sat_sp:
         deadband = 0.1  # C, to prevent rapid cycling around the setpoint
         step_size = 0.2  # m3/s per timestep
-        if mat < (sat_sp - deadband): # Heating Demand
+        if mat < (sat_sp - deadband):  # Heating Demand
             target_oa = prev_oa - step_size  # Step DOWN outdoor air to use warmer return air
-        elif mat > (sat_sp + deadband): # Cooling Demand
+        elif mat > (sat_sp + deadband):  # Cooling Demand
             target_oa = prev_oa + step_size  # Step UP outdoor air for more free cooling
         else:
             target_oa = prev_oa  # Hold if within deadband
 
-    # --- FINAL PHYSICAL CLAMPING ---
     target_oa = max(min_oa, min(target_oa, max_oa, sa_flow))
     return target_oa
+
+
+def no_eco_clg_fault_2(htg_lockout, oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa):
+    """Alias for no_eco_clg_fault for backward compatibility."""
+    return no_eco_clg_fault(htg_lockout, oat, mat, sat_sp, sa_flow, min_oa, max_oa, prev_oa)
 
 def high_htg_limit_fault(severity, min_temp=-25.0, max_temp=5.0):
     """
