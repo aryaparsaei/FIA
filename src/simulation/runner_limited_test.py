@@ -13,16 +13,18 @@ import traceback
 import pandas as pd
 import multiprocessing as mp
 
-# Link EnergyPlus API path
+sys.path.insert(0, os.path.abspath('.'))
 if os.path.exists(r'C:\EnergyPlusV26-1-0'):
     sys.path.insert(0, r'C:\EnergyPlusV26-1-0')
 
 from src.core.hvac_controller import HVACController
 from src.analysis.post_analysis import extract_yearly_metrics
+from src.simulation.idf_modifier import create_and_size_archetype_idf
 
 BUILDING_DIR = os.path.join('models', 'building')
 BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
 OUTPUT_ROOT = os.path.join('output', 'limited_test')
+ARCHETYPES_DIR = os.path.join('output', 'limited_test', 'archetypes')
 OUTPUT_CSV_PATH = os.path.join('output', 'limited_batch_results.csv')
 DATA_CSV_PATH = os.path.join('data', 'limited_batch_results.csv')
 
@@ -86,7 +88,16 @@ def worker_run_simulation(task_tuple) -> dict:
 
     try:
         os.chdir(worker_dir_abs)
-        baseline_cfg = {'sat_reset': True, 'economizer': True}
+        baseline_cfg = {
+            'sat_reset': True,
+            'economizer': True,
+            'fan_flow_reset': True,
+            'occ_hours': 10.0,
+            'occ_hsp': 21.0,
+            'occ_csp': 24.0,
+            'unocc_hsp': 18.0,
+            'unocc_csp': 27.0
+        }
         simController = HVACController(baseline_config=baseline_cfg, fault_config=fault_info["config"])
         state = simController.api.state_manager.new_state()
 
@@ -181,18 +192,39 @@ def main():
     total_cpus = os.cpu_count() or 4
     workers = max(1, total_cpus - 2)
     os.makedirs(OUTPUT_ROOT, exist_ok=True)
+    os.makedirs(ARCHETYPES_DIR, exist_ok=True)
     os.makedirs('data', exist_ok=True)
+
+    print("=" * 75)
+    print("STEP 1: Sizing & Generating Fixed Archetype IDFs for 4 Cities")
+    print("=" * 75)
+    city_idf_paths = {}
+    for w in WEATHER_FILES:
+        city = w["city"]
+        epw_path = os.path.join(BUILDING_DIR, w["filename"])
+        city_idf = os.path.join(ARCHETYPES_DIR, f"arch_{city.lower()}_fixed.idf")
+        print(f"  Pre-sizing archetype for {city:10s} -> {city_idf}")
+        create_and_size_archetype_idf(
+            base_idf_path=BASE_IDF_PATH,
+            final_idf_path=city_idf,
+            epw_path=epw_path,
+            wwr=0.33,
+            occ_hours=10.0,
+            temp_dir=os.path.join(OUTPUT_ROOT, f"temp_sizing_{city.lower()}")
+        )
+        city_idf_paths[city] = city_idf
 
     tasks = []
     for w in WEATHER_FILES:
         city = w["city"]
         epw_path = os.path.join(BUILDING_DIR, w["filename"])
+        city_idf = city_idf_paths[city]
         for idx, f in enumerate(FAULT_DEFINITIONS):
             run_id = f"{city.lower()}_run_{idx:02d}_{f['fault_name']}"
-            tasks.append((run_id, city, epw_path, BASE_IDF_PATH, f, OUTPUT_ROOT))
+            tasks.append((run_id, city, epw_path, city_idf, f, OUTPUT_ROOT))
 
-    print("=" * 75)
-    print("LIMITED MULTI-WEATHER BATCH SIMULATION TEST (60 RUNS)")
+    print("\n" + "=" * 75)
+    print("STEP 2: LIMITED MULTI-WEATHER BATCH SIMULATION TEST (60 RUNS)")
     print("=" * 75)
     print(f"Weather Files  : {len(WEATHER_FILES)} cities ({', '.join([w['city'] for w in WEATHER_FILES])})")
     print(f"Scenarios/City : {len(FAULT_DEFINITIONS)} (1 baseline + 14 single faults)")

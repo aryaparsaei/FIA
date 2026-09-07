@@ -156,11 +156,15 @@ def get_mode_setpoints_and_schedules(
     occ_hsp=21.0, 
     occ_csp=24.0, 
     unocc_hsp=18.0, 
-    unocc_csp=27.0
+    unocc_csp=27.0,
+    oat=None,
+    sat_sp=None,
+    htg_lockout_oat=15.0
 ):
     """
     Translates ASHRAE Guideline 36 operational mode into system availability schedules,
-    central heating setpoint logic, and zone temperature setpoints.
+    central heating setpoint logic, and zone temperature setpoints, incorporating
+    Guideline 36 mechanical cooling lockout (when OAT <= sat_sp) and seasonal heating lockout (when OAT > htg_lockout_oat).
     
     Returns:
         dict: {
@@ -172,17 +176,23 @@ def get_mode_setpoints_and_schedules(
             'htg_sat_sp': float    # Central AHU heating coil SAT setpoint (°C)
         }
     """
+    # Base seasonal heating lockout (OAT > 15.0°C)
+    htg_available = 0.0 if (oat is not None and oat > htg_lockout_oat) else 1.0
+
+    # Base mechanical cooling lockout (OAT <= sat_sp: economizer free cooling only)
+    clg_available = 0.0 if (oat is not None and sat_sp is not None and oat <= sat_sp) else 1.0
+
     if ahu_mode == 1:  # Occupied Mode
         ahu_sch = 1.0
-        htg_sch = 1.0
-        clg_sch = 1.0
+        htg_sch = htg_available
+        clg_sch = clg_available
         target_hsp = occ_hsp
         target_csp = occ_csp
         htg_sat_sp = 10.0
 
     elif ahu_mode == 2:  # Warm-Up Mode (Pre-Occupancy Heating)
         ahu_sch = 1.0
-        htg_sch = 1.0
+        htg_sch = 1.0  # Heating always active during warmup
         clg_sch = 0.0  # Physically lock cooling coil OFF during warmup
         target_hsp = occ_hsp
         target_csp = unocc_csp
@@ -191,7 +201,7 @@ def get_mode_setpoints_and_schedules(
     elif ahu_mode == 3:  # Cool-Down Mode (Pre-Occupancy Cooling)
         ahu_sch = 1.0
         htg_sch = 0.0  # Physically lock heating OFF during cooldown
-        clg_sch = 1.0
+        clg_sch = clg_available
         target_hsp = unocc_hsp
         target_csp = occ_csp
         htg_sat_sp = 10.0
@@ -207,14 +217,14 @@ def get_mode_setpoints_and_schedules(
     elif ahu_mode == 5:  # Unoccupied Night Setup Cooling Override
         ahu_sch = 1.0  # AHU fan on to provide night setup cooling
         htg_sch = 0.0
-        clg_sch = 1.0
+        clg_sch = clg_available
         target_hsp = unocc_hsp
         target_csp = unocc_csp - 2.0
         htg_sat_sp = 10.0
 
     else:  # Mode 0: Unoccupied
         ahu_sch = 0.0
-        htg_sch = 1.0  # Radiant heating available for setback if needed
+        htg_sch = htg_available  # Radiant heating available for setback if OAT <= 15°C
         clg_sch = 0.0
         target_hsp = unocc_hsp
         target_csp = unocc_csp

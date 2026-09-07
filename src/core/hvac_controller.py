@@ -210,7 +210,7 @@ class HVACController:
         control_actions['plug_sch'] = gain_val
 
         # --- 3. Mode of Operation & Coil Availability ---
-        # Read current temperatures to check for Setup/Setback violations
+        oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
         zone_temps = [
             self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
             for z in self.zone_names
@@ -231,22 +231,6 @@ class HVACController:
         )
         control_actions['ahu_mode'] = ahu_mode
 
-        # Systematic mode mapping using G36 helper
-        mode_actions = get_mode_setpoints_and_schedules(
-            ahu_mode=ahu_mode,
-            occ_hsp=self.occ_hsp,
-            occ_csp=self.occ_csp,
-            unocc_hsp=self.unocc_hsp,
-            unocc_csp=self.unocc_csp
-        )
-        control_actions['ahu_sch'] = mode_actions['ahu_sch']
-        control_actions['htg_sch'] = mode_actions['htg_sch']
-        control_actions['clg_sch'] = mode_actions['clg_sch']
-        control_actions['zone_setpoints'] = {
-            zone: {'htg_sp': mode_actions['target_hsp'], 'clg_sp': mode_actions['target_csp']}
-            for zone in self.zone_names
-        }
-
         ############################### SAT_SP Reset ###############################
         if self.baseline_conf.get('sat_reset', False):
             # Collect zone data
@@ -262,36 +246,55 @@ class HVACController:
             # Calculate new SAT_SP for cooling via Trim & Respond
             clg_requests = get_cooling_requests(self.zone_names, tIn, tInSp_c)
             temp_sat_sp = SAT_reset_trim_respond(self.last_sat_sp['clg_sp'], sum(clg_requests))
+        else:
+            temp_sat_sp = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sat_sp"])
 
+        # Systematic mode mapping using G36 helper with OAT and SAT_SP lockouts
+        mode_actions = get_mode_setpoints_and_schedules(
+            ahu_mode=ahu_mode,
+            occ_hsp=self.occ_hsp,
+            occ_csp=self.occ_csp,
+            unocc_hsp=self.unocc_hsp,
+            unocc_csp=self.unocc_csp,
+            oat=oat,
+            sat_sp=temp_sat_sp,
+            htg_lockout_oat=15.0
+        )
+        control_actions['ahu_sch'] = mode_actions['ahu_sch']
+        control_actions['htg_sch'] = mode_actions['htg_sch']
+        control_actions['clg_sch'] = mode_actions['clg_sch']
+        control_actions['zone_setpoints'] = {
+            zone: {'htg_sp': mode_actions['target_hsp'], 'clg_sp': mode_actions['target_csp']}
+            for zone in self.zone_names
+        }
+
+        if self.baseline_conf.get('sat_reset', False):
             # Heating coil setpoint uses mode-dependent specification
             htg_sat_sp = mode_actions['htg_sat_sp']
             new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": htg_sat_sp}
             control_actions['sat_sp'] = new_sat_sp
-        else:
-            temp_sat_sp = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sat_sp"])
-            new_sat_sp = {"clg_sp": temp_sat_sp, "htg_sp": 10.0}
             self.last_sat_sp = new_sat_sp
 
         ############################### Economizer Control ###############################
-        # G36 Rule: Outdoor air dampers remain closed during Warm-up, Setup, and Unoccupied modes
-        if ahu_mode != 1:
-            control_actions['target_oa'] = 0.0
+        if self.baseline_conf.get('economizer', False):
+            # G36 Rule: Outdoor air dampers remain closed during Warm-up, Setup, and Unoccupied modes
+            if ahu_mode != 1:
+                control_actions['target_oa'] = 0.0
+            else:
+                oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
+                rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
+                mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
+                sa_flow = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sa_flow"])
+                rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3
 
-        elif self.baseline_conf.get('economizer', False): 
-            oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
-            rat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rat"])
-            mat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["mat"])
-            sa_flow = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sa_flow"])
-            rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3
+                if rho > 0:
+                    min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s
+                    max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s
+                    htg_lockout = self.baseline_conf.get('htg_lockout', -25.0)
+                    target_oa_vol = economizer_flow_2(htg_lockout, oat, rat, mat, temp_sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
+                    target_oa_mass = target_oa_vol * rho # kg/s
 
-            if rho > 0:
-                min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s
-                max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s
-                htg_lockout = self.baseline_conf.get('htg_lockout', -25.0)
-                target_oa_vol = economizer_flow_2(htg_lockout, oat, rat, mat, new_sat_sp['clg_sp'], sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
-                target_oa_mass = target_oa_vol * rho # kg/s
-
-                control_actions['target_oa'] = target_oa_mass
+                    control_actions['target_oa'] = target_oa_mass
 
         return control_actions
 
@@ -431,13 +434,17 @@ class HVACController:
             )
             fault_results["ahu_mode"] = faulty_mode
 
+            oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
             # Systematically re-apply schedules and zone setpoints matching faulty mode
             faulty_mode_actions = get_mode_setpoints_and_schedules(
                 ahu_mode=faulty_mode,
                 occ_hsp=self.occ_hsp,
                 occ_csp=self.occ_csp,
                 unocc_hsp=self.unocc_hsp,
-                unocc_csp=faulty_unocc_csp
+                unocc_csp=faulty_unocc_csp,
+                oat=oat,
+                sat_sp=fault_results["sat_sp"]["clg_sp"],
+                htg_lockout_oat=15.0
             )
             fault_results["ahu_sch"] = faulty_mode_actions["ahu_sch"]
             fault_results["htg_sch"] = faulty_mode_actions["htg_sch"]
