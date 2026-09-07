@@ -102,7 +102,7 @@ def worker_run_simulation(task_tuple) -> dict:
         state = simController.api.state_manager.new_state()
 
         simController.api.runtime.callback_after_predictor_before_hvac_managers(
-            state, simController.timestep_callback
+            state, lambda s: simController.timestep_callback(s)
         )
         simController.api.runtime.set_console_output_status(state, False)
 
