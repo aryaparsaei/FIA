@@ -243,6 +243,11 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
             wwr=archetype["wwr"],
             occ_hours=archetype["occ_hours"],
             aspect_ratio=archetype.get("aspect_ratio_name", "base_15x15"),
+            r_val_wall=archetype.get("r_val_wall"),
+            r_val_roof=archetype.get("r_val_roof"),
+            u_val_win=archetype.get("u_val_win"),
+            shgc_win=archetype.get("shgc_win"),
+            is_top_floor=archetype.get("is_top_floor", False),
             temp_dir=worker_sizing_temp
         )
 
@@ -317,6 +322,10 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
         "aspect_ratio_v": archetype.get("aspect_ratio_v", 15.0),
         "aspect_ratio": archetype.get("aspect_ratio", 1.0),
         "floor_area_m2": archetype.get("floor_area_m2", 225.0),
+        "r_val_wall": archetype.get("r_val_wall"),
+        "r_val_roof": archetype.get("r_val_roof"),
+        "u_val_win": archetype.get("u_val_win"),
+        "shgc_win": archetype.get("shgc_win"),
         "wwr": archetype["wwr"],
         "occ_hours": archetype["occ_hours"],
         "hdd18": archetype["hdd18"],
@@ -421,6 +430,11 @@ def run_multi_archetype_dataset_generation(
             wwr=arch["wwr"],
             occ_hours=arch["occ_hours"],
             aspect_ratio=arch.get("aspect_ratio_name", "base_15x15"),
+            r_val_wall=arch.get("r_val_wall"),
+            r_val_roof=arch.get("r_val_roof"),
+            u_val_win=arch.get("u_val_win"),
+            shgc_win=arch.get("shgc_win"),
+            is_top_floor=arch.get("is_top_floor", False),
             temp_dir=temp_sizing_dir
         )
         elapsed_arch = time.perf_counter() - t_start_arch
@@ -466,6 +480,7 @@ def run_multi_archetype_dataset_generation(
     meta_cols = [
         "run_id", "archetype_id", "scenario_type", "epw_filename",
         "aspect_ratio_name", "aspect_ratio_h", "aspect_ratio_v", "aspect_ratio", "floor_area_m2",
+        "r_val_wall", "r_val_roof", "u_val_win", "shgc_win",
         "wwr", "occ_hours", "hdd18", "cdd10"
     ]
     target_cols = ["pct_delta_cooling", "pct_delta_heating", "pct_delta_fan", "delta_unmet_hours"]

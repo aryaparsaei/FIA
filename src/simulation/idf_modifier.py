@@ -498,6 +498,241 @@ def modify_occupancy_schedule(idf_text: str, occ_hours: float) -> str:
     return idf_text
 
 
+ENVELOPE_BOUNDS = {
+    "r_val_wall": (1.5, 6.0),      # m2-K/W (R-8.5 to R-34 h-ft2-F/Btu)
+    "r_val_roof": (2.5, 7.0),      # m2-K/W (R-14 to R-40 h-ft2-F/Btu)
+    "u_val_win":  (0.9, 3.6),      # W/m2-K
+    "shgc_win":   (0.22, 0.60)     # dimensionless
+}
+
+# Substrate non-insulation layer resistances in base 9-zone model:
+# Wall: Brick 100mm (0.114157) + Concrete 200mm (0.104205) + AirGap (0.15) + Gypsum 19mm (0.11875) = 0.487112 m2-K/W
+R_WALL_SUBSTRATE = 0.487112
+# Roof: Concrete 100mm (0.191698) + AirGap (0.18) + Acoustic Tile 19.1mm (0.318333) = 0.690031 m2-K/W
+R_ROOF_SUBSTRATE = 0.690031
+INSULATION_CONDUCTIVITY = 0.030     # W/m-K (standard XPS/polyiso rigid insulation)
+INSULATION_DENSITY = 43.0          # kg/m3
+INSULATION_SPECIFIC_HEAT = 1210.0  # J/kg-K
+
+
+def set_envelope_thermal_properties(
+    idf: str | object,
+    r_val_wall: float = None,
+    r_val_roof: float = None,
+    u_val_win: float = None,
+    shgc_win: float = None,
+    is_top_floor: bool = False
+) -> str:
+    """
+    Parametrically updates exterior wall R-value, roof R-value, window U-factor,
+    and window SHGC in the IDF text while maintaining construction and material integrity.
+
+    Parameters
+    ----------
+    idf : str or object
+        Raw IDF content string or IDF object.
+    r_val_wall : float, optional
+        Target exterior wall effective assembly thermal resistance (1.5 to 6.0 m2-K/W).
+    r_val_roof : float, optional
+        Target roof effective assembly thermal resistance (2.5 to 7.0 m2-K/W).
+    u_val_win : float, optional
+        Target window U-factor (0.9 to 3.6 W/m2-K).
+    shgc_win : float, optional
+        Target window Solar Heat Gain Coefficient (0.22 to 0.60).
+    is_top_floor : bool, default False
+        If True, converts all 9 roof surfaces from Adiabatic intermediate ceilings to
+        Outdoors-exposed roofs with SunExposed and WindExposed boundary conditions.
+
+    Returns
+    -------
+    str
+        Modified IDF text string.
+    """
+    is_str = isinstance(idf, str)
+    idf_text = idf if is_str else str(idf)
+
+    # 1. Update Exterior Wall Insulation
+    if r_val_wall is not None:
+        val = float(r_val_wall)
+        if val <= 0:
+            raise ValueError(f"r_val_wall must be a positive float, got {val}")
+        r_wall_clamped = max(ENVELOPE_BOUNDS["r_val_wall"][0], min(ENVELOPE_BOUNDS["r_val_wall"][1], val))
+        r_ins = max(0.01, r_wall_clamped - R_WALL_SUBSTRATE)
+        d_wall_ins = r_ins * INSULATION_CONDUCTIVITY
+
+        ext_wall_mat = (
+            f"Material,\n"
+            f"    Exterior Wall Insulation, !- Name\n"
+            f"    MediumRough,             !- Roughness\n"
+            f"    {d_wall_ins:.6f},          !- Thickness {{m}}\n"
+            f"    {INSULATION_CONDUCTIVITY:.4f},           !- Conductivity {{W/m-K}}\n"
+            f"    {INSULATION_DENSITY:.1f},            !- Density {{kg/m3}}\n"
+            f"    {INSULATION_SPECIFIC_HEAT:.1f};           !- Specific Heat {{J/kg-K}}"
+        )
+
+        if re.search(r'Material\s*,\s*Exterior Wall Insulation\s*,', idf_text, re.IGNORECASE):
+            idf_text = re.sub(
+                r'Material\s*,\s*Exterior Wall Insulation\s*,.*?;',
+                ext_wall_mat,
+                idf_text,
+                flags=re.IGNORECASE | re.DOTALL
+            )
+        else:
+            idf_text = re.sub(
+                r'(Material\s*,\s*I02 50mm insulation board\s*,)',
+                ext_wall_mat + "\n\n\\1",
+                idf_text,
+                flags=re.IGNORECASE,
+                count=1
+            )
+
+        # Update Construction Exterior Wall to reference Exterior Wall Insulation
+        def repl_wall_const(m):
+            block = m.group(1)
+            block = re.sub(
+                r'(I02 50mm insulation board|Exterior Wall Insulation)(\s*,\s*!-\s*Layer 3)',
+                r'Exterior Wall Insulation\2',
+                block,
+                flags=re.IGNORECASE
+            )
+            return block
+
+        idf_text = re.sub(
+            r'(Construction\s*,\s*Exterior Wall\s*,.*?;)',
+            repl_wall_const,
+            idf_text,
+            flags=re.IGNORECASE | re.DOTALL
+        )
+
+    # 2. Update Exterior Roof Insulation
+    if r_val_roof is not None:
+        val = float(r_val_roof)
+        if val <= 0:
+            raise ValueError(f"r_val_roof must be a positive float, got {val}")
+        r_roof_clamped = max(ENVELOPE_BOUNDS["r_val_roof"][0], min(ENVELOPE_BOUNDS["r_val_roof"][1], val))
+        r_roof_ins = max(0.01, r_roof_clamped - R_ROOF_SUBSTRATE)
+        d_roof_ins = r_roof_ins * INSULATION_CONDUCTIVITY
+
+        ext_roof_mat = (
+            f"Material,\n"
+            f"    Exterior Roof Insulation, !- Name\n"
+            f"    MediumRough,             !- Roughness\n"
+            f"    {d_roof_ins:.6f},          !- Thickness {{m}}\n"
+            f"    {INSULATION_CONDUCTIVITY:.4f},           !- Conductivity {{W/m-K}}\n"
+            f"    {INSULATION_DENSITY:.1f},            !- Density {{kg/m3}}\n"
+            f"    {INSULATION_SPECIFIC_HEAT:.1f};           !- Specific Heat {{J/kg-K}}"
+        )
+
+        if re.search(r'Material\s*,\s*Exterior Roof Insulation\s*,', idf_text, re.IGNORECASE):
+            idf_text = re.sub(
+                r'Material\s*,\s*Exterior Roof Insulation\s*,.*?;',
+                ext_roof_mat,
+                idf_text,
+                flags=re.IGNORECASE | re.DOTALL
+            )
+        else:
+            idf_text = re.sub(
+                r'(Material\s*,\s*M11 100mm lightweight concrete\s*,)',
+                ext_roof_mat + "\n\n\\1",
+                idf_text,
+                flags=re.IGNORECASE,
+                count=1
+            )
+
+        ext_roof_const = (
+            f"Construction,\n"
+            f"    Exterior Roof,           !- Name\n"
+            f"    Exterior Roof Insulation, !- Outside Layer\n"
+            f"    M11 100mm lightweight concrete,  !- Layer 2\n"
+            f"    F05 Ceiling air space resistance,  !- Layer 3\n"
+            f"    F16 Acoustic tile;       !- Layer 4"
+        )
+        idf_text = re.sub(
+            r'Construction\s*,\s*Exterior Roof\s*,.*?;',
+            ext_roof_const,
+            idf_text,
+            flags=re.IGNORECASE | re.DOTALL
+        )
+
+    # 3. Handle is_top_floor for Roof Surfaces
+    if is_top_floor:
+        surf_pattern = re.compile(
+            r'(BuildingSurface:Detailed\s*,\s*.*?;)',
+            re.IGNORECASE | re.DOTALL
+        )
+        def repl_roof_surf(m):
+            block = m.group(1)
+            lines = block.splitlines()
+            if len(lines) < 10:
+                return block
+
+            line2_clean = lines[2].split('!')[0].strip().rstrip(',')
+            if line2_clean.lower() == 'roof':
+                m_lead = re.match(r'^(\s*)', lines[3])
+                indent = m_lead.group(1) if m_lead else "    "
+                lines[3] = f"{indent}Exterior Roof,           !- Construction Name"
+                lines[6] = f"{indent}Outdoors,                !- Outside Boundary Condition"
+                lines[7] = f"{indent},                        !- Outside Boundary Condition Object"
+                lines[8] = f"{indent}SunExposed,              !- Sun Exposure"
+                lines[9] = f"{indent}WindExposed,             !- Wind Exposure"
+
+                return "\n".join(lines)
+            return block
+
+        idf_text = surf_pattern.sub(repl_roof_surf, idf_text)
+
+    # 4. Update Window SimpleGlazingSystem
+    if u_val_win is not None or shgc_win is not None:
+        existing_u = 2.0
+        existing_shgc = 0.5
+        win_mat_match = re.search(
+            r'WindowMaterial:SimpleGlazingSystem\s*,\s*simpleWindow\s*,\s*([^,;]+)\s*,\s*([^,;]+)\s*;',
+            idf_text,
+            re.IGNORECASE
+        )
+        if win_mat_match:
+            try:
+                existing_u = float(win_mat_match.group(1).split('!')[0].strip())
+                existing_shgc = float(win_mat_match.group(2).split('!')[0].strip())
+            except ValueError:
+                pass
+
+        if u_val_win is not None:
+            u_val = float(u_val_win)
+            if u_val <= 0:
+                raise ValueError(f"u_val_win must be a positive float, got {u_val}")
+            u_clamped = max(ENVELOPE_BOUNDS["u_val_win"][0], min(ENVELOPE_BOUNDS["u_val_win"][1], u_val))
+        else:
+            u_clamped = existing_u
+
+        if shgc_win is not None:
+            shgc_val = float(shgc_win)
+            if shgc_val <= 0:
+                raise ValueError(f"shgc_win must be a positive float, got {shgc_val}")
+            shgc_clamped = max(ENVELOPE_BOUNDS["shgc_win"][0], min(ENVELOPE_BOUNDS["shgc_win"][1], shgc_val))
+        else:
+            shgc_clamped = existing_shgc
+
+        simple_win_block = (
+            f"WindowMaterial:SimpleGlazingSystem,\n"
+            f"    simpleWindow,            !- Name\n"
+            f"    {u_clamped:.3f},                   !- U-Factor {{W/m2-K}}\n"
+            f"    {shgc_clamped:.3f};                   !- Solar Heat Gain Coefficient"
+        )
+
+        if re.search(r'WindowMaterial:SimpleGlazingSystem\s*,\s*simpleWindow\s*,', idf_text, re.IGNORECASE):
+            idf_text = re.sub(
+                r'WindowMaterial:SimpleGlazingSystem\s*,\s*simpleWindow\s*,.*?;',
+                simple_win_block,
+                idf_text,
+                flags=re.IGNORECASE | re.DOTALL
+            )
+        else:
+            idf_text += f"\n\n{simple_win_block}\n"
+
+    return idf_text
+
+
 def ensure_output_sqlite(idf_text: str) -> str:
     """
     Ensures an Output:SQLite object with Option_Type='SimpleAndTabular' exists in the IDF.
@@ -776,6 +1011,11 @@ def hardcode_autosized_values(idf, sizes: dict):
                 elif obj_type_u == 'HVACTEMPLATE:SYSTEM:PACKAGEDVAV':
                     if 'SUPPLY FAN MAXIMUM FLOW RATE' in comm_u:
                         target_val = get_val(f"{obj_name} SUPPLY FAN", ['DESIGN SIZE MAXIMUM FLOW RATE']) or get_val(obj_name, ['DESIGN SUPPLY AIR FLOW RATE', 'ADJUSTED COOLING DESIGN AIR FLOW RATE'])
+                    elif 'SUPPLY FAN MINIMUM FLOW RATE' in comm_u:
+                        target_val = get_val(f"{obj_name} OA CONTROLLER", ['MINIMUM OUTDOOR AIR FLOW RATE'])
+                        if target_val is None:
+                            max_f = get_val(f"{obj_name} SUPPLY FAN", ['DESIGN SIZE MAXIMUM FLOW RATE']) or get_val(obj_name, ['DESIGN SUPPLY AIR FLOW RATE'])
+                            target_val = round(0.2 * max_f, 4) if max_f else 0.0
                     elif 'COOLING COIL GROSS RATED TOTAL CAPACITY' in comm_u:
                         raw_c = get_val(f"{obj_name} COOLING COIL", ['DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY', 'DESIGN SIZE DESIGN COIL CAPACITY'])
                         if raw_c is not None:
@@ -854,12 +1094,17 @@ def create_and_size_archetype_idf(
     occ_hours: float,
     aspect_ratio: str | tuple[float, float] = "base_15x15",
     use_5m_perimeter: bool = False,
+    r_val_wall: float = None,
+    r_val_roof: float = None,
+    u_val_win: float = None,
+    shgc_win: float = None,
+    is_top_floor: bool = False,
     temp_dir: str = None
 ) -> str:
     """
-    Coordinates geometry/schedule modifications, executes sizing-only EnergyPlus pass,
-    extracts explicit equipment capacities from SQLite, hardcodes them into the archetype IDF,
-    and cleans up temporary sizing artifacts.
+    Coordinates geometry, envelope thermal property, and schedule modifications, executes
+    a sizing-only EnergyPlus pass, extracts explicit equipment capacities from SQLite,
+    hardcodes them into the archetype IDF, and cleans up temporary sizing artifacts.
     
     Parameters
     ----------
@@ -877,6 +1122,17 @@ def create_and_size_archetype_idf(
         Aspect ratio preset name or (h, v) dimensions in meters.
     use_5m_perimeter : bool, default False
         If True and h or v is 18m, uses (5m+8m+5m) zoning instead of (4m+10m+4m).
+    r_val_wall : float, optional
+        Target exterior wall effective assembly thermal resistance (1.5 to 6.0 m2-K/W).
+    r_val_roof : float, optional
+        Target roof effective assembly thermal resistance (2.5 to 7.0 m2-K/W).
+    u_val_win : float, optional
+        Target window U-factor (0.9 to 3.6 W/m2-K).
+    shgc_win : float, optional
+        Target window Solar Heat Gain Coefficient (0.22 to 0.60).
+    is_top_floor : bool, default False
+        If True, converts all 9 roof surfaces from Adiabatic intermediate ceilings to
+        Outdoors-exposed roofs with SunExposed and WindExposed boundary conditions.
     temp_dir : str, optional
         Isolated temporary directory for sizing run.
         
@@ -900,13 +1156,21 @@ def create_and_size_archetype_idf(
     os.makedirs(temp_dir_abs, exist_ok=True)
 
     try:
-        # 1. Read base IDF and apply geometric and schedule adjustments
+        # 1. Read base IDF and apply geometric, envelope, and schedule adjustments
         with open(base_idf_path, 'r', encoding='utf-8', errors='ignore') as f:
             idf_text = f.read()
 
         # Apply aspect ratio first so surface areas and initial window coordinates update
         idf_text = modify_aspect_ratio(idf_text, aspect_ratio=aspect_ratio, use_5m_perimeter=use_5m_perimeter)
         idf_text = modify_wwr(idf_text, wwr)
+        idf_text = set_envelope_thermal_properties(
+            idf_text,
+            r_val_wall=r_val_wall,
+            r_val_roof=r_val_roof,
+            u_val_win=u_val_win,
+            shgc_win=shgc_win,
+            is_top_floor=is_top_floor
+        )
         idf_text = modify_occupancy_schedule(idf_text, occ_hours)
         idf_text = ensure_output_sqlite(idf_text)
 
@@ -951,11 +1215,16 @@ def create_archetype_idf(
     wwr: float,
     occ_hours: float,
     aspect_ratio: str | tuple[float, float] = "base_15x15",
-    use_5m_perimeter: bool = False
+    use_5m_perimeter: bool = False,
+    r_val_wall: float = None,
+    r_val_roof: float = None,
+    u_val_win: float = None,
+    shgc_win: float = None,
+    is_top_floor: bool = False
 ) -> str:
     """
-    Applies Aspect Ratio, WWR, and Schedule modifications to the baseline IDF and saves 
-    the new IDF file into output_idf_path.
+    Applies Aspect Ratio, WWR, Envelope thermal properties, and Schedule modifications
+    to the baseline IDF and saves the new IDF file into output_idf_path.
     
     Parameters
     ----------
@@ -971,6 +1240,17 @@ def create_archetype_idf(
         Aspect ratio preset name or (h, v) dimensions in meters.
     use_5m_perimeter : bool, default False
         If True and h or v is 18m, uses (5m+8m+5m) zoning instead of (4m+10m+4m).
+    r_val_wall : float, optional
+        Target exterior wall effective assembly thermal resistance (1.5 to 6.0 m2-K/W).
+    r_val_roof : float, optional
+        Target roof effective assembly thermal resistance (2.5 to 7.0 m2-K/W).
+    u_val_win : float, optional
+        Target window U-factor (0.9 to 3.6 W/m2-K).
+    shgc_win : float, optional
+        Target window Solar Heat Gain Coefficient (0.22 to 0.60).
+    is_top_floor : bool, default False
+        If True, converts all 9 roof surfaces from Adiabatic intermediate ceilings to
+        Outdoors-exposed roofs with SunExposed and WindExposed boundary conditions.
         
     Returns
     -------
@@ -988,6 +1268,16 @@ def create_archetype_idf(
 
     # Apply WWR modification
     idf_text = modify_wwr(idf_text, wwr)
+
+    # Apply Envelope thermal properties
+    idf_text = set_envelope_thermal_properties(
+        idf_text,
+        r_val_wall=r_val_wall,
+        r_val_roof=r_val_roof,
+        u_val_win=u_val_win,
+        shgc_win=shgc_win,
+        is_top_floor=is_top_floor
+    )
 
     # Apply Occupancy schedule modification
     idf_text = modify_occupancy_schedule(idf_text, occ_hours)

@@ -88,7 +88,7 @@ def load_and_split_dataset(csv_path=DATA_PATH, test_size=0.20, random_state=42):
     
     # Determine active feature columns dynamically
     feature_cols = [c for c in FEATURE_COLS if c in df.columns]
-    for opt_col in ['aspect_ratio', 'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v']:
+    for opt_col in ['aspect_ratio', 'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v', 'r_val_wall', 'r_val_roof', 'u_val_win', 'shgc_win']:
         if opt_col in df.columns and opt_col not in feature_cols:
             feature_cols.append(opt_col)
 

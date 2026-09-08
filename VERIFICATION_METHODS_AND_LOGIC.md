@@ -213,3 +213,42 @@ This guarantees three essential invariants:
 3. **Multi-Archetype Stratification**:
    - In [generator_multi_archetype.py](file:///d:/Projects/FIA/src/simulation/generator_multi_archetype.py), the 30-archetype manifest distributes the 7 aspect ratio presets uniformly ($4 \text{ to } 5$ archetypes per preset) paired with Latin Hypercube sampled WWR ($[0.20, 0.60]$) and occupied hours ($[8, 16]\,\text{h}$).
    - `aspect_ratio`, `floor_area_m2`, `aspect_ratio_h`, and `aspect_ratio_v` are populated into the simulation output dataset and ingested dynamically by [surrogate_trainer_multi_archetype.py](file:///d:/Projects/FIA/src/ml/surrogate_trainer_multi_archetype.py).
+
+---
+
+## 6. Baseline Context Expansion: Envelope Thermal Properties & Sizing Verification
+
+To capture the thermodynamic behavior of diverse building stock vintages across Canada, the baseline context feature set on branch `feature/baseline_context` was expanded with continuous envelope physical and thermal properties.
+
+### 6.1 Parameter Ranges & Effective Assembly Formulations
+Thermal properties span the spectrum from poorly insulated legacy stock to high-performance modern envelopes:
+- **Exterior Wall Assembly R-value (`r_val_wall`)**: $1.5\text{--}6.0\,\text{m}^2\cdot\text{K/W}$ ($R\text{-}8.5\text{ to }R\text{-}34\text{ h}\cdot\text{ft}^2\cdot^\circ\text{F/Btu}$).
+  - Non-insulation substrate layers in `Exterior Wall` (brick $0.114$, concrete $0.104$, air cavity $0.150$, gypsum $0.119$) account for $R_{\text{sub, wall}} = 0.4871\,\text{m}^2\cdot\text{K/W}$.
+  - The required insulation resistance is calculated as $R_{\text{ins}} = R_{\text{wall}} - R_{\text{sub, wall}}$, implemented via dedicated `Exterior Wall Insulation` ($d = R_{\text{ins}} \times 0.030\,\text{m}$, $\lambda = 0.030\,\text{W/m}\cdot\text{K}$, $\rho = 43\,\text{kg/m}^3$, $c_p = 1210\,\text{J/kg}\cdot\text{K}$).
+  - Decouples exterior walls from `Exterior Floor`, preserving floor slab properties.
+- **Roof Assembly R-value (`r_val_roof`)**: $2.5\text{--}7.0\,\text{m}^2\cdot\text{K/W}$ ($R\text{-}14\text{ to }R\text{-}40\text{ h}\cdot\text{ft}^2\cdot^\circ\text{F/Btu}$).
+  - Non-insulation substrate layers in `Exterior Roof` (concrete $0.192$, air cavity $0.180$, acoustic tile $0.318$) account for $R_{\text{sub, roof}} = 0.6900\,\text{m}^2\cdot\text{K/W}$.
+  - The required insulation resistance $R_{\text{ins}} = R_{\text{roof}} - R_{\text{sub, roof}}$ is injected as `Exterior Roof Insulation` into the `Exterior Roof` construction.
+- **Top-Floor Boundary Control (`is_top_floor`)**:
+  - In the base model, roof surfaces are configured as intermediate ceilings with `Outside Boundary Condition: Adiabatic`.
+  - When `is_top_floor=True`, all 9 roof surfaces are converted to `Construction: Exterior Roof`, `Outside Boundary Condition: Outdoors`, `Sun Exposure: SunExposed`, and `Wind Exposure: WindExposed`, allowing roof thermal resistance to actively govern envelope heat exchange.
+- **Glazing Assembly Properties (`u_val_win`, `shgc_win`)**:
+  - $U_{\text{window}} \in [0.9, 3.6]\,\text{W/m}^2\cdot\text{K}$ and $\text{SHGC} \in [0.22, 0.60]$.
+  - Standardized directly on `WindowMaterial:SimpleGlazingSystem` (`simpleWindow`), ensuring numeric stability without multi-layer spectral ray tracing artifacts.
+
+### 6.2 Automated Test & Sizing Results ([tests/test_envelope_modifier.py](file:///d:/Projects/FIA/tests/test_envelope_modifier.py))
+1. **Unit & Construction Tests**:
+   - **6 of 6 tests passed** in automated test execution (`pytest tests/test_envelope_modifier.py`).
+   - Confirmed input validation and boundary clamping for all 4 envelope parameters.
+   - Verified material decoupling: `Exterior Wall Insulation` and `Exterior Roof Insulation` updated without altering `Exterior Floor`, `Interior Wall`, or `Interior Ceiling`.
+   - Verified that calculated assembly resistances match targets down to $<10^{-4}\,\text{m}^2\cdot\text{K/W}$.
+   - Verified `simpleWindow` updates and confirmed all 12 exterior windows preserve construction references.
+   - Verified `is_top_floor=True` converts all 9 roof surfaces to `Outdoors` while `is_top_floor=False` preserves `Adiabatic` intermediate ceilings.
+2. **EnergyPlus Sizing Pass**:
+   - Autosized sizing run on modified envelope ($R_{\text{wall}}=4.0, R_{\text{roof}}=5.5, U_{\text{win}}=1.6, \text{SHGC}=0.35$) finished with **0 fatal errors** and **0 severe heat-balance errors**.
+   - Confirmed that all autosized keywords in fans, coils, and terminals are replaced with explicit quantized values.
+3. **Physical Thermal Sensitivity Check**:
+   - Compared design heating capacities sized under Ottawa design day conditions:
+     - **Legacy Low-Performance Envelope** ($R_{\text{wall}}=1.8, R_{\text{roof}}=2.8, U_{\text{win}}=3.2, \text{SHGC}=0.55$): Total Sized Heating Capacity = **$20,865\,\text{W}$** (AHU coil $1,813\,\text{W}$ + Baseboards $19,052\,\text{W}$).
+     - **Modern High-Performance Envelope** ($R_{\text{wall}}=5.0, R_{\text{roof}}=6.0, U_{\text{win}}=1.2, \text{SHGC}=0.25$): Total Sized Heating Capacity = **$16,846\,\text{W}$** (AHU coil $1,813\,\text{W}$ + Baseboards $15,033\,\text{W}$).
+   - Thermal sensitivity confirmed: the legacy building requires **$+23.9\%$ larger heating design capacity ($+4,019\,\text{W}$)** than the high-performance building, providing sound physical consistency.

@@ -79,7 +79,8 @@ FIA_Workspace/
 │       └── __init__.py
 │
 ├── tests/                                  # Unit and geometric verification tests
-│   └── test_aspect_ratio_geometry.py       # Aspect ratio transformation, partition pairing, WWR tests
+│   ├── test_aspect_ratio_geometry.py       # Aspect ratio transformation, partition pairing, WWR tests
+│   └── test_envelope_modifier.py           # Envelope R-values, SimpleGlazingSystem, sizing tests
 ├── notebooks/                              # Exploratory Jupyter Notebooks
 ├── app.py                                  # Interactive Streamlit decision-support app
 ├── requirements.txt                        # Python dependencies
@@ -113,6 +114,20 @@ To model realistic architectural variations across building archetypes while kee
 - **Exact Coincidence & Thermal Topology**: Piecewise linear tensor transformation guarantees that all 24 paired interzone partition walls remain coincident down to millimeter precision, with zero boundary surface mismatch or geometry warnings in EnergyPlus.
 - **Window Scaling & Centering**: Aspect ratio transformation executes prior to `modify_wwr()`, allowing window vertices to adjust so that LHS-sampled target WWRs ($0.20 \le \text{WWR} \le 0.60$) are preserved on every exterior facade.
 - **Surrogate Context Feature**: Because surrogates predict percentage deviations relative to baseline (`pct_delta_cooling`, `pct_delta_heating`, `pct_delta_fan`), the minor area variation between $225\,\text{m}^2$ and $216\,\text{m}^2$ ($-4\%$) is naturally normalized, while `aspect_ratio` and `floor_area_m2` provide rich geometric generalization across archetypes.
+
+### Parametric Envelope Thermal Properties ([src/simulation/idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py))
+To capture the full performance spectrum of Canadian commercial office stock—from leaky, uninsulated legacy buildings to high-performance modern constructions—the framework parameterizes continuous envelope physical properties:
+
+| Parameter | Description | Validated Stock Range | Physical Implementation Mechanism |
+| --- | --- | --- | --- |
+| `r_val_wall` | Exterior Wall Assembly R-value | $1.5\text{--}6.0\,\text{m}^2\cdot\text{K/W}$ ($R\text{-}8.5\text{--}R\text{-}34$) | Decouples `Exterior Wall Insulation` from floors; adjusts thickness $d = (R_{\text{wall}} - R_{\text{substrate}}) \cdot \lambda$ |
+| `r_val_roof` | Exterior Roof Assembly R-value | $2.5\text{--}7.0\,\text{m}^2\cdot\text{K/W}$ ($R\text{-}14\text{--}R\text{-}40$) | Injects `Exterior Roof Insulation` into `Exterior Roof` construction |
+| `u_val_win` | Window Assembly U-Factor | $0.9\text{--}3.6\,\text{W/m}^2\cdot\text{K}$ | Standardizes fenestration to `WindowMaterial:SimpleGlazingSystem` setting `UFactor` |
+| `shgc_win` | Solar Heat Gain Coefficient | $0.22\text{--}0.60$ (dimensionless) | Directly sets `Solar Heat Gain Coefficient` on simple glazing system |
+| `is_top_floor` | Top-Floor Boundary Conversion | Boolean (`False` default) | When `True`, converts all 9 roof surfaces from intermediate `Adiabatic` ceilings to active `Outdoors` (sun/wind exposed) |
+
+- **Assembly R-value Calibration**: Substrate non-insulation layer resistances ($R_{\text{substrate, wall}} = 0.487\,\text{m}^2\cdot\text{K/W}$, $R_{\text{substrate, roof}} = 0.690\,\text{m}^2\cdot\text{K/W}$) are analytically subtracted so that the specified target value matches the total effective assembly thermal resistance.
+- **Dynamic Sizing Integration**: Envelope adjustments execute prior to EnergyPlus autosizing runs (`run_sizing_only`), ensuring that peak coil capacities and airflow sizing explicitly adapt to envelope thermal loads.
 
 ### ASHRAE Guideline 36 (G36) Control Logic ([src/core/g36_sequences.py](file:///d:/Projects/FIA/src/core/g36_sequences.py))
 The baseline AHU controller strictly implements high-performance G36 advanced control sequences:
