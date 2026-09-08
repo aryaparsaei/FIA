@@ -3,14 +3,22 @@ surrogate_trainer_multi_archetype.py
 Automated training, cross-validation, evaluation, SHAP interpretation, and 
 artifact saving pipeline for multi-archetype HVAC fault surrogate models.
 
-Predicts relative energy changes (cooling, heating, fan) and comfort changes 
-(unmet occupied hours) across continuous building and climate archetypes.
+Predicts relative percentage changes to baseline (% delta) for:
+  1. Cooling energy transfer [%]
+  2. Heating energy transfer [%]
+  3. Fan energy use [%]
+  4. Unmet occupied hours [%]
+across continuous building and climate archetypes (aspect ratio, envelope thermal properties,
+WWR, schedule, degree days, and HVAC fault intensities).
 """
 
 import os
+import argparse
 import joblib
 import pandas as pd
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
@@ -20,60 +28,90 @@ import shap
 # -----------------------------------------------------------------------------
 # 1. Configuration & Constants
 # -----------------------------------------------------------------------------
-DATA_PATH = os.path.join('data', 'multi_archetype_outputs.csv')
-MODEL_SAVE_DIR = os.path.join('models', 'surrogates', 'multi_archetype')
-PLOTS_SAVE_DIR = os.path.join('visualizations', 'multi_archetype', 'surrogate_diagnostics')
+DEFAULT_DATA_PATH = os.path.join('data', 'multi_architype_outputs_context_feat.csv')
+FALLBACK_DATA_PATH = os.path.join('data', 'multi_archetype_outputs.csv')
+DEFAULT_MODEL_DIR = os.path.join('models', 'surrogates', 'multi_archetype_context_feat')
+DEFAULT_PLOTS_DIR = os.path.join('visualizations', 'multi_archetype_context_feat', 'surrogate_diagnostics')
 
 FEATURE_COLS = [
-    # Archetype & Climate Features
-    'wwr', 'occ_hours', 'hdd18', 'cdd10',
-    # Fault Features
+    # Climate & Weather Features
+    'hdd18', 'cdd10',
+    # Geometry & Scheduling Context Features
+    'wwr', 'occ_hours', 'aspect_ratio', 'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v',
+    # Envelope Physical & Thermal Properties
+    'r_val_wall', 'r_val_roof', 'u_val_win', 'shgc_win',
+    # Fault Features (14 discrete & continuous faults)
     'leaky_damper', 'stuck_damper', 'clg_valve_stuck_open', 'clg_valve_stuck_closed',
     'htg_valve_stuck_open', 'htg_valve_stuck_closed', 'no_eco_clg', 'high_htg_limit_tmp',
     'manual_sat_reset', 'fixed_sat', 'always_on', 'no_setup',
     'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high'
 ]
 
+# All four targets are strictly % change to baseline
 TARGET_COLS = [
     'pct_delta_cooling',
     'pct_delta_heating',
     'pct_delta_fan',
-    'delta_unmet_hours'
+    'pct_delta_unmet_hours'
 ]
 
 TARGET_LABELS = {
     'pct_delta_cooling': 'Cooling Energy Change [%]',
     'pct_delta_heating': 'Heating Energy Change [%]',
     'pct_delta_fan': 'Fan Energy Use Change [%]',
+    'pct_delta_unmet_hours': 'Unmet Occupied Hours Change [%]',
     'delta_unmet_hours': 'Unmet Occupied Hours Change [hrs]'
 }
 
-# Hyperparameters tuned per relative target metric
+# Hyperparameters tuned per relative percentage target metric
 XGB_PARAMS = {
-    'pct_delta_cooling': {'n_estimators': 400, 'max_depth': 6, 'learning_rate': 0.05, 'subsample': 0.8},
-    'pct_delta_heating': {'n_estimators': 400, 'max_depth': 6, 'learning_rate': 0.05, 'subsample': 0.8},
-    'pct_delta_fan':     {'n_estimators': 400, 'max_depth': 5, 'learning_rate': 0.05, 'subsample': 0.8},
-    'delta_unmet_hours': {'n_estimators': 500, 'max_depth': 6, 'learning_rate': 0.03, 'subsample': 0.8}
+    'pct_delta_cooling': {'n_estimators': 450, 'max_depth': 6, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.85},
+    'pct_delta_heating': {'n_estimators': 450, 'max_depth': 6, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.85},
+    'pct_delta_fan':     {'n_estimators': 400, 'max_depth': 5, 'learning_rate': 0.05, 'subsample': 0.8, 'colsample_bytree': 0.85},
+    'pct_delta_unmet_hours': {'n_estimators': 500, 'max_depth': 6, 'learning_rate': 0.04, 'subsample': 0.8, 'colsample_bytree': 0.85},
+    'delta_unmet_hours': {'n_estimators': 500, 'max_depth': 6, 'learning_rate': 0.03, 'subsample': 0.8, 'colsample_bytree': 0.85}
 }
 
 
 # -----------------------------------------------------------------------------
 # 2. Dataset Loading & Stratified Splitting
 # -----------------------------------------------------------------------------
-def load_and_split_dataset(csv_path=DATA_PATH, test_size=0.20, random_state=42):
+def load_and_split_dataset(csv_path=DEFAULT_DATA_PATH, test_size=0.20, random_state=42):
     """
     Loads multi-archetype simulation dataset and performs scenario-stratified 
     train/test split (20% holdout test) guaranteeing representation of baseline, 
-    single, and dual fault scenarios across archetypes.
+    single, and dual fault scenarios across all archetypes.
+    Ensures pct_delta_unmet_hours is computed relative to baseline if not present.
     """
     if not os.path.exists(csv_path):
-        raise FileNotFoundError(f"Dataset file not found at: {csv_path}")
+        if os.path.exists(FALLBACK_DATA_PATH):
+            print(f"Primary data path '{csv_path}' not found, falling back to '{FALLBACK_DATA_PATH}'")
+            csv_path = FALLBACK_DATA_PATH
+        else:
+            raise FileNotFoundError(f"Dataset file not found at: {csv_path}")
 
+    print(f"Loading dataset from: {csv_path}")
     df = pd.read_csv(csv_path)
     df.columns = [c.strip() for c in df.columns]
-    
+
+    # Compute percentage delta for unmet hours if missing
+    if 'pct_delta_unmet_hours' not in df.columns:
+        if 'unmet_occupied_hours' in df.columns and 'scenario_type' in df.columns and 'archetype_id' in df.columns:
+            base_df = df[df['scenario_type'] == 'baseline'].set_index('archetype_id')['unmet_occupied_hours']
+            df['baseline_unmet_hours'] = df['archetype_id'].map(base_df)
+            safe_baseline = df['baseline_unmet_hours'].replace(0, np.nan)
+            if 'delta_unmet_hours' in df.columns:
+                df['pct_delta_unmet_hours'] = ((df['delta_unmet_hours'] / safe_baseline) * 100.0).fillna(0.0)
+            else:
+                df['pct_delta_unmet_hours'] = (((df['unmet_occupied_hours'] - df['baseline_unmet_hours']) / safe_baseline) * 100.0).fillna(0.0)
+            print("  • Computed 'pct_delta_unmet_hours' relative to matched archetype baseline.")
+        elif 'delta_unmet_hours' in df.columns:
+            print("  • Warning: baseline unmet hours not found, using delta_unmet_hours as fallback.")
+            df['pct_delta_unmet_hours'] = df['delta_unmet_hours']
+
     # Drop records with missing target values if any simulation failed
-    df = df.dropna(subset=TARGET_COLS).reset_index(drop=True)
+    active_targets = [t for t in TARGET_COLS if t in df.columns]
+    df = df.dropna(subset=active_targets).reset_index(drop=True)
     
     strata = df['scenario_type']
     
@@ -93,7 +131,7 @@ def load_and_split_dataset(csv_path=DATA_PATH, test_size=0.20, random_state=42):
             feature_cols.append(opt_col)
 
     X_split = df_splittable[feature_cols]
-    Y_split = df_splittable[TARGET_COLS]
+    Y_split = df_splittable[active_targets]
     strata_split = df_splittable['scenario_type']
     
     X_train_sub, X_test, Y_train_sub, Y_test = train_test_split(
@@ -102,15 +140,16 @@ def load_and_split_dataset(csv_path=DATA_PATH, test_size=0.20, random_state=42):
     
     # Recombine forced single-fault instances into training set
     X_train = pd.concat([df_forced_train[feature_cols], X_train_sub]).reset_index(drop=True)
-    Y_train = pd.concat([df_forced_train[TARGET_COLS], Y_train_sub]).reset_index(drop=True)
+    Y_train = pd.concat([df_forced_train[active_targets], Y_train_sub]).reset_index(drop=True)
     
     print(f"Multi-Archetype Dataset Loaded Successfully!")
-    print(f"  • Total Valid Runs: {len(df)}")
-    print(f"  • Features ({len(feature_cols)}): {feature_cols}")
+    print(f"  • Total Valid Simulation Runs: {len(df)}")
+    print(f"  • Feature Columns ({len(feature_cols)}): {feature_cols}")
+    print(f"  • Target Metrics ({len(active_targets)}): {active_targets}")
     print(f"  • Training Samples: {len(X_train)} ({len(X_train)/len(df)*100:.1f}%)")
     print(f"  • Testing Samples:  {len(X_test)} ({len(X_test)/len(df)*100:.1f}%)\n")
     
-    return X_train, X_test, Y_train, Y_test, df
+    return X_train, X_test, Y_train, Y_test, df, feature_cols, active_targets
 
 
 # -----------------------------------------------------------------------------
@@ -129,7 +168,7 @@ def calculate_metrics(y_true, y_pred):
     y_mean = np.mean(y_true)
     
     # Safeguard against zero-division
-    if y_mean == 0:
+    if y_mean == 0 or np.isnan(y_mean):
         cv_rmse = 0.0
         nmbe = 0.0
     else:
@@ -157,9 +196,140 @@ def calculate_metrics(y_true, y_pred):
 
 
 # -----------------------------------------------------------------------------
-# 4. Model Training & 5-Fold Cross-Validation Pipeline
+# 4. Diagnostic Visualizations (Parity Plots, SHAP Importance, Beeswarm, 2x2 Grid)
 # -----------------------------------------------------------------------------
-def train_surrogate_models(X_train, Y_train, X_test, Y_test):
+def generate_diagnostic_plots(target, y_true, y_pred, model, X_test, plots_dir):
+    """
+    Generates:
+      1. Dual Subplot Figure (surrogate_diag_{target}.png and .svg):
+         - Parity Plot (Actual EnergyPlus output vs Predicted surrogate output)
+         - Global SHAP Feature Importance (Bar Chart across all active features)
+      2. Standalone Beeswarm Figure (shap_beeswarm_{target}.png):
+         - SHAP Summary Beeswarm Plot showing directional feature impact
+    """
+    os.makedirs(plots_dir, exist_ok=True)
+    label_text = TARGET_LABELS.get(target, target)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+    
+    # ---------------------------------------------------------
+    # Plot A: Parity Plot (Actual vs Predicted)
+    # ---------------------------------------------------------
+    ax1.scatter(y_true, y_pred, alpha=0.65, color='#2B5C8F', edgecolors='k', linewidth=0.5, s=40)
+    min_val = min(y_true.min(), y_pred.min())
+    max_val = max(y_true.max(), y_pred.max())
+    ax1.plot([min_val, max_val], [min_val, max_val], 'r--', linewidth=1.5, label='Ideal 1:1 Line')
+    
+    r2 = r2_score(y_true, y_pred)
+    rmse = np.sqrt(mean_squared_error(y_true, y_pred))
+    mae = mean_absolute_error(y_true, y_pred)
+    
+    ax1.set_title(f"Parity Plot: {label_text}\n(Test R² = {r2:.4f}, RMSE = {rmse:.2f}, MAE = {mae:.2f})", fontweight='bold')
+    ax1.set_xlabel(f"Actual {label_text} (EnergyPlus Simulation)", fontweight='bold')
+    ax1.set_ylabel(f"Predicted {label_text} (XGBoost Surrogate)", fontweight='bold')
+    ax1.grid(True, linestyle=':', alpha=0.5)
+    ax1.legend()
+    
+    # ---------------------------------------------------------
+    # Calculate SHAP Values
+    # ---------------------------------------------------------
+    explainer = shap.TreeExplainer(model)
+    shap_values = explainer.shap_values(X_test)
+    
+    # Calculate mean absolute SHAP values for global importance
+    shap_abs_mean = np.abs(shap_values).mean(axis=0)
+    feature_names = X_test.columns
+    
+    # Sort features by SHAP importance
+    indices = np.argsort(shap_abs_mean)
+    
+    # ---------------------------------------------------------
+    # Plot B: Global SHAP Feature Importance (Bar Chart)
+    # ---------------------------------------------------------
+    ax2.barh(range(len(feature_names)), shap_abs_mean[indices], color='#1E8449', align='center')
+    ax2.set_yticks(range(len(feature_names)))
+    ax2.set_yticklabels([feature_names[i] for i in indices], fontsize=9)
+    ax2.set_title(f"Global SHAP Feature Importance\nTarget: {label_text}", fontweight='bold')
+    ax2.set_xlabel("mean(|SHAP value|) - Average Impact Magnitude", fontweight='bold')
+    ax2.grid(True, linestyle=':', alpha=0.5)
+    
+    plt.tight_layout()
+    diag_plot_path_png = os.path.join(plots_dir, f"surrogate_diag_{target}.png")
+    diag_plot_path_svg = os.path.join(plots_dir, f"surrogate_diag_{target}.svg")
+    plt.savefig(diag_plot_path_png, dpi=300)
+    plt.savefig(diag_plot_path_svg, dpi=300)
+    plt.close()
+    print(f"    - Diagnostic dual plot saved to: {diag_plot_path_png}")
+
+    # ---------------------------------------------------------
+    # Plot C: Standalone SHAP Summary (Beeswarm Plot)
+    # ---------------------------------------------------------
+    fig_bee = plt.figure(figsize=(10, 8))
+    shap.summary_plot(shap_values, X_test, max_display=15, show=False)
+    plt.title(f"SHAP Summary (Directional Impact): {label_text}", fontweight='bold', pad=12)
+    
+    beeswarm_path = os.path.join(plots_dir, f"shap_beeswarm_{target}.png")
+    plt.savefig(beeswarm_path, dpi=300, bbox_inches='tight')
+    plt.close()
+    print(f"    - SHAP beeswarm plot saved to:   {beeswarm_path}")
+
+
+def generate_parity_grid(models, X_test, Y_test, active_targets, plots_dir):
+    """Generates publication-quality 2x2 parity subplot grid for paper and reporting."""
+    os.makedirs(plots_dir, exist_ok=True)
+
+    fig, axes = plt.subplots(2, 2, figsize=(14, 12), dpi=300)
+    
+    for ax, target in zip(axes.flat, active_targets):
+        y_true = Y_test[target].values
+        y_pred = models[target].predict(X_test)
+        label_text = TARGET_LABELS.get(target, target)
+        
+        ax.scatter(y_true, y_pred, alpha=0.65, color='#2B5C8F', edgecolors='k', linewidth=0.6, s=45)
+        min_val = min(y_true.min(), y_pred.min())
+        max_val = max(y_true.max(), y_pred.max())
+        
+        # 1:1 Reference Line
+        ax.plot([min_val, max_val], [min_val, max_val], 'r--', linewidth=2.0, label='Ideal 1:1 Line')
+        
+        # Metrics
+        r2 = r2_score(y_true, y_pred)
+        rmse = np.sqrt(mean_squared_error(y_true, y_pred))
+        mae = mean_absolute_error(y_true, y_pred)
+        mean_val = np.mean(np.abs(y_true))
+        cvrmse = (rmse / mean_val * 100.0) if mean_val != 0 else 0.0
+
+        stats_text = f"$R^2 = {r2:.3f}$\nRMSE $= {rmse:.2f}$\nMAE $= {mae:.2f}$\nCV(RMSE) $= {cvrmse:.1f}\\%$"
+        ax.text(
+            0.05, 0.95, stats_text, transform=ax.transAxes,
+            verticalalignment='top', fontsize=10,
+            bbox=dict(boxstyle='round,pad=0.5', facecolor='white', alpha=0.9, edgecolor='#ccc')
+        )
+        
+        ax.set_title(label_text, fontsize=12, fontweight='bold')
+        ax.set_xlabel(f"Actual {label_text}", fontsize=11, fontweight='bold')
+        ax.set_ylabel(f"Predicted {label_text}", fontsize=11, fontweight='bold')
+        ax.grid(True, linestyle=':', alpha=0.6)
+        ax.legend(loc='lower right')
+
+    plt.tight_layout()
+    
+    paper_path_png = os.path.join(plots_dir, "paper_2x2_parity_grid.png")
+    paper_path_svg = os.path.join(plots_dir, "paper_2x2_parity_grid.svg")
+    diag_path_png = os.path.join(plots_dir, "surrogate_diag_combined_all_metrics.png")
+    diag_path_svg = os.path.join(plots_dir, "surrogate_diag_combined_all_metrics.svg")
+
+    fig.savefig(paper_path_png, bbox_inches='tight')
+    fig.savefig(paper_path_svg, bbox_inches='tight')
+    fig.savefig(diag_path_png, bbox_inches='tight')
+    fig.savefig(diag_path_svg, bbox_inches='tight')
+    plt.close(fig)
+    print(f"  • Publication 2x2 parity grids saved to: {paper_path_png}")
+
+
+# -----------------------------------------------------------------------------
+# 5. Model Training & 5-Fold Cross-Validation Pipeline
+# -----------------------------------------------------------------------------
+def train_surrogate_models(X_train, Y_train, X_test, Y_test, active_targets, model_save_dir=DEFAULT_MODEL_DIR, plots_save_dir=DEFAULT_PLOTS_DIR):
     """
     Trains XGBoost Regressors for each relative target metric, performs 
     5-Fold Cross Validation, evaluates performance on holdout test set,
@@ -168,19 +338,21 @@ def train_surrogate_models(X_train, Y_train, X_test, Y_test):
     trained_models = {}
     metrics_summary = []
     
-    os.makedirs(MODEL_SAVE_DIR, exist_ok=True)
-    os.makedirs(PLOTS_SAVE_DIR, exist_ok=True)
+    os.makedirs(model_save_dir, exist_ok=True)
+    os.makedirs(plots_save_dir, exist_ok=True)
 
     print("=" * 70)
     print("MULTI-ARCHETYPE SURROGATE MODEL TRAINING & VALIDATION PROGRESS")
+    print(f"Destination Model Directory: {model_save_dir}")
+    print(f"Destination Plots Directory: {plots_save_dir}")
     print("=" * 70)
 
-    for target in TARGET_COLS:
+    for target in active_targets:
         print(f"\n--- Training Model for Target: [{target}] ({TARGET_LABELS.get(target, target)}) ---")
         y_tr = Y_train[target].values
         y_te = Y_test[target].values
         
-        params = XGB_PARAMS.get(target, {'n_estimators': 400, 'max_depth': 6, 'learning_rate': 0.05})
+        params = XGB_PARAMS.get(target, {'n_estimators': 450, 'max_depth': 6, 'learning_rate': 0.05, 'subsample': 0.8})
         model = xgb.XGBRegressor(**params, random_state=42, n_jobs=-1)
         
         # 5-Fold Cross-Validation on Training Set
@@ -210,14 +382,14 @@ def train_surrogate_models(X_train, Y_train, X_test, Y_test):
         
         print(f"  • Holdout Test Set Results:")
         print(f"    - R² Score:   {test_metrics['R2']:.4f}")
-        print(f"    - MAE:        {test_metrics['MAE']:.3f}")
-        print(f"    - RMSE:       {test_metrics['RMSE']:.3f}")
+        print(f"    - MAE:        {test_metrics['MAE']:.3f}%")
+        print(f"    - RMSE:       {test_metrics['RMSE']:.3f}%")
         print(f"    - CV(RMSE):   {test_metrics['CV_RMSE_%']:.2f}%")
         print(f"    - NMBE:       {test_metrics['NMBE_%']:.2f}%")
         print(f"    - MAPE:       {test_metrics['MAPE_%']:.2f}%")
         
-        # Save Model Artifact
-        model_filename = os.path.join(MODEL_SAVE_DIR, f"xgb_{target}.joblib")
+        # Save Model Artifact in new model folder
+        model_filename = os.path.join(model_save_dir, f"xgb_{target}.joblib")
         joblib.dump(model, model_filename)
         print(f"  • Model artifact saved to: {model_filename}")
         
@@ -235,10 +407,14 @@ def train_surrogate_models(X_train, Y_train, X_test, Y_test):
         })
         
         # Generate Diagnostic Visualizations (Parity Plot, Global SHAP Bar, Standalone SHAP Beeswarm)
-        generate_diagnostic_plots(target, y_te, y_pred, model, X_test)
+        generate_diagnostic_plots(target, y_te, y_pred, model, X_test, plots_save_dir)
+
+    # Generate Combined 2x2 Publication Parity Grid
+    print("\nGenerating 2x2 combined publication parity grid...")
+    generate_parity_grid(trained_models, X_test, Y_test, active_targets, plots_save_dir)
 
     summary_df = pd.DataFrame(metrics_summary)
-    summary_path = os.path.join(MODEL_SAVE_DIR, 'surrogate_performance_summary.csv')
+    summary_path = os.path.join(model_save_dir, 'surrogate_performance_summary.csv')
     summary_df.to_csv(summary_path, index=False)
     print(f"\n  • Performance summary CSV saved to: {summary_path}")
 
@@ -246,90 +422,46 @@ def train_surrogate_models(X_train, Y_train, X_test, Y_test):
 
 
 # -----------------------------------------------------------------------------
-# 5. Diagnostic Visualizations (Parity Plots, SHAP Feature Importance, Beeswarm)
-# -----------------------------------------------------------------------------
-def generate_diagnostic_plots(target, y_true, y_pred, model, X_test):
-    """
-    Generates:
-      1. Dual Subplot Figure (surrogate_diag_{target}.png):
-         - Parity Plot (Actual EnergyPlus output vs Predicted surrogate output)
-         - Global SHAP Feature Importance (Bar Chart across all 18 features)
-      2. Standalone Beeswarm Figure (shap_beeswarm_{target}.png):
-         - SHAP Summary Beeswarm Plot showing directional feature impact
-    """
-    label_text = TARGET_LABELS.get(target, target)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
-    
-    # ---------------------------------------------------------
-    # Plot A: Parity Plot (Actual vs Predicted)
-    # ---------------------------------------------------------
-    ax1.scatter(y_true, y_pred, alpha=0.7, color='#2B5C8F', edgecolors='k', linewidth=0.5)
-    min_val = min(y_true.min(), y_pred.min())
-    max_val = max(y_true.max(), y_pred.max())
-    ax1.plot([min_val, max_val], [min_val, max_val], 'r--', linewidth=1.5, label='Ideal 1:1 Line')
-    
-    r2 = r2_score(y_true, y_pred)
-    ax1.set_title(f"Parity Plot: {label_text}\n(Test R² = {r2:.4f})", fontweight='bold')
-    ax1.set_xlabel(f"Actual {label_text} (EnergyPlus Simulation)")
-    ax1.set_ylabel(f"Predicted {label_text} (XGBoost Surrogate)")
-    ax1.grid(True, linestyle=':', alpha=0.5)
-    ax1.legend()
-    
-    # ---------------------------------------------------------
-    # Calculate SHAP Values
-    # ---------------------------------------------------------
-    explainer = shap.TreeExplainer(model)
-    shap_values = explainer.shap_values(X_test)
-    
-    # Calculate mean absolute SHAP values for global importance
-    shap_abs_mean = np.abs(shap_values).mean(axis=0)
-    feature_names = X_test.columns
-    
-    # Sort features by SHAP importance
-    indices = np.argsort(shap_abs_mean)
-    
-    # ---------------------------------------------------------
-    # Plot B: Global SHAP Feature Importance (Bar Chart)
-    # ---------------------------------------------------------
-    ax2.barh(range(len(feature_names)), shap_abs_mean[indices], color='#1E8449', align='center')
-    ax2.set_yticks(range(len(feature_names)))
-    ax2.set_yticklabels([feature_names[i] for i in indices], fontsize=9)
-    ax2.set_title(f"Global SHAP Feature Importance\nTarget: {label_text}", fontweight='bold')
-    ax2.set_xlabel("mean(|SHAP value|) - Average Impact Magnitude")
-    ax2.grid(True, linestyle=':', alpha=0.5)
-    
-    plt.tight_layout()
-    diag_plot_path = os.path.join(PLOTS_SAVE_DIR, f"surrogate_diag_{target}.png")
-    plt.savefig(diag_plot_path, dpi=300)
-    plt.close()
-    print(f"    - Diagnostic dual plot saved to: {diag_plot_path}")
-
-    # ---------------------------------------------------------
-    # Plot C: Standalone SHAP Summary (Beeswarm Plot)
-    # ---------------------------------------------------------
-    plt.figure(figsize=(10, 7))
-    shap.summary_plot(shap_values, X_test, show=False)
-    plt.title(f"SHAP Summary (Directional Impact): {label_text}", fontweight='bold')
-    
-    beeswarm_path = os.path.join(PLOTS_SAVE_DIR, f"shap_beeswarm_{target}.png")
-    plt.savefig(beeswarm_path, dpi=300, bbox_inches='tight')
-    plt.close()
-    print(f"    - SHAP beeswarm plot saved to:   {beeswarm_path}")
-
-
-# -----------------------------------------------------------------------------
 # 6. Main Execution Entry Point
 # -----------------------------------------------------------------------------
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description="Multi-Archetype Parametric HVAC Fault Surrogate Trainer")
+    parser.add_argument("-d", "--data-path", type=str, default=DEFAULT_DATA_PATH,
+                        help=f"Path to input CSV dataset (default: {DEFAULT_DATA_PATH})")
+    parser.add_argument("-m", "--model-dir", type=str, default=DEFAULT_MODEL_DIR,
+                        help=f"Directory to save trained model binaries (default: {DEFAULT_MODEL_DIR})")
+    parser.add_argument("-p", "--plots-dir", type=str, default=DEFAULT_PLOTS_DIR,
+                        help=f"Directory to save diagnostic plots (default: {DEFAULT_PLOTS_DIR})")
+    parser.add_argument("-s", "--test-size", type=float, default=0.20,
+                        help="Holdout test set fraction (default: 0.20)")
+    parser.add_argument("-r", "--random-state", type=int, default=42,
+                        help="Random seed for reproducibility (default: 42)")
+
+    args = parser.parse_args()
+
     print("=" * 70)
     print("MULTI-ARCHETYPE SURROGATE MODEL TRAINING PIPELINE")
     print("=" * 70)
+    print(f"Data Path       : {args.data_path}")
+    print(f"Model Save Dir  : {args.model_dir}")
+    print(f"Plots Save Dir  : {args.plots_dir}")
+    print(f"Test Split Size : {args.test_size * 100:.1f}%")
+    print("=" * 70)
     
     # 1. Load Data & Perform Stratified Train/Test Split
-    X_train, X_test, Y_train, Y_test, raw_df = load_and_split_dataset(DATA_PATH)
+    X_train, X_test, Y_train, Y_test, raw_df, feat_cols, active_targets = load_and_split_dataset(
+        csv_path=args.data_path,
+        test_size=args.test_size,
+        random_state=args.random_state
+    )
     
     # 2. Train Models & Evaluate Folds + Holdout Test Set
-    models, summary_df = train_surrogate_models(X_train, Y_train, X_test, Y_test)
+    models, summary_df = train_surrogate_models(
+        X_train, Y_train, X_test, Y_test,
+        active_targets=active_targets,
+        model_save_dir=args.model_dir,
+        plots_save_dir=args.plots_dir
+    )
     
     # 3. Print Final Performance Summary Table
     print("\n" + "=" * 70)

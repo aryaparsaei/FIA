@@ -385,16 +385,22 @@ def compute_relative_targets(row: dict, baseline_metrics: dict) -> dict:
     else:
         pct_delta_fan = 0.0
 
-    # Absolute Unmet Hours Delta
+    # Absolute and Percentage Unmet Hours Delta
     if Unmet_fault is not None:
         delta_unmet_hours = Unmet_fault - Unmet_base
+        if Unmet_base > 0:
+            pct_delta_unmet_hours = (delta_unmet_hours / Unmet_base) * 100.0
+        else:
+            pct_delta_unmet_hours = 0.0
     else:
         delta_unmet_hours = 0.0
+        pct_delta_unmet_hours = 0.0
 
     return {
         "pct_delta_cooling": round(float(pct_delta_cooling), 4),
         "pct_delta_heating": round(float(pct_delta_heating), 4),
         "pct_delta_fan": round(float(pct_delta_fan), 4),
+        "pct_delta_unmet_hours": round(float(pct_delta_unmet_hours), 4),
         "delta_unmet_hours": round(float(delta_unmet_hours), 4)
     }
 
@@ -501,7 +507,7 @@ def run_multi_archetype_dataset_generation(
         "r_val_wall", "r_val_roof", "u_val_win", "shgc_win",
         "wwr", "occ_hours", "hdd18", "cdd10"
     ]
-    target_cols = ["pct_delta_cooling", "pct_delta_heating", "pct_delta_fan", "delta_unmet_hours"]
+    target_cols = ["pct_delta_cooling", "pct_delta_heating", "pct_delta_fan", "pct_delta_unmet_hours", "delta_unmet_hours"]
     abs_cols = ["total_cooling_energy_transfer", "total_heating_energy_transfer", "total_fan_energy_use", "unmet_occupied_hours"]
     all_ordered_cols = meta_cols + fault_names + target_cols + abs_cols
 
