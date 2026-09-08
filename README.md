@@ -17,6 +17,7 @@ FIA_Workspace/
 │   └── fault_types_test.csv                # Testing subset manifest
 │
 ├── data/                                   # Clean tabular simulation datasets
+│   ├── limited_batch_results.csv           # 60-run multi-climate verification dataset (4 cities x 15 scenarios)
 │   ├── multi_archetype_outputs.csv         # Comprehensive multi-archetype dataset (~4.8k runs)
 │   ├── test_batch_outputs.csv              # Single-archetype LHS batch dataset (~1.1k runs)
 │   ├── parallel_run_outputs.csv            # Parallel batch simulation matrix
@@ -39,6 +40,8 @@ FIA_Workspace/
 │       └── surrogate_performance_summary_single_arch.csv
 │
 ├── visualizations/                         # Centralized outputs organized by methodology
+│   ├── baseline_diagnostics/               # Multi-climate 15-min baseline profiles (Calgary, Ottawa, Toronto, Vancouver)
+│   ├── single_baseline_diagnostics/        # Ottawa high-resolution baseline time-series diagnostics
 │   ├── single_archetype/
 │   │   ├── simulation_impacts/             # Master stacked comparison, top impactful, interactive HTML
 │   │   └── surrogate_diagnostics/          # Parity plots and SHAP beeswarms (single building)
@@ -54,7 +57,8 @@ FIA_Workspace/
 │   │   ├── g36_sequences.py                # Baseline ASHRAE Guideline 36 control sequences
 │   │   └── __init__.py
 │   ├── simulation/                         # Simulation runners and dataset generators
-│   │   ├── idf_modifier.py                 # Parametric IDF modifier (WWR & occupancy schedules)
+│   │   ├── idf_modifier.py                 # Parametric IDF modifier (quantized sizing, WWR & occupancy)
+│   │   ├── runner_limited_test.py          # 60-run multi-weather verification runner
 │   │   ├── runner_single.py                # Single scenario runner & validation plotter
 │   │   ├── runner_batch.py                 # Category-safe combinatorial batch runner
 │   │   ├── generator_parallel.py           # Multi-core LHS dataset generator (single model)
@@ -66,6 +70,7 @@ FIA_Workspace/
 │   │   ├── surrogate_trainer_multi_archetype.py # Multi-archetype surrogate trainer (XGBoost + SHAP)
 │   │   └── __init__.py
 │   └── analysis/                           # Metrics extraction & specialized visualizers
+│       ├── baseline_diagnostics_plotter.py # 11-subplot energy transfer & 9-zone thermal diagnostic plotter
 │       ├── weather_utils.py                # EPW degree day analysis (HDD18, CDD10)
 │       ├── post_analysis.py                # ASHRAE 90.1 unmet hours & annual energy aggregator
 │       ├── single_archetype_analysis.py    # Stacked comparisons & interactive Plotly dashboard
@@ -76,6 +81,7 @@ FIA_Workspace/
 ├── notebooks/                              # Exploratory Jupyter Notebooks
 ├── app.py                                  # Interactive Streamlit decision-support app
 ├── requirements.txt                        # Python dependencies
+├── VERIFICATION_METHODS_AND_LOGIC.md       # Multi-climate verification & diagnostic report
 └── README.md                               # Repository documentation
 ```
 
@@ -89,53 +95,54 @@ The simulation baseline is built on a 9-zone commercial office building model (`
 - **Variable Air Volume (VAV) Terminal Units** serving 9 distinct thermal zones (Perimeter: Northwest, North, Northeast, East, Southeast, South, Southwest, West; plus Core).
 - **Simulated Weather Locations**: Canadian Weather Year for Energy Calculation (CWEC) files for Ottawa, Toronto, Calgary, and Vancouver.
 
-### ASHRAE Guideline 36 (G36) Control Logic (`src/core/g36_sequences.py`)
+### ASHRAE Guideline 36 (G36) Control Logic ([src/core/g36_sequences.py](file:///d:/Projects/FIA/src/core/g36_sequences.py))
 The baseline AHU controller strictly implements high-performance G36 advanced control sequences:
 
 1. **Trim-and-Respond (T&R) Supply Air Temperature (SAT) Reset**:
    - Continuously monitors zone cooling requests (based on zone temperature deviation from setpoint).
    - If cooling requests are received ($R > 0$), SAT setpoint is trimmed down (decreased by $0.15^\circ\text{C}$ per request up to a max step of $-0.2^\circ\text{C}$).
-   - If no cooling requests exist ($R = 0$), SAT setpoint responds upwards (rebound by $+0.05^\circ\text{C}$ towards $18^\circ\text{C}$).
+   - If no cooling requests exist ($R = 0$), SAT setpoint responds upwards (rebound by $+0.05^\circ\text{C}$ towards $18.0^\circ\text{C}$).
    - Clamped within hardware limits ($12.0^\circ\text{C} \le \text{SAT}_{\text{sp}} \le 18.0^\circ\text{C}$).
 
-2. **Advanced 4-Region Outdoor Air Economizer**:
-   - **Region 1 ($T_{\text{oat}} < T_{\text{freeze}}$)**: Freeze protection & minimum ventilation mode; Outdoor Air (OA) damper locked to minimum position.
-   - **Region 2 ($T_{\text{freeze}} \le T_{\text{oat}} < \text{SAT}_{\text{sp}}$)**: Modulating economizing mode; OA damper modulates to maintain SAT setpoint without mechanical cooling.
-   - **Region 3 ($\text{SAT}_{\text{sp}} \le T_{\text{oat}} \le T_{\text{rat}}$)**: Free cooling / maximum economizer mode; OA damper driven to 100% open to maximize free cooling.
-   - **Region 4 ($T_{\text{oat}} > T_{\text{rat}}$)**: High-limit shutoff mode; OA damper returned to minimum position when outdoor air enthalpy/temperature exceeds return air temperature.
+2. **Advanced 4-Region Outdoor Air Economizer ([economizer_flow_2](file:///d:/Projects/FIA/src/core/g36_sequences.py#L40))**:
+   - **Region 1 ($T_{\text{oat}} < T_{\text{htg\_lockout}}$)**: Heating lockout mode ($-25.0^\circ\text{C}$ default) and minimum ventilation protection; Outdoor Air (OA) damper locked to minimum position (`min_oa`).
+   - **Region 2 ($T_{\text{htg\_lockout}} \le T_{\text{oat}} < \text{SAT}_{\text{sp}}$)**: Modulating economizing mode; OA damper modulates with a $0.1^\circ\text{C}$ deadband and $0.2\,\text{m}^3/\text{s}$ step size to maintain SAT setpoint without mechanical cooling.
+   - **Region 3 ($\text{SAT}_{\text{sp}} \le T_{\text{oat}} \le T_{\text{rat}}$)**: Free cooling / integrated economizer mode; OA damper driven to 100% open up to supply airflow to maximize free cooling before or alongside mechanical stages.
+   - **Region 4 ($T_{\text{oat}} > T_{\text{rat}}$)**: High-limit shutoff mode; OA damper returned to minimum position when outdoor air temperature exceeds return air temperature.
 
-3. **Mode of Operation State Machine**:
-   - **Occupied Mode**: Full ventilation and thermal control during scheduled hours.
-   - **Warm-Up / Cooldown Mode**: 2 hours prior to occupancy; AHU running with OA damper closed.
-   - **Unoccupied Mode**: AHU off and OA damper closed during non-scheduled hours.
-   - **Night Setup Mode**: Unoccupied override activated if any zone temperature exceeds the setup threshold ($27^\circ\text{C}$ baseline).
+3. **Environmental Lockouts & Mode of Operation State Machine ([get_mode_setpoints_and_schedules](file:///d:/Projects/FIA/src/core/g36_sequences.py#L154))**:
+   - **Mechanical Cooling Lockout (`clg_available`)**: When $T_{\text{oat}} \le \text{SAT}_{\text{sp}}$, mechanical DX/chilled water cooling is locked out (`clg_sch = 0.0`), forcing cooling demand to be satisfied exclusively through 100% free outdoor air economizing.
+   - **Seasonal Heating Lockout (`htg_available`)**: When $T_{\text{oat}} > 15.0^\circ\text{C}$, central heating and zone baseboard radiant heating are disabled (`htg_sch = 0.0`).
+   - **Occupied Mode (Mode 1)**: Full ventilation and comfort control ($21.0^\circ\text{C}$ heating, $24.0^\circ\text{C}$ cooling); central heating and cooling availability are governed by the respective ambient lockouts.
+   - **Warm-Up Mode (Mode 2)**: Pre-occupancy heating; central heating coil forced active (`htg_sch = 1.0`), cooling physically locked off (`clg_sch = 0.0`), OA damper closed (`target_oa = 0.0`).
+   - **Cool-Down Mode (Mode 3)**: Pre-occupancy cooling; heating locked off (`htg_sch = 0.0`), cooling enabled subject to economizer lockout (`clg_sch = clg_available`), OA damper closed.
+   - **Night Setback Heating (Mode 4)**: AHU fan off, radiant perimeter heating active (`htg_sch = 1.0`), cooling off (`clg_sch = 0.0`), zone setback heating setpoint ($20.0^\circ\text{C}$).
+   - **Night Setup Cooling (Mode 5)**: AHU fan active (`ahu_sch = 1.0`), heating off (`htg_sch = 0.0`), cooling enabled subject to economizer lockout (`clg_sch = clg_available`), zone setup cooling setpoint ($25.0^\circ\text{C}$).
+   - **Unoccupied Mode (Mode 0)**: AHU off and OA damper closed; perimeter baseboards available for setback if $T_{\text{oat}} \le 15.0^\circ\text{C}$, cooling locked off.
 
 ---
 
-## 🔄 Dynamic Archetype Autosizing & Capacity Hardcoding
+## 🔄 Dynamic Archetype Autosizing & Sizing Quantization
 
-To ensure baseline models have climate- and geometry-appropriate equipment capacities while preventing EnergyPlus from dynamically recalculating capacities during fault scenarios, the pipeline employs a two-stage sizing workflow:
+To ensure baseline models possess climate- and geometry-appropriate equipment capacities while preventing EnergyPlus from recalculating capacities during fault scenarios, the framework utilizes a robust two-stage sizing and quantization workflow ([src/simulation/idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py)):
 
 1. **Sizing Pass (`run_sizing_only`)**: Each archetype is sized once under its assigned weather file and parameters ($WWR$, occupancy schedules) with weather file simulation bypassed (`Run Simulation for Weather File Run Periods: No`).
-2. **SQLite Extraction & Hardcoding (`hardcode_autosized_values`)**: Explicit design capacities are extracted from the `ComponentSizes` table in `eplusout.sql` and hardcoded into the archetype IDF before parallel fault simulations begin.
+2. **SQLite Extraction & Sizing Quantization ([hardcode_autosized_values](file:///d:/Projects/FIA/src/simulation/idf_modifier.py#L515))**:
+   - Design capacities are extracted from the `ComponentSizes` table in `eplusout.sql`.
+   - **Cooling Coils**: Quantized up to the nearest 500 W (`math.ceil(raw / 500.0) * 500.0`).
+   - **Central Heating Coils**: Quantized up to the nearest 500 W with a 1,000 W safety floor (`max(1000.0, math.ceil(raw / 500.0) * 500.0)`).
+   - **Perimeter Baseboards**: Quantized up to the nearest 500 W with a 500 W safety floor (`max(500.0, math.ceil(raw / 500.0) * 500.0)`).
+   - Hardcoded into standalone pre-sized archetypes (`output/limited_test/archetypes/arch_{city}_fixed.idf`) prior to parallel fault batch execution.
 
-### `HVACTemplate` Subcomponent & Sizing Table Mapping
+### Sizing Quantization Impact on Comfort
+This quantization eliminated severe undersizing artifacts (e.g., baseboards undersized to 125 W in mild marine climates), reducing baseline occupied unmet comfort hours at the ASHRAE 90.1 standard ($1.1^\circ\text{C}$ tolerance) to **under 45 hours across all Canadian climate zones**:
 
-| `HVACTemplate` Object & Parameter | Expanded Subcomponent Name | Extracted Sizing Metric Description | Unit |
-|---|---|---|---|
-| **`HVACTemplate:System:PackagedVAV`** | | | |
-| `Supply Fan Maximum Flow Rate` | `AHU1 SUPPLY FAN` | `DESIGN SIZE MAXIMUM FLOW RATE` | $\text{m}^3/\text{s}$ |
-| `Cooling Coil Gross Rated Total Capacity` | `AHU1 COOLING COIL` | `DESIGN SIZE HIGH SPEED GROSS RATED TOTAL COOLING CAPACITY` | $\text{W}$ |
-| `Cooling Coil Gross Rated Sensible Heat Ratio`| `AHU1 COOLING COIL` | `DESIGN SIZE HIGH SPEED RATED SENSIBLE HEAT RATIO` | $-$ |
-| `Heating Coil Capacity` | `AHU1 HEATING COIL` | `DESIGN SIZE NOMINAL CAPACITY` | $\text{W}$ |
-| `Maximum Outdoor Air Flow Rate` | `AHU1 OA CONTROLLER` | `MAXIMUM OUTDOOR AIR FLOW RATE` | $\text{m}^3/\text{s}$ |
-| `Minimum Outdoor Air Flow Rate` | `AHU1 OA CONTROLLER` | `MINIMUM OUTDOOR AIR FLOW RATE` | $\text{m}^3/\text{s}$ |
-| `Humidifier Rated Electric Power` | System Default | Direct constant fallback | $\text{W}$ |
-| **`HVACTemplate:Zone:VAV` (per zone)** | | | |
-| `Supply Air Maximum Flow Rate` | `<ZONE> VAV` | `DESIGN SIZE MAXIMUM AIR FLOW RATE` | $\text{m}^3/\text{s}$ |
-| `Baseboard Heating Capacity` | `<ZONE> BASEBOARD HEAT` | `DESIGN SIZE HEATING DESIGN CAPACITY` | $\text{W}$ |
-
-*Note: The pipeline also natively supports explicit standard EnergyPlus components (`Fan:VariableVolume`, `Coil:Cooling:Water`, `Coil:Heating:Water`, `AirTerminal:SingleDuct:VAV:Reheat`, `ZoneHVAC:Baseboard:Convective:Electric`, and direct DX/electric coils) for detailed non-template models.*
+| Climate / City | Heating Degree Days (HDD18) | Cooling Degree Days (CDD10) | Baseline Cooling (GJ) | Baseline Heating (GJ) | Baseline Fan (GJ) | Absolute Occupied Unmet ($0.5^\circ\text{C}$) | Absolute Occupied Unmet ($1.1^\circ\text{C}$) | Total Annual Unmet ($0.5^\circ\text{C}$) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Ottawa (ON)** | 4,520 | 1,480 | **51.84** | **25.38** | **7.24** | **149.75 h** | **22.75 h** | **887.75 h** |
+| **Toronto (ON)** | 3,890 | 1,510 | **36.74** | **31.80** | **5.68** | **133.00 h** | **37.00 h** | **622.75 h** |
+| **Calgary (AB)** | 5,110 | 820 | **28.00** | **34.09** | **7.33** | **185.50 h** | **42.75 h** | **944.50 h** |
+| **Vancouver (BC)**| 2,820 | 1,040 | **23.66** | **18.13** | **5.50** | **194.25 h** | **44.25 h** | **980.75 h** |
 
 ---
 
@@ -151,21 +158,25 @@ The framework models **14 distinct fault types** organized across **6 physical c
 | **cooling_coil** | `clg_valve_stuck_closed` | Discrete | 0.0 / 1.0 | Hydronic cooling valve stuck 100% closed (cooling setpoint forced above MAT). |
 | **heating_coil** | `htg_valve_stuck_open` | Discrete | 0.0 / 1.0 | Hydronic preheat valve stuck 100% open (heating setpoint driven high). |
 | **heating_coil** | `htg_valve_stuck_closed` | Discrete | 0.0 / 1.0 | Hydronic preheat valve stuck 100% closed (heating setpoint suppressed). |
-| **state_of_operation** | `no_eco_clg` | Discrete | 0.0 / 1.0 | Overrides G36 state machine to bypass free air economizer, forcing mechanical cooling. |
-| **state_of_operation** | `high_htg_limit_tmp` | Continuous | 0.01 – 1.00 | Erroneous low-temperature economizer lockout threshold ($-10^\circ\text{C} \rightarrow 5^\circ\text{C}$). |
-| **sat_reset** | `manual_sat_reset` | Discrete | 0.0 / 1.0 | Disables dynamic reset; forces static seasonal SAT ($18^\circ\text{C}$ winter / $12^\circ\text{C}$ summer). |
-| **sat_reset** | `fixed_sat` | Continuous | 0.01 – 1.00 | Forces static SAT setpoint ($15^\circ\text{C}$ for $\le 0.5$, $12^\circ\text{C}$ for $> 0.5$). |
-| **mode_of_operation** | `always_on` | Discrete | 0.0 / 1.0 | AHU supply fan override forcing continuous 24/7 operation. |
+| **state_of_operation** | `no_eco_clg` | Discrete | 0.0 / 1.0 | Damper fails to open during integrated free cooling ($T_{\text{oat}} > \text{SAT}_{\text{sp}}$), closing to `min_oa` and forcing mechanical cooling. |
+| **state_of_operation** | `high_htg_limit_tmp` | Continuous | 0.01 – 1.00 | Erroneous low-temperature economizer lockout threshold ($-25.0^\circ\text{C} \rightarrow 5.0^\circ\text{C}$). |
+| **sat_reset** | `manual_sat_reset` | Discrete | 0.0 / 1.0 | Disables dynamic reset; forces static seasonal SAT ($18^\circ\text{C}$ winter / $12^\circ\text{C}$ summer), synchronized with cooling lockout. |
+| **sat_reset** | `fixed_sat` | Continuous | 0.01 – 1.00 | Forces static SAT setpoint ($15^\circ\text{C}$ for $\le 0.5$, $12^\circ\text{C}$ for $> 0.5$), synchronized with cooling lockout. |
+| **mode_of_operation** | `always_on` | Discrete | 0.0 / 1.0 | AHU supply fan override forcing continuous 24/7 operation with lockout-aware schedules. |
 | **mode_of_operation** | `no_setup` | Discrete | 0.0 / 1.0 | Disables unoccupied night setup cooling. |
 | **mode_of_operation** | `unocc_clg_sp_too_low` | Continuous | 0.01 – 1.00 | Shifts unoccupied cooling setup threshold downwards ($27^\circ\text{C} \rightarrow 22^\circ\text{C}$). |
 | **mode_of_operation** | `unocc_clg_sp_too_high` | Continuous | 0.01 – 1.00 | Shifts unoccupied cooling setup threshold upwards ($27^\circ\text{C} \rightarrow 32^\circ\text{C}$). |
+
+### Runtime Controller Synchronization ([src/core/hvac_controller.py](file:///d:/Projects/FIA/src/core/hvac_controller.py))
+- **SAT Fault Mechanical Cooling Lockout**: For `manual_sat_reset` and `fixed_sat`, when in Occupied mode, `clg_sch` is set to `0.0` whenever $T_{\text{oat}} \le \text{SAT}_{\text{sp}}$ (unless valve stuck open/closed faults override), maintaining physical fidelity with Guideline 36 economizing.
+- **Atomic Mode Overrides**: Mode-altering faults (`always_on`, `no_setup`, `unocc_clg_sp_too_low`, `unocc_clg_sp_too_high`) update `ahu_sch`, `htg_sch`, `clg_sch`, and `zone_setpoints` atomically through [get_mode_setpoints_and_schedules](file:///d:/Projects/FIA/src/core/g36_sequences.py#L154), guaranteeing environmental lockouts are consistently evaluated across all operational states.
 
 ---
 
 ## ⚡ EnergyPlus API Integration & Multi-Processing
 
 The simulation engine directly interfaces Python with the C++ EnergyPlus API runtime:
-1. **State Manager Bridge (`src/core/hvac_controller.py`)**: Manages runtime variable handles for zone temperatures, airflow rates, coil node temperatures, and energy transfers.
+1. **State Manager Bridge ([src/core/hvac_controller.py](file:///d:/Projects/FIA/src/core/hvac_controller.py))**: Manages runtime variable handles for zone temperatures, airflow rates, coil node temperatures, and energy transfers.
 2. **Timestep Callback Binding**: Registers custom G36 control and fault logic at `callback_after_predictor_before_hvac_managers`.
 3. **Multiprocessing Isolation**: Spawns isolated worker processes operating in dedicated workspace folders (`output/worker_XX`) with automatic per-run cleanup to prevent C++ memory leaks and disk saturation.
 
@@ -173,40 +184,47 @@ The simulation engine directly interfaces Python with the C++ EnergyPlus API run
 
 ## 💻 Usage & Execution Commands
 
-### 1. Multi-Archetype Dataset Generation (Parallel)
+### 1. Multi-Weather Verification Batch Test (60 Runs)
+To execute the standardized 4-city verification suite (Calgary, Ottawa, Toronto, Vancouver across 15 scenarios):
+```bash
+python -m src.simulation.runner_limited_test
+```
+*Results are saved in `data/limited_batch_results.csv` and documented in [VERIFICATION_METHODS_AND_LOGIC.md](file:///d:/Projects/FIA/VERIFICATION_METHODS_AND_LOGIC.md).*
+
+### 2. Multi-Archetype Dataset Generation (Parallel)
 To generate the multi-archetype dataset across 30 building archetypes, varied climates, and stratified single/dual fault matrices:
 ```bash
 python -m src.simulation.generator_multi_archetype --max-workers 8
 ```
 
-### 2. Multi-Archetype Surrogate Training & Evaluation
+### 3. Multi-Archetype Surrogate Training & Evaluation
 To train XGBoost models for relative energy changes (`pct_delta_cooling`, `pct_delta_heating`, `pct_delta_fan`) and comfort changes (`delta_unmet_hours`):
 ```bash
 python -m src.ml.surrogate_trainer_multi_archetype
 ```
 *Model artifacts are saved in `models/surrogates/multi_archetype/` and diagnostics in `visualizations/multi_archetype/surrogate_diagnostics/`.*
 
-### 3. Dual-Fault Compounding Interaction Analysis
+### 4. Dual-Fault Compounding Interaction Analysis
 To quantify non-linear synergies/antagonisms and generate 14x14 interaction heatmaps:
 ```bash
 python -m src.analysis.compounding_analysis
 ```
 *Outputs are saved in `visualizations/multi_archetype/compounding_interactions/`.*
 
-### 4. Surrogate Model Diagnostics & Parity Grids
+### 5. Surrogate Model Diagnostics & Parity Grids
 To generate publication-quality 2x2 parity grids (`paper_2x2_parity_grid.png/svg`) and SHAP feature importance beeswarms:
 ```bash
 python -m src.analysis.surrogate_diagnostics
 ```
 
-### 5. Single-Archetype Simulation & Analysis
+### 6. Single-Archetype Simulation & Analysis
 To analyze single-building batch simulation results and generate interactive Plotly dashboards:
 ```bash
 python -m src.analysis.single_archetype_analysis
 ```
 *Outputs are saved in `visualizations/single_archetype/simulation_impacts/`.*
 
-### 6. Interactive Streamlit Dashboard
+### 7. Interactive Streamlit Dashboard
 To launch the decision-support web application:
 ```bash
 streamlit run app.py
@@ -220,4 +238,4 @@ Access the dashboard at `http://localhost:8501`.
 This framework enables building owners, facility engineers, and researchers to:
 1. **Quantify Multi-Fault Synergies**: Identify severe compounding fault combinations where joint degradation far exceeds individual fault penalties.
 2. **Generalize Across Climates & Archetypes**: Use surrogate models trained on building geometry ($WWR$), occupancy schedules, and climate degree days ($HDD_{18}$, $CDD_{10}$) without re-running full annual simulations.
-3. **Optimize Building Decarbonization**: Prioritize HVAC control maintenance by directly evaluating the comfort, energy, and carbon penalties of operational drift.
+3. **Optimize Building Decarbonization**: Prioritize HVAC control maintenance by directly evaluating the comfort, energy, and carbon penalties of operational drift under realistic ASHRAE Guideline 36 supervisory controls.

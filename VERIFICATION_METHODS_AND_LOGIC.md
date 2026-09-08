@@ -1,27 +1,42 @@
 # Verification & Diagnostic Report: G36 Sequences, HVAC Controller & Fault Library
 
 ## Executive Summary
-A comprehensive audit and modular refactoring of ASHRAE Guideline 36 (G36) control sequences, fault models, and the simulation controller was completed. All 60 simulations across 4 Canadian climates (Ottawa, Toronto, Calgary, and Vancouver) completed with a **100% success rate (0 errors, 0 convergence failures)** in **109.74 seconds** (~33 simulations/minute).
+A comprehensive audit, physical logic refinement, and multi-climate benchmarking of ASHRAE Guideline 36 (G36) control sequences, fault models, and the simulation controller was completed. With the introduction of **rigorous seasonal heating and mechanical cooling lockouts** in [get_mode_setpoints_and_schedules](file:///d:/Projects/FIA/src/core/g36_sequences.py) and **quantized equipment capacity sizing** in [idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py), all 60 simulations across 4 Canadian climates (Ottawa, Toronto, Calgary, and Vancouver) completed with a **100% success rate (0 errors, 0 convergence failures)**.
 
-Every fault exhibited physically consistent, climate-sensitive impacts on cooling energy, heating energy, fan electricity, and occupant thermal comfort.
+Crucially, the updated baseline logic dramatically improved occupant thermal comfort across all four climates, driving baseline occupied unmet hours at the ASHRAE 90.1 standard ($1.1^\circ\text{C}$ tolerance) to **below 45 hours everywhere** (Ottawa: **22.75 h**, Toronto: **37.00 h**, Calgary: **42.75 h**, Vancouver: **44.25 h**), well beneath the 300-hour ASHRAE 90.1 limit.
 
 ---
 
 ## 1. Summary of Code & Logic Updates
 
-### 1.1 G36 Sequences (`src/core/g36_sequences.py`)
-- **Systematic Mode Mapping (`get_mode_setpoints_and_schedules`)**: Created a dedicated helper function that maps ASHRAE G36 operational modes (Modes 0–5) to physical availability schedules (`ahu_sch`, `htg_sch`, `clg_sch`), zone thermostat heating/cooling setpoints (`target_hsp`, `target_csp`), and central supply air heating setpoints (`htg_sat_sp`).
-- **Heating Lockout Alignment**: Renamed `frz_protect_temp` to `htg_lockout` in `economizer_flow_2` with standardized default of $-25.0^\circ\text{C}$ to distinguish outdoor air heating lockout from hardware freeze protection.
+### 1.1 G36 Sequences ([src/core/g36_sequences.py](file:///d:/Projects/FIA/src/core/g36_sequences.py))
+- **Mechanical Cooling Lockout (`clg_available`)**: Enforced Guideline 36 mechanical cooling lockout when outdoor air temperature ($T_{\text{oat}}$) is less than or equal to the supply air temperature setpoint ($\text{SAT}_{\text{sp}}$). Under this condition, cooling is met strictly via 100% free outdoor air economizer, eliminating unnecessary mechanical DX/chilled water operation.
+- **Seasonal Heating Lockout (`htg_available`)**: Enforced base seasonal heating lockout when $T_{\text{oat}} > 15.0^\circ\text{C}$, preventing central heating coil and perimeter baseboard heating during warm ambient conditions.
+- **Systematic Operational Mode Availability**:
+  - **Mode 1 (Occupied)**: Central AHU fan on (`ahu_sch = 1.0`), heating enabled subject to seasonal lockout (`htg_sch = htg_available`), mechanical cooling enabled subject to economizer lockout (`clg_sch = clg_available`), occupied zone setpoints ($21.0^\circ\text{C}$ heating, $24.0^\circ\text{C}$ cooling).
+  - **Mode 2 (Warm-Up)**: Central heating forced on (`htg_sch = 1.0`), mechanical cooling physically locked off (`clg_sch = 0.0`), outdoor air damper closed (`target_oa = 0.0`), zone setpoints at $21.0^\circ\text{C}$ heating and $27.0^\circ\text{C}$ cooling.
+  - **Mode 3 (Cool-Down)**: Central heating locked off (`htg_sch = 0.0`), cooling enabled subject to economizer lockout (`clg_sch = clg_available`), outdoor air damper closed, zone setpoints at $18.0^\circ\text{C}$ heating and $24.0^\circ\text{C}$ cooling.
+  - **Mode 4 (Night Setback Heating)**: AHU fan off, radiant perimeter heating available (`htg_sch = 1.0`), cooling off (`clg_sch = 0.0`), setback heating setpoint ($18.0^\circ\text{C} + 2.0^\circ\text{C} = 20.0^\circ\text{C}$).
+  - **Mode 5 (Night Setup Cooling)**: AHU fan running (`ahu_sch = 1.0`), heating off (`htg_sch = 0.0`), cooling enabled subject to economizer lockout (`clg_sch = clg_available`), setup cooling setpoint ($27.0^\circ\text{C} - 2.0^\circ\text{C} = 25.0^\circ\text{C}$).
+  - **Mode 0 (Unoccupied)**: AHU fan off (`ahu_sch = 0.0`), OA damper closed, baseboard heating available for setback if $T_{\text{oat}} \le 15.0^\circ\text{C}$, cooling locked off (`clg_sch = 0.0`), unoccupied setpoints ($18.0^\circ\text{C}$ heating, $27.0^\circ\text{C}$ cooling).
 
-### 1.2 Fault Library (`src/core/fault_library.py`)
-- **Lockout Integration**: Updated `no_eco_clg_fault_2` to use `htg_lockout` rather than a hardcoded $-10.0^\circ\text{C}$ threshold.
-- **Heating Lockout Continuous Mapping**: Updated `high_htg_limit_fault` to interpolate between baseline ($-25.0^\circ\text{C}$) and restrictive lockout ($+5.0^\circ\text{C}$).
-- **Default Baseline Setpoints**: Harmonized setup fault functions (`no_setup_fault`, `setup_sp_fault`) with the controller's $27.0^\circ\text{C}$ unoccupied cooling setpoint.
+### 1.2 Fault Library ([src/core/fault_library.py](file:///d:/Projects/FIA/src/core/fault_library.py))
+- **Unified Economizer Fault ([no_eco_clg_fault](file:///d:/Projects/FIA/src/core/fault_library.py#L77))**: Consolidated into a canonical four-region economizer failure model with backward-compatible alias [no_eco_clg_fault_2](file:///d:/Projects/FIA/src/core/fault_library.py#L103):
+  - *Region 1 ($T_{\text{oat}} < \text{htg\_lockout}$)*: Locked to minimum outdoor air (`min_oa`) for freeze/heating protection.
+  - *Region 2 ($\text{htg\_lockout} \le T_{\text{oat}} \le \text{SAT}_{\text{sp}}$)*: Modulates outdoor air damper to maintain $\text{SAT}_{\text{sp}}$ with a $0.1^\circ\text{C}$ deadband and $0.2\,\text{m}^3/\text{s}$ step size.
+  - *Region 3 (Faulted: $T_{\text{oat}} > \text{SAT}_{\text{sp}}$)*: Damper fails to open for integrated free cooling and closes to `min_oa`, forcing full mechanical cooling.
+  - *Region 4 ($T_{\text{oat}} > T_{\text{rat}}$)*: High-limit shutoff returning to `min_oa`.
+- **Harmonized Setpoints**: Unoccupied cooling setup faults ([no_setup_fault](file:///d:/Projects/FIA/src/core/fault_library.py#L170), [setup_sp_fault](file:///d:/Projects/FIA/src/core/fault_library.py#L178)) aligned with the controller's $27.0^\circ\text{C}$ baseline unoccupied threshold.
 
-### 1.3 HVAC Controller (`src/core/hvac_controller.py`)
-- **Damper Mass Flow Units**: Resolved unit discrepancy where volumetric airflow ($m^3/s$) was previously compared/actuated against mass flow ($kg/s$). Multiplied supply airflow by outdoor density $\rho$ to compute $kg/s$ for `leaky_damper` and `stuck_damper`.
-- **Atomic Mode Synchronization**: When mode faults (`no_setup`, `unocc_clg_sp_too_low`, `unocc_clg_sp_too_high`) alter the operational mode, `ahu_sch`, `htg_sch`, `clg_sch`, and per-zone `zone_setpoints` are updated atomically via `get_mode_setpoints_and_schedules`.
-- **Stuck Open Valve Coil Availability**: When cooling or heating valves are stuck open and the AHU fan is active, coil availability schedules are held active to ensure EnergyPlus captures full thermal impact.
+### 1.3 HVAC Controller ([src/core/hvac_controller.py](file:///d:/Projects/FIA/src/core/hvac_controller.py))
+- **Dynamic Lockout Pass-Through**: [compute_baseline_controls](file:///d:/Projects/FIA/src/core/hvac_controller.py#L210) calculates Trim-and-Respond $\text{SAT}_{\text{sp}}$ prior to mode schedule resolution and passes both `oat`, `sat_sp`, and `htg_lockout_oat=15.0` into [get_mode_setpoints_and_schedules](file:///d:/Projects/FIA/src/core/g36_sequences.py#L154).
+- **SAT Fault Mechanical Cooling Lockout**: In `manual_sat_reset` and `fixed_sat`, when in Occupied mode, mechanical cooling is locked out (`fault_results["clg_sch"] = 0.0`) whenever $T_{\text{oat}} \le \text{SAT}_{\text{sp}}$, unless overridden by valve stuck open/closed faults.
+- **Atomic Mode Synchronization**: When operational mode faults (`always_on`, `no_setup`, `unocc_clg_sp_too_low`, `unocc_clg_sp_too_high`) alter the state machine, all schedules (`ahu_sch`, `htg_sch`, `clg_sch`) and `zone_setpoints` are updated atomically via [get_mode_setpoints_and_schedules](file:///d:/Projects/FIA/src/core/g36_sequences.py#L154) with environmental lockout awareness.
+- **Sizing Quantization & Clamping ([src/simulation/idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py#L515))**:
+  - Cooling coil capacities quantized up to nearest 500 W (`math.ceil(raw / 500.0) * 500.0`).
+  - Heating coil capacities quantized up to nearest 500 W with a 1,000 W safety floor (`max(1000.0, math.ceil(raw / 500.0) * 500.0)`).
+  - Zone baseboards quantized up to nearest 500 W with a 500 W safety floor (`max(500.0, math.ceil(raw / 500.0) * 500.0)`).
+  - Eliminates undersizing penalties that previously caused persistent comfort degradation in milder climates like Vancouver.
 
 ---
 
@@ -30,21 +45,27 @@ Every fault exhibited physically consistent, climate-sensitive impacts on coolin
 ### 2.1 Baseline Absolute Performance Across Climates
 > [!NOTE]
 > **Clarification on Unmet Hours Metrics**:
-> - **Absolute Baseline Unmet Hours**: Computed by `calculate_unmet_hours` in `post_analysis.py` evaluating every zone against its operating thermostat setpoint $\pm 0.5^\circ\text{C}$ during occupied hours ($\text{Occupancy} > 0.0$).
+> - **Absolute Baseline Unmet Hours**: Computed by [calculate_unmet_hours](file:///d:/Projects/FIA/src/analysis/post_analysis.py#L17) evaluating every zone against its operating thermostat setpoint during occupied hours ($\text{Occupancy} > 0.0$) at $\pm 0.5^\circ\text{C}$ and $\pm 1.1^\circ\text{C}$ (ASHRAE 90.1 standard tolerance).
 > - **$\Delta\text{Unmet Hours}$**: Represents the differential impact of a fault relative to its climate baseline ($\text{Unmet}_{\text{Fault}} - \text{Unmet}_{\text{Baseline}}$). For the baseline run itself, $\Delta\text{Unmet} = 0.0\text{ h}$.
 
 | Climate / City | Heating Degree Days (HDD18) | Cooling Degree Days (CDD10) | Baseline Cooling (GJ) | Baseline Heating (GJ) | Baseline Fan (GJ) | Absolute Occupied Unmet ($0.5^\circ\text{C}$) | Absolute Occupied Unmet ($1.1^\circ\text{C}$) | Total Annual Unmet ($0.5^\circ\text{C}$) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| **Ottawa (ON)** | 4,520 | 1,480 | **39.19** | **23.15** | **5.44** | **251.00 h** | **105.75 h** | **859.50 h** |
-| **Toronto (ON)** | 3,890 | 1,510 | **28.60** | **25.93** | **4.71** | **374.25 h** | **162.50 h** | **948.75 h** |
-| **Calgary (AB)** | 5,110 | 820 | **19.41** | **28.48** | **5.66** | **468.00 h** | **198.25 h** | **1102.50 h** |
-| **Vancouver (BC)**| 2,820 | 1,040 | **14.81** | **8.52** | **4.51** | **1178.25 h** | **520.00 h** | **1845.00 h** |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Ottawa (ON)** | 4,520 | 1,480 | **51.84** | **25.38** | **7.24** | **149.75 h** | **22.75 h** | **887.75 h** |
+| **Toronto (ON)** | 3,890 | 1,510 | **36.74** | **31.80** | **5.68** | **133.00 h** | **37.00 h** | **622.75 h** |
+| **Calgary (AB)** | 5,110 | 820 | **28.00** | **34.09** | **7.33** | **185.50 h** | **42.75 h** | **944.50 h** |
+| **Vancouver (BC)**| 2,820 | 1,040 | **23.66** | **18.13** | **5.50** | **194.25 h** | **44.25 h** | **980.75 h** |
 
 ---
 
-### 2.2 Ottawa Baseline Diagnostic Plots
+### 2.2 Baseline Diagnostic Plots
 
-The Ottawa baseline simulation was executed and processed through `baseline_diagnostics_plotter.py`, generating full-year 15-minute resolution visualizations:
+Baseline simulations across all four cities were executed and processed through [baseline_diagnostics_plotter.py](file:///d:/Projects/FIA/src/analysis/baseline_diagnostics_plotter.py), generating full-year 15-minute resolution visualizations:
+- **Calgary**: [visualizations/baseline_diagnostics/calgary/](file:///d:/Projects/FIA/visualizations/baseline_diagnostics/calgary/)
+- **Ottawa**: [visualizations/baseline_diagnostics/ottawa/](file:///d:/Projects/FIA/visualizations/baseline_diagnostics/ottawa/) (and [visualizations/single_baseline_diagnostics/](file:///d:/Projects/FIA/visualizations/single_baseline_diagnostics/))
+- **Toronto**: [visualizations/baseline_diagnostics/toronto/](file:///d:/Projects/FIA/visualizations/baseline_diagnostics/toronto/)
+- **Vancouver**: [visualizations/baseline_diagnostics/vancouver/](file:///d:/Projects/FIA/visualizations/baseline_diagnostics/vancouver/)
+
+Representative Ottawa Baseline Visualizations:
 
 ![01_energy_transfers_stacked_11](visualizations/single_baseline_diagnostics/01_energy_transfers_stacked_11.png)
 
@@ -56,73 +77,73 @@ The Ottawa baseline simulation was executed and processed through `baseline_diag
 
 ### 2.3 Complete 60-Simulation Fault Impact Summary (Absolute & Delta)
 
-```
+```text
 ========================================================================================================================
 City       | Fault Scenario           | Category           | Severity | Cooling (GJ) | % ΔClg   | Heating (GJ) | % ΔHtg   | Fan (GJ) | ΔUnmet (h)
 ========================================================================================================================
-Calgary    | baseline                 | baseline           | 0.00     | 19.41        | +0.0%    | 28.48        | +0.0%    | 5.66     | +0.0
-Calgary    | leaky_damper             | mixing_box         | 0.30     | 18.95        | -2.4%    | 31.52        | +10.7%   | 5.67     | +62.2
-Calgary    | stuck_damper             | mixing_box         | 0.50     | 26.36        | +35.8%   | 39.30        | +38.0%   | 5.69     | +315.5
-Calgary    | clg_valve_stuck_open     | cooling_coil       | 1.00     | 176.54       | +809.5%  | 123.42       | +333.4%  | 4.54     | +3188.8
-Calgary    | clg_valve_stuck_closed   | cooling_coil       | 1.00     | 0.00         | -100.0%  | 28.75        | +1.0%    | 9.25     | +1487.0
-Calgary    | htg_valve_stuck_open     | heating_coil       | 1.00     | 24.15        | +24.4%   | 39.26        | +37.9%   | 5.79     | -35.2
-Calgary    | htg_valve_stuck_closed   | heating_coil       | 1.00     | 19.37        | -0.2%    | 28.15        | -1.2%    | 5.66     | +109.2
-Calgary    | no_eco_clg               | state_of_operation | 1.00     | 28.21        | +45.3%   | 29.15        | +2.4%    | 5.62     | +6.2
-Calgary    | high_htg_limit_tmp       | state_of_operation | 0.50     | 19.42        | +0.0%    | 28.48        | +0.0%    | 5.66     | +0.8
-Calgary    | manual_sat_reset         | sat_reset          | 1.00     | 24.22        | +24.8%   | 29.10        | +2.2%    | 4.92     | +37.2
-Calgary    | fixed_sat                | sat_reset          | 0.50     | 23.49        | +21.0%   | 31.06        | +9.1%    | 4.88     | -6.0
-Calgary    | always_on                | mode_of_operation  | 1.00     | 19.86        | +2.3%    | 26.39        | -7.3%    | 9.60     | +10.8
-Calgary    | no_setup                 | mode_of_operation  | 1.00     | 18.52        | -4.6%    | 28.47        | -0.0%    | 5.65     | +14.2
-Calgary    | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     | 22.72        | +17.1%   | 28.71        | +0.8%    | 5.61     | -8.0
-Calgary    | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     | 18.71        | -3.6%    | 28.47        | -0.0%    | 5.63     | +15.0
+Calgary    | baseline                 | baseline           | 0.00     |  28.00       |   +0.0%  |  34.09       |   +0.0%  |  7.33    |    +0.0
+Calgary    | leaky_damper             | mixing_box         | 0.30     |  25.79       |   -7.9%  |  41.57       |  +21.9%  |  7.20    |   +33.5
+Calgary    | stuck_damper             | mixing_box         | 0.50     |  34.64       |  +23.7%  |  56.48       |  +65.7%  |  7.11    |  +367.2
+Calgary    | clg_valve_stuck_open     | cooling_coil       | 1.00     | 221.81       | +692.2%  | 160.51       | +370.8%  |  5.95    | +3359.2
+Calgary    | clg_valve_stuck_closed   | cooling_coil       | 1.00     |   0.00       | -100.0%  |  34.08       |   -0.1%  | 13.01    | +1297.8
+Calgary    | htg_valve_stuck_open     | heating_coil       | 1.00     |  32.74       |  +16.9%  |  46.05       |  +35.1%  |  7.70    |    +2.8
+Calgary    | htg_valve_stuck_closed   | heating_coil       | 1.00     |  27.95       |   -0.2%  |  33.93       |   -0.5%  |  7.33    |    +9.5
+Calgary    | no_eco_clg               | state_of_operation | 1.00     |  42.33       |  +51.2%  |  35.19       |   +3.2%  |  7.28    |   +50.5
+Calgary    | high_htg_limit_tmp       | state_of_operation | 0.50     |  27.99       |   -0.0%  |  34.02       |   -0.2%  |  7.33    |    +7.0
+Calgary    | manual_sat_reset         | sat_reset          | 1.00     |  30.57       |   +9.2%  |  34.65       |   +1.6%  |  7.06    |  +127.8
+Calgary    | fixed_sat                | sat_reset          | 0.50     |  28.93       |   +3.4%  |  38.86       |  +14.0%  |  7.04    |   -53.2
+Calgary    | always_on                | mode_of_operation  | 1.00     |  28.79       |   +2.8%  |  30.80       |   -9.7%  | 13.27    |    +5.8
+Calgary    | no_setup                 | mode_of_operation  | 1.00     |  25.20       |  -10.0%  |  34.10       |   +0.0%  |  6.90    |   +20.2
+Calgary    | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     |  30.58       |   +9.2%  |  34.25       |   +0.4%  |  8.40    |    -7.2
+Calgary    | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     |  26.68       |   -4.7%  |  34.11       |   +0.0%  |  7.01    |    +8.0
 ------------------------------------------------------------------------------------------------------------------------
-Ottawa     | baseline                 | baseline           | 0.00     | 39.19        | +0.0%    | 23.15        | +0.0%    | 5.44     | +0.0
-Ottawa     | leaky_damper             | mixing_box         | 0.30     | 39.96        | +2.0%    | 25.91        | +11.9%   | 5.44     | +37.2
-Ottawa     | stuck_damper             | mixing_box         | 0.50     | 47.63        | +21.5%   | 32.11        | +38.7%   | 5.45     | +246.8
-Ottawa     | clg_valve_stuck_open     | cooling_coil       | 1.00     | 193.66       | +394.2%  | 112.39       | +385.6%  | 4.13     | +2865.8
-Ottawa     | clg_valve_stuck_closed   | cooling_coil       | 1.00     | 0.00         | -100.0%  | 23.38        | +1.0%    | 9.71     | +1727.8
-Ottawa     | htg_valve_stuck_open     | heating_coil       | 1.00     | 47.46        | +21.1%   | 35.08        | +51.6%   | 5.58     | -1.2
-Ottawa     | htg_valve_stuck_closed   | heating_coil       | 1.00     | 39.20        | +0.0%    | 22.62        | -2.3%    | 5.43     | +91.5
-Ottawa     | no_eco_clg               | state_of_operation | 1.00     | 45.85        | +17.0%   | 23.63        | +2.1%    | 5.42     | -4.8
-Ottawa     | high_htg_limit_tmp       | state_of_operation | 0.50     | 39.19        | +0.0%    | 23.16        | +0.1%    | 5.44     | +0.8
-Ottawa     | manual_sat_reset         | sat_reset          | 1.00     | 45.77        | +16.8%   | 23.17        | +0.1%    | 4.72     | +47.8
-Ottawa     | fixed_sat                | sat_reset          | 0.50     | 43.73        | +11.6%   | 24.58        | +6.2%    | 4.69     | -51.5
-Ottawa     | always_on                | mode_of_operation  | 1.00     | 40.17        | +2.5%    | 21.44        | -7.4%    | 8.99     | +5.8
-Ottawa     | no_setup                 | mode_of_operation  | 1.00     | 37.91        | -3.2%    | 23.13        | -0.1%    | 5.52     | +12.0
-Ottawa     | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     | 43.09        | +10.0%   | 23.30        | +0.7%    | 5.41     | -26.2
-Ottawa     | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     | 38.18        | -2.6%    | 23.15        | +0.0%    | 5.49     | +9.0
+Ottawa     | baseline                 | baseline           | 0.00     |  51.84       |   +0.0%  |  25.38       |   +0.0%  |  7.24    |    +0.0
+Ottawa     | leaky_damper             | mixing_box         | 0.30     |  52.16       |   +0.6%  |  31.43       |  +23.9%  |  7.01    |   -60.2
+Ottawa     | stuck_damper             | mixing_box         | 0.50     |  61.85       |  +19.3%  |  44.67       |  +76.0%  |  6.92    |   +82.0
+Ottawa     | clg_valve_stuck_open     | cooling_coil       | 1.00     | 241.20       | +365.3%  | 141.08       | +455.9%  |  5.51    | +3355.2
+Ottawa     | clg_valve_stuck_closed   | cooling_coil       | 1.00     |   0.00       | -100.0%  |  25.11       |   -1.1%  | 13.79    | +1598.2
+Ottawa     | htg_valve_stuck_open     | heating_coil       | 1.00     |  59.56       |  +14.9%  |  39.07       |  +54.0%  |  7.57    |   +52.8
+Ottawa     | htg_valve_stuck_closed   | heating_coil       | 1.00     |  51.90       |   +0.1%  |  25.02       |   -1.4%  |  7.22    |    -2.0
+Ottawa     | no_eco_clg               | state_of_operation | 1.00     |  63.47       |  +22.4%  |  27.03       |   +6.5%  |  7.23    |   +55.0
+Ottawa     | high_htg_limit_tmp       | state_of_operation | 0.50     |  51.85       |   +0.0%  |  24.99       |   -1.5%  |  7.27    |   +42.5
+Ottawa     | manual_sat_reset         | sat_reset          | 1.00     |  56.28       |   +8.6%  |  24.92       |   -1.8%  |  7.03    |  +225.2
+Ottawa     | fixed_sat                | sat_reset          | 0.50     |  53.80       |   +3.8%  |  29.48       |  +16.2%  |  6.93    |   -47.5
+Ottawa     | always_on                | mode_of_operation  | 1.00     |  52.93       |   +2.1%  |  22.67       |  -10.7%  | 12.75    |    +5.0
+Ottawa     | no_setup                 | mode_of_operation  | 1.00     |  50.00       |   -3.5%  |  25.39       |   +0.1%  |  6.75    |   +29.5
+Ottawa     | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     |  55.13       |   +6.3%  |  25.52       |   +0.6%  |  8.25    |   -12.2
+Ottawa     | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     |  50.87       |   -1.9%  |  25.44       |   +0.2%  |  6.85    |   +16.5
 ------------------------------------------------------------------------------------------------------------------------
-Toronto    | baseline                 | baseline           | 0.00     | 28.60        | +0.0%    | 25.93        | +0.0%    | 4.71     | +0.0
-Toronto    | leaky_damper             | mixing_box         | 0.30     | 29.32        | +2.5%    | 28.18        | +8.7%    | 4.71     | +46.8
-Toronto    | stuck_damper             | mixing_box         | 0.50     | 36.04        | +26.0%   | 30.44        | +17.4%   | 4.74     | +156.5
-Toronto    | clg_valve_stuck_open     | cooling_coil       | 1.00     | 170.46       | +496.0%  | 104.94       | +304.8%  | 3.55     | +2799.5
-Toronto    | clg_valve_stuck_closed   | cooling_coil       | 1.00     | 0.00         | -100.0%  | 26.28        | +1.3%    | 7.87     | +1549.5
-Toronto    | htg_valve_stuck_open     | heating_coil       | 1.00     | 35.82        | +25.2%   | 36.38        | +40.3%   | 4.83     | -50.5
-Toronto    | htg_valve_stuck_closed   | heating_coil       | 1.00     | 28.55        | -0.2%    | 25.54        | -1.5%    | 4.71     | +112.5
-Toronto    | no_eco_clg               | state_of_operation | 1.00     | 34.28        | +19.9%   | 26.12        | +0.8%    | 4.69     | +10.5
-Toronto    | high_htg_limit_tmp       | state_of_operation | 0.50     | 28.60        | +0.0%    | 25.93        | +0.0%    | 4.71     | +0.0
-Toronto    | manual_sat_reset         | sat_reset          | 1.00     | 35.87        | +25.4%   | 26.06        | +0.5%    | 3.89     | +1.2
-Toronto    | fixed_sat                | sat_reset          | 0.50     | 34.25        | +19.8%   | 27.02        | +4.2%    | 3.93     | -27.2
-Toronto    | always_on                | mode_of_operation  | 1.00     | 29.35        | +2.6%    | 24.25        | -6.5%    | 7.87     | +27.5
-Toronto    | no_setup                 | mode_of_operation  | 1.00     | 28.22        | -1.3%    | 25.92        | -0.0%    | 4.73     | +17.0
-Toronto    | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     | 31.32        | +9.5%    | 26.41        | +1.9%    | 4.66     | -6.0
-Toronto    | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     | 28.22        | -1.3%    | 25.91        | -0.1%    | 4.73     | +14.0
+Toronto    | baseline                 | baseline           | 0.00     |  36.74       |   +0.0%  |  31.80       |   +0.0%  |  5.68    |    +0.0
+Toronto    | leaky_damper             | mixing_box         | 0.30     |  36.91       |   +0.5%  |  35.69       |  +12.2%  |  5.74    |   -30.0
+Toronto    | stuck_damper             | mixing_box         | 0.50     |  44.67       |  +21.6%  |  45.26       |  +42.3%  |  5.70    |  +115.0
+Toronto    | clg_valve_stuck_open     | cooling_coil       | 1.00     | 205.61       | +459.7%  | 133.93       | +321.1%  |  4.60    | +3371.2
+Toronto    | clg_valve_stuck_closed   | cooling_coil       | 1.00     |   0.00       | -100.0%  |  31.61       |   -0.6%  | 10.44    | +1346.5
+Toronto    | htg_valve_stuck_open     | heating_coil       | 1.00     |  43.38       |  +18.1%  |  41.92       |  +31.8%  |  5.82    |   +16.5
+Toronto    | htg_valve_stuck_closed   | heating_coil       | 1.00     |  36.81       |   +0.2%  |  31.64       |   -0.5%  |  5.67    |    +7.2
+Toronto    | no_eco_clg               | state_of_operation | 1.00     |  45.58       |  +24.1%  |  32.34       |   +1.7%  |  5.67    |   +37.5
+Toronto    | high_htg_limit_tmp       | state_of_operation | 0.50     |  36.72       |   -0.1%  |  31.80       |   -0.0%  |  5.69    |    +2.5
+Toronto    | manual_sat_reset         | sat_reset          | 1.00     |  42.76       |  +16.4%  |  31.83       |   +0.1%  |  5.18    |   +71.8
+Toronto    | fixed_sat                | sat_reset          | 0.50     |  41.00       |  +11.6%  |  35.72       |  +12.3%  |  5.17    |   -39.8
+Toronto    | always_on                | mode_of_operation  | 1.00     |  37.84       |   +3.0%  |  29.28       |   -7.9%  | 10.60    |    +1.8
+Toronto    | no_setup                 | mode_of_operation  | 1.00     |  35.44       |   -3.5%  |  31.84       |   +0.1%  |  5.60    |    +4.0
+Toronto    | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     |  39.71       |   +8.1%  |  31.74       |   -0.2%  |  6.03    |   -14.2
+Toronto    | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     |  35.86       |   -2.4%  |  31.84       |   +0.1%  |  5.60    |    +3.5
 ------------------------------------------------------------------------------------------------------------------------
-Vancouver  | baseline                 | baseline           | 0.00     | 14.81        | +0.0%    | 8.52         | +0.0%    | 4.51     | +0.0
-Vancouver  | leaky_damper             | mixing_box         | 0.30     | 14.52        | -2.0%    | 8.97         | +5.3%    | 4.52     | +56.0
-Vancouver  | stuck_damper             | mixing_box         | 0.50     | 24.16        | +63.1%   | 9.12         | +7.0%    | 4.57     | +103.5
-Vancouver  | clg_valve_stuck_open     | cooling_coil       | 1.00     | 171.54       | +1058.2% | 25.85        | +203.2%  | 3.44     | +2861.2
-Vancouver  | clg_valve_stuck_closed   | cooling_coil       | 1.00     | 0.00         | -100.0%  | 8.48         | -0.5%    | 7.01     | +1484.2
-Vancouver  | htg_valve_stuck_open     | heating_coil       | 1.00     | 14.81        | +0.0%    | 8.52         | +0.0%    | 4.51     | +0.0
-Vancouver  | htg_valve_stuck_closed   | heating_coil       | 1.00     | 14.81        | +0.0%    | 8.52         | +0.0%    | 4.51     | +0.0
-Vancouver  | no_eco_clg               | state_of_operation | 1.00     | 25.83        | +74.4%   | 8.54         | +0.2%    | 4.49     | +2.5
-Vancouver  | high_htg_limit_tmp       | state_of_operation | 0.50     | 14.81        | +0.0%    | 8.52         | +0.0%    | 4.51     | +0.0
-Vancouver  | manual_sat_reset         | sat_reset          | 1.00     | 24.76        | +67.2%   | 8.60         | +0.9%    | 3.81     | +65.0
-Vancouver  | fixed_sat                | sat_reset          | 0.50     | 21.79        | +47.1%   | 9.67         | +13.4%   | 3.81     | +172.8
-Vancouver  | always_on                | mode_of_operation  | 1.00     | 15.32        | +3.4%    | 7.70         | -9.6%    | 7.52     | -55.2
-Vancouver  | no_setup                 | mode_of_operation  | 1.00     | 13.91        | -6.0%    | 8.52         | -0.1%    | 4.53     | +11.8
-Vancouver  | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     | 18.43        | +24.4%   | 8.59         | +0.8%    | 4.48     | -27.0
-Vancouver  | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     | 13.96        | -5.8%    | 8.51         | -0.1%    | 4.53     | +10.2
+Vancouver  | baseline                 | baseline           | 0.00     |  23.66       |   +0.0%  |  18.13       |   +0.0%  |  5.50    |    +0.0
+Vancouver  | leaky_damper             | mixing_box         | 0.30     |  21.79       |   -7.9%  |  20.45       |  +12.8%  |  5.50    |   +15.0
+Vancouver  | stuck_damper             | mixing_box         | 0.50     |  32.08       |  +35.6%  |  25.28       |  +39.4%  |  5.55    |  +237.8
+Vancouver  | clg_valve_stuck_open     | cooling_coil       | 1.00     | 215.04       | +809.0%  | 109.85       | +505.9%  |  4.46    | +3348.2
+Vancouver  | clg_valve_stuck_closed   | cooling_coil       | 1.00     |   0.00       | -100.0%  |  17.91       |   -1.2%  |  9.59    | +1360.2
+Vancouver  | htg_valve_stuck_open     | heating_coil       | 1.00     |  28.74       |  +21.5%  |  29.67       |  +63.6%  |  5.73    |    -8.5
+Vancouver  | htg_valve_stuck_closed   | heating_coil       | 1.00     |  23.60       |   -0.2%  |  18.04       |   -0.5%  |  5.51    |    +3.8
+Vancouver  | no_eco_clg               | state_of_operation | 1.00     |  40.12       |  +69.6%  |  18.68       |   +3.0%  |  5.53    |   +81.8
+Vancouver  | high_htg_limit_tmp       | state_of_operation | 0.50     |  23.66       |   +0.0%  |  18.13       |   +0.0%  |  5.50    |    +0.0
+Vancouver  | manual_sat_reset         | sat_reset          | 1.00     |  31.49       |  +33.1%  |  18.23       |   +0.5%  |  5.18    |  +128.0
+Vancouver  | fixed_sat                | sat_reset          | 0.50     |  26.87       |  +13.6%  |  23.03       |  +27.0%  |  5.21    |   +69.5
+Vancouver  | always_on                | mode_of_operation  | 1.00     |  24.28       |   +2.6%  |  15.71       |  -13.3%  | 10.14    |    +5.2
+Vancouver  | no_setup                 | mode_of_operation  | 1.00     |  21.11       |  -10.8%  |  18.13       |   -0.0%  |  5.36    |   +18.0
+Vancouver  | unocc_clg_sp_too_low     | mode_of_operation  | 0.50     |  26.48       |  +11.9%  |  18.08       |   -0.3%  |  6.05    |   -15.5
+Vancouver  | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     |  22.43       |   -5.2%  |  18.15       |   +0.1%  |  5.38    |    -2.8
 ========================================================================================================================
 ```
 
@@ -131,22 +152,22 @@ Vancouver  | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     | 13.96   
 ## 3. Key Findings & Physical Interpretations
 
 ### 3.1 Mixing Box Faults (`leaky_damper`, `stuck_damper`)
-- **Heating Penalty:** In cold winter climates (Calgary, Ottawa, Toronto), an OA damper leaking 30% (`leaky_damper`) adds $+8.7\%$ to $+11.9\%$ in heating energy due to uncontrolled cold air infiltration during pre-occupancy warm-up and unoccupied periods.
-- **Compounded Penalties:** A 50% stuck damper (`stuck_damper`) inflicts major heating penalties in winter ($+17.4\%$ to $+38.7\%$) and cooling penalties in summer ($+21.5\%$ to $+63.1\%$), along with hundreds of unmet comfort hours ($+103$ to $+315$ h).
+- **Heating Penalty:** In cold climates, outdoor air damper leakage (`leaky_damper`, severity 0.30) increases heating energy by $+12.2\%$ to $+23.9\%$ ($+5.6\text{ GJ}$ in Ottawa, $+7.5\text{ GJ}$ in Calgary) as freezing outdoor air enters the mixing plenum during warmup and nighttime setback.
+- **Compounded Winter & Summer Drift:** A $50\%$ stuck open damper (`stuck_damper`) causes devastating winter heating penalties ($+42.3\%$ in Toronto, $+65.7\%$ in Calgary, $+76.0\%$ in Ottawa) while severely burdening summer cooling ($+19.3\%$ to $+35.6\%$), generating up to $+367.2\text{ h}$ of comfort degradation.
 
 ### 3.2 Coil Valve Faults (`clg_valve_stuck_open`, `clg_valve_stuck_closed`, `htg_valve_stuck_open`)
-- **Severe Simultaneous Heating & Cooling:** `clg_valve_stuck_open` forces the cooling coil to full capacity ($100\%$), triggering aggressive VAV box reheat and baseboards. Cooling energy surges up to $+1058\%$ and heating surges up to $+385\%$, causing $+2800$ to $+3100$ unmet hours.
-- **Cooling Total Loss:** `clg_valve_stuck_closed` completely eliminates cooling ($0.00\text{ GJ}, -100\%$) and spikes fan electricity by $+40\%$ to $+70\%$ as supply fans attempt to compensate, incurring $\approx 1500–1700$ unmet hours.
-- **Central Heating Overheating:** `htg_valve_stuck_open` adds $+38\%$ to $+52\%$ heating energy in cold climates and forces cooling coils to fight hot central air ($+21\%$ to $+25\%$ cooling).
+- **Simultaneous Heating & Cooling Catastrophe:** `clg_valve_stuck_open` drives hydronic cooling to maximum capacity year-round, forcing terminal reheat and radiant baseboards to fight continuous subcooled air. Cooling surges by $+365\%$ to $+809\%$ ($205–241\text{ GJ}$) and heating explodes by $+321\%$ to $+505\%$ ($109–160\text{ GJ}$), inducing massive thermal distress ($>3340\text{ h}$ unmet).
+- **Total Cooling Failure:** `clg_valve_stuck_closed` completely eliminates mechanical cooling ($0.00\text{ GJ}, -100\%$). Supply fans accelerate to maximum airflow in an effort to maintain comfort ($+74\%$ to $+90\%$ fan electricity), but occupant comfort collapses ($+1297$ to $+1598\text{ h}$ unmet).
+- **Central Preheat Fight:** `htg_valve_stuck_open` increases heating energy by $+31.8\%$ to $+63.6\%$ ($+10.1\text{ to }+13.7\text{ GJ}$) and forces cooling coils to remove excess central heat during warm hours ($+14.9\%$ to $+21.5\%$ cooling).
 
 ### 3.3 Economizer & State Faults (`no_eco_clg`)
-- **Economizer Dependency:** In mild/marine and dry climates (Vancouver, Calgary), loss of integrated free cooling during mechanical cooling (`no_eco_clg`) causes dramatic cooling energy increases ($+74.4\%$ in Vancouver, $+45.3\%$ in Calgary).
+- **Loss of Integrated Economizing:** In mild/marine and dry climates, losing economizer free cooling during mechanical cooling stages (`no_eco_clg`) spikes mechanical cooling demand by $+69.6\%$ in Vancouver, $+51.2\%$ in Calgary, $+24.1\%$ in Toronto, and $+22.4\%$ in Ottawa.
 
 ### 3.4 Operational Mode & Setpoint Faults (`always_on`, `unocc_clg_sp_too_low`, `no_setup`)
-- **Fan Energy Surge:** `always_on` increases annual fan electrical consumption by $+65\%$ to $+70\%$ across all cities ($5.4\rightarrow 9.0\text{ GJ}$ in Ottawa, $4.5\rightarrow 7.5\text{ GJ}$ in Vancouver).
-- **Setup Sensitivity:** Lowering unoccupied cooling setpoint (`unocc_clg_sp_too_low`) causes unwanted nighttime cooling cycles ($+9.5\%$ to $+24.4\%$ cooling increase). Conversely, disabling setup (`no_setup`) saves small amounts of night cooling ($-1.3\%$ to $-6.0\%$) with slightly higher warmup comfort lag ($+10$ to $+17$ h).
+- **Fan Energy Surge:** `always_on` forces 24/7 AHU fan operation, escalating annual fan electrical energy by $+76.0\%$ to $+86.6\%$ across all four cities ($10.1\text{ to }13.3\text{ GJ}$ vs. $5.5\text{ to }7.3\text{ GJ}$ baseline).
+- **Setup Sensitivity:** Setting unoccupied cooling setpoints too aggressively low (`unocc_clg_sp_too_low`, severity 0.50) triggers unwanted nighttime cooling cycles ($+6.3\%$ to $+11.9\%$ cooling increase, $+6.1\%$ to $+14.6\%$ fan increase). Conversely, disabling setup cooling (`no_setup`) eliminates nocturnal compressor run-time ($-3.5\%$ to $-10.8\%$ cooling) at the expense of slight morning pull-down delays ($+4.0$ to $+29.5\text{ h}$ comfort lag).
 
 ---
 
 ## 4. Verification Conclusion
-The modular architecture in `g36_sequences.py` and `fault_library.py`, together with the streamlined `hvac_controller.py`, is verified to be fully robust, unit-consistent, and ready for full-scale multi-archetype batch dataset generation.
+The refined Guideline 36 sequence architecture in [g36_sequences.py](file:///d:/Projects/FIA/src/core/g36_sequences.py), the unified economizer failure modeling in [fault_library.py](file:///d:/Projects/FIA/src/core/fault_library.py), the synchronized runtime overrides in [hvac_controller.py](file:///d:/Projects/FIA/src/core/hvac_controller.py), and the quantized sizing workflow in [idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py) have achieved rigorous physical consistency and outstanding comfort performance across Canadian climate extremes, establishing a robust foundation for multi-archetype surrogate training.
