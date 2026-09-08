@@ -56,11 +56,17 @@ def safe_rmtree(dir_path: str, max_retries: int = 5, delay: float = 0.2):
 
 def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_idf_path=BASE_IDF_PATH) -> list[dict]:
     """
-    Generates M building/climate archetypes using 2D LHS for (WWR, Occ_Hours) 
+    Generates M building/climate archetypes using 6D LHS for continuous context features:
+      - WWR [0.20, 0.60]
+      - Occ_Hours [8.0, 16.0] h
+      - Wall effective R-value [1.5, 6.0] m2-K/W
+      - Roof effective R-value [2.5, 7.0] m2-K/W
+      - Window U-factor [0.9, 3.6] W/m2-K
+      - Window SHGC [0.22, 0.60]
     paired with available EPW weather files and parsed degree days (HDD18, CDD10).
     """
-    # 1. 2D LHS sampling for WWR [0.20, 0.60] and Occ_Hours [8.0, 16.0]
-    sampler = qmc.LatinHypercube(d=2, seed=42)
+    # 1. 6D LHS sampling for WWR, Occ_Hours, R_wall, R_roof, U_win, SHGC
+    sampler = qmc.LatinHypercube(d=6, seed=42)
     samples = sampler.random(n=num_archetypes)
 
     # 2. Locate EPW files in epw_dir
@@ -85,6 +91,10 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
         
         wwr = float(np.round(0.20 + s[0] * (0.60 - 0.20), 4))
         occ_hours = float(np.round(8.0 + s[1] * (16.0 - 8.0), 2))
+        r_val_wall = float(np.round(1.5 + s[2] * (6.0 - 1.5), 2))
+        r_val_roof = float(np.round(2.5 + s[3] * (7.0 - 2.5), 2))
+        u_val_win = float(np.round(0.9 + s[4] * (3.6 - 0.9), 2))
+        shgc_win = float(np.round(0.22 + s[5] * (0.60 - 0.22), 2))
         
         # Round-robin weather file assignment
         epw_path = epw_files[idx % len(epw_files)]
@@ -110,6 +120,11 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
             "aspect_ratio_v": ar_v,
             "aspect_ratio": ar_ratio,
             "floor_area_m2": floor_area,
+            "r_val_wall": r_val_wall,
+            "r_val_roof": r_val_roof,
+            "u_val_win": u_val_win,
+            "shgc_win": shgc_win,
+            "is_top_floor": True,
             "wwr": wwr,
             "occ_hours": occ_hours,
             "epw_path": epw_path,
@@ -439,7 +454,10 @@ def run_multi_archetype_dataset_generation(
         )
         elapsed_arch = time.perf_counter() - t_start_arch
         print(f"  [{arch_i+1}/{len(archetypes)}] Sized {arch['archetype_id']} "
-              f"(AR={arch.get('aspect_ratio_name', 'base_15x15')} [{arch.get('aspect_ratio_h', 15.0):.0f}x{arch.get('aspect_ratio_v', 15.0):.0f}], WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
+              f"(AR={arch.get('aspect_ratio_name', 'base_15x15')} [{arch.get('aspect_ratio_h', 15.0):.0f}x{arch.get('aspect_ratio_v', 15.0):.0f}], "
+              f"Rwall={arch.get('r_val_wall'):.2f}, Rroof={arch.get('r_val_roof'):.2f}, "
+              f"Uwin={arch.get('u_val_win'):.2f}, SHGC={arch.get('shgc_win'):.2f}, "
+              f"WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
     print("  -> Dynamic sizing and capacity hardcoding complete for all archetypes.")
 
     # 2. Generate Stratified Fault Scenarios (38 single + 365 dual split into 3 slices)
