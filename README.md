@@ -78,6 +78,8 @@ FIA_Workspace/
 │       ├── compounding_analysis.py         # 14x14 dual-fault interaction compounding heatmaps
 │       └── __init__.py
 │
+├── tests/                                  # Unit and geometric verification tests
+│   └── test_aspect_ratio_geometry.py       # Aspect ratio transformation, partition pairing, WWR tests
 ├── notebooks/                              # Exploratory Jupyter Notebooks
 ├── app.py                                  # Interactive Streamlit decision-support app
 ├── requirements.txt                        # Python dependencies
@@ -94,6 +96,23 @@ The simulation baseline is built on a 9-zone commercial office building model (`
 - **Central Air Handling Unit (AHU)** with supply fan, hydronic preheat coil, hydronic cooling coil, and outdoor air mixing box.
 - **Variable Air Volume (VAV) Terminal Units** serving 9 distinct thermal zones (Perimeter: Northwest, North, Northeast, East, Southeast, South, Southwest, West; plus Core).
 - **Simulated Weather Locations**: Canadian Weather Year for Energy Calculation (CWEC) files for Ottawa, Toronto, Calgary, and Vancouver.
+
+### Parametric Geometry & Aspect Ratio Transformation ([src/simulation/idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py))
+To model realistic architectural variations across building archetypes while keeping total gross envelope perimeter invariant ($P = 2(h + v) = 60.0\,\text{m}$), the framework implements an exact piecewise-linear coordinate mapping that transforms all 54 detailed building surfaces and 12 fenestration surfaces across 7 aspect ratio presets ($AR = h/v$):
+
+| Preset Key | North/South ($h$) | West/East ($v$) | Aspect Ratio ($h/v$) | Floor Area | X Zoning (West + Core + East) | Y Zoning (South + Core + North) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `base_15x15` | $15.0\,\text{m}$ | $15.0\,\text{m}$ | $1.000$ | $225\,\text{m}^2$ | $4\text{m} + 7\text{m} + 4\text{m}$ | $4\text{m} + 7\text{m} + 4\text{m}$ |
+| `v14_h16` | $16.0\,\text{m}$ | $14.0\,\text{m}$ | $1.143$ | $224\,\text{m}^2$ | $4\text{m} + 8\text{m} + 4\text{m}$ | $4\text{m} + 6\text{m} + 4\text{m}$ |
+| `v16_h14` | $14.0\,\text{m}$ | $16.0\,\text{m}$ | $0.875$ | $224\,\text{m}^2$ | $4\text{m} + 6\text{m} + 4\text{m}$ | $4\text{m} + 8\text{m} + 4\text{m}$ |
+| `v13_h17` | $17.0\,\text{m}$ | $13.0\,\text{m}$ | $1.308$ | $221\,\text{m}^2$ | $4\text{m} + 9\text{m} + 4\text{m}$ | $4\text{m} + 5\text{m} + 4\text{m}$ |
+| `v17_h13` | $13.0\,\text{m}$ | $17.0\,\text{m}$ | $0.765$ | $221\,\text{m}^2$ | $4\text{m} + 5\text{m} + 4\text{m}$ | $4\text{m} + 9\text{m} + 4\text{m}$ |
+| `v12_h18` | $18.0\,\text{m}$ | $12.0\,\text{m}$ | $1.500$ | $216\,\text{m}^2$ | $4\text{m} + 10\text{m} + 4\text{m}$ *(opt: $5+8+5$)* | $4\text{m} + 4\text{m} + 4\text{m}$ |
+| `v18_h12` | $12.0\,\text{m}$ | $18.0\,\text{m}$ | $0.667$ | $216\,\text{m}^2$ | $4\text{m} + 4\text{m} + 4\text{m}$ | $4\text{m} + 10\text{m} + 4\text{m}$ *(opt: $5+8+5$)* |
+
+- **Exact Coincidence & Thermal Topology**: Piecewise linear tensor transformation guarantees that all 24 paired interzone partition walls remain coincident down to millimeter precision, with zero boundary surface mismatch or geometry warnings in EnergyPlus.
+- **Window Scaling & Centering**: Aspect ratio transformation executes prior to `modify_wwr()`, allowing window vertices to adjust so that LHS-sampled target WWRs ($0.20 \le \text{WWR} \le 0.60$) are preserved on every exterior facade.
+- **Surrogate Context Feature**: Because surrogates predict percentage deviations relative to baseline (`pct_delta_cooling`, `pct_delta_heating`, `pct_delta_fan`), the minor area variation between $225\,\text{m}^2$ and $216\,\text{m}^2$ ($-4\%$) is naturally normalized, while `aspect_ratio` and `floor_area_m2` provide rich geometric generalization across archetypes.
 
 ### ASHRAE Guideline 36 (G36) Control Logic ([src/core/g36_sequences.py](file:///d:/Projects/FIA/src/core/g36_sequences.py))
 The baseline AHU controller strictly implements high-performance G36 advanced control sequences:

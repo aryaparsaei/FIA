@@ -97,6 +97,243 @@ def parse_building_surface_areas(idf_text: str) -> dict[str, tuple[float, list[t
     return surfaces
 
 
+# Master aspect ratio presets (h + v = 30m, 9-zone 3x3 layout)
+# Default for 18m dimension is isotropic 4m perimeter depth (4m + 10m + 4m).
+# If use_5m_perimeter=True, 18m dimension uses (5m + 8m + 5m) to maintain core width at 8m.
+ASPECT_RATIO_PRESETS = {
+    "base_15x15": {
+        "h": 15.0,
+        "v": 15.0,
+        "zx": (4.0, 7.0, 4.0),
+        "zy": (4.0, 7.0, 4.0),
+        "description": "15m x 15m Baseline (4m+7m+4m, 4m+7m+4m)"
+    },
+    "v14_h16": {
+        "h": 16.0,
+        "v": 14.0,
+        "zx": (4.0, 8.0, 4.0),
+        "zy": (4.0, 6.0, 4.0),
+        "description": "16m x 14m (4m+8m+4m, 4m+6m+4m)"
+    },
+    "v16_h14": {
+        "h": 14.0,
+        "v": 16.0,
+        "zx": (4.0, 6.0, 4.0),
+        "zy": (4.0, 8.0, 4.0),
+        "description": "14m x 16m (4m+6m+4m, 4m+8m+4m)"
+    },
+    "v13_h17": {
+        "h": 17.0,
+        "v": 13.0,
+        "zx": (4.0, 9.0, 4.0),
+        "zy": (4.0, 5.0, 4.0),
+        "description": "17m x 13m (4m+9m+4m, 4m+5m+4m)"
+    },
+    "v17_h13": {
+        "h": 13.0,
+        "v": 17.0,
+        "zx": (4.0, 5.0, 4.0),
+        "zy": (4.0, 9.0, 4.0),
+        "description": "13m x 17m (4m+5m+4m, 4m+9m+4m)"
+    },
+    "v12_h18": {
+        "h": 18.0,
+        "v": 12.0,
+        "zx": (4.0, 10.0, 4.0),  # Default isotropic 4m perimeter
+        "zy": (4.0, 4.0, 4.0),
+        "zx_alt": (5.0, 8.0, 5.0), # Alternative 5m perimeter option
+        "description": "18m x 12m (4m+10m+4m default, 4m+4m+4m)"
+    },
+    "v18_h12": {
+        "h": 12.0,
+        "v": 18.0,
+        "zx": (4.0, 4.0, 4.0),
+        "zy": (4.0, 10.0, 4.0),  # Default isotropic 4m perimeter
+        "zy_alt": (5.0, 8.0, 5.0), # Alternative 5m perimeter option
+        "description": "12m x 18m (4m+4m+4m, 4m+10m+4m default)"
+    },
+}
+
+ASPECT_RATIO_PRESET_NAMES = list(ASPECT_RATIO_PRESETS.keys())
+
+
+def transform_grid_coordinate(val: float, base_grid: list[float], new_grid: list[float]) -> float:
+    """
+    Continuous 1D piecewise linear mapping from base_grid to new_grid.
+    Maps values inside [base_grid[i], base_grid[i+1]] to [new_grid[i], new_grid[i+1]].
+    Preserves relative fractional position within each coordinate span.
+    """
+    if val <= base_grid[0]:
+        return new_grid[0]
+    if val >= base_grid[-1]:
+        return new_grid[-1]
+    for i in range(len(base_grid) - 1):
+        if base_grid[i] <= val <= base_grid[i+1]:
+            delta_base = base_grid[i+1] - base_grid[i]
+            if delta_base == 0.0:
+                return new_grid[i]
+            frac = (val - base_grid[i]) / delta_base
+            return new_grid[i] + frac * (new_grid[i+1] - new_grid[i])
+    return val
+
+
+def modify_aspect_ratio(
+    idf_text: str,
+    aspect_ratio: str | tuple[float, float] = "base_15x15",
+    zoning_x: tuple[float, float, float] = None,
+    zoning_y: tuple[float, float, float] = None,
+    use_5m_perimeter: bool = False
+) -> str:
+    """
+    Transforms all BuildingSurface:Detailed (exterior walls, interior partition walls,
+    floors, roofs) and FenestrationSurface:Detailed (exterior windows) from the baseline
+    15m x 15m grid ([0, 4, 11, 15]) to the target aspect ratio geometry.
+    
+    Guarantees:
+    1. Exact geometric coincidence and coplanarity of all 24 paired interior partition walls.
+    2. Coplanarity and centering of all 12 exterior windows on their respective parent walls.
+    3. Seamless compatibility with subsequent modify_wwr() calls so target WWR is accurately achieved.
+    
+    Parameters
+    ----------
+    idf_text : str
+        Raw EnergyPlus IDF text.
+    aspect_ratio : str | tuple[float, float]
+        Preset name (e.g. 'v14_h16', 'v12_h18') or (h, v) tuple in meters.
+    zoning_x : tuple[float, float, float], optional
+        Custom (west_width, core_width, east_width) zoning.
+    zoning_y : tuple[float, float, float], optional
+        Custom (south_depth, core_depth, north_depth) zoning.
+    use_5m_perimeter : bool, default False
+        If True and h or v equals 18m, uses (5m+8m+5m) zoning instead of the default (4m+10m+4m).
+        
+    Returns
+    -------
+    str
+        IDF text with modified building surface and fenestration coordinates.
+    """
+    base_x = [0.0, 4.0, 11.0, 15.0]
+    base_y = [0.0, 4.0, 11.0, 15.0]
+
+    # Resolve configuration
+    if isinstance(aspect_ratio, str):
+        preset_key = aspect_ratio.strip().lower()
+        if preset_key not in ASPECT_RATIO_PRESETS:
+            raise ValueError(f"Unknown aspect_ratio preset '{aspect_ratio}'. Available: {list(ASPECT_RATIO_PRESETS.keys())}")
+        cfg = ASPECT_RATIO_PRESETS[preset_key]
+        h = cfg["h"]
+        v = cfg["v"]
+        zx = cfg.get("zx_alt") if (use_5m_perimeter and "zx_alt" in cfg) else cfg["zx"]
+        zy = cfg.get("zy_alt") if (use_5m_perimeter and "zy_alt" in cfg) else cfg["zy"]
+    elif isinstance(aspect_ratio, (tuple, list)) and len(aspect_ratio) == 2:
+        h = float(aspect_ratio[0])
+        v = float(aspect_ratio[1])
+        # Default zoning derivation
+        if h == 18.0:
+            zx = (5.0, 8.0, 5.0) if use_5m_perimeter else (4.0, 10.0, 4.0)
+        elif h == 12.0:
+            zx = (4.0, 4.0, 4.0)
+        else:
+            core_x = max(2.0, h - 8.0)
+            zx = (4.0, core_x, 4.0)
+
+        if v == 18.0:
+            zy = (5.0, 8.0, 5.0) if use_5m_perimeter else (4.0, 10.0, 4.0)
+        elif v == 12.0:
+            zy = (4.0, 4.0, 4.0)
+        else:
+            core_y = max(2.0, v - 8.0)
+            zy = (4.0, core_y, 4.0)
+    else:
+        raise TypeError(f"Invalid aspect_ratio type: {type(aspect_ratio)}. Expected str preset or (h, v) tuple.")
+
+    # Apply manual overrides if provided
+    if zoning_x is not None:
+        zx = tuple(float(x) for x in zoning_x)
+    if zoning_y is not None:
+        zy = tuple(float(y) for y in zoning_y)
+
+    new_x = [0.0, zx[0], zx[0] + zx[1], h]
+    new_y = [0.0, zy[0], zy[0] + zy[1], v]
+
+    # 1. Transform all BuildingSurface:Detailed objects
+    surf_pattern = re.compile(
+        r'(BuildingSurface:Detailed\s*,\s*.*?;)',
+        re.IGNORECASE | re.DOTALL
+    )
+
+    def replace_surface_coords(match):
+        block = match.group(1)
+        lines = block.splitlines()
+
+        # Locate vertex coordinate lines
+        numeric_entries = []
+        for idx, line in enumerate(lines):
+            val_match = re.match(r'^\s*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([,;].*)', line)
+            if val_match:
+                try:
+                    cval = float(val_match.group(1))
+                    numeric_entries.append((idx, cval, val_match.group(2)))
+                except ValueError:
+                    pass
+
+        # 4 vertices x 3 coords (X, Y, Z) = last 12 numeric lines
+        if len(numeric_entries) >= 12:
+            last12 = numeric_entries[-12:]
+            for k in range(0, 12, 3):
+                idx_x, val_x, suf_x = last12[k]
+                idx_y, val_y, suf_y = last12[k+1]
+
+                new_val_x = transform_grid_coordinate(val_x, base_x, new_x)
+                new_val_y = transform_grid_coordinate(val_y, base_y, new_y)
+
+                lines[idx_x] = f"    {new_val_x:.6f}{suf_x}"
+                lines[idx_y] = f"    {new_val_y:.6f}{suf_y}"
+
+            return "\n".join(lines)
+        return block
+
+    idf_text = surf_pattern.sub(replace_surface_coords, idf_text)
+
+    # 2. Transform all FenestrationSurface:Detailed objects
+    fen_pattern = re.compile(
+        r'(FenestrationSurface:Detailed\s*,\s*.*?;)',
+        re.IGNORECASE | re.DOTALL
+    )
+
+    def replace_fen_coords(match):
+        block = match.group(1)
+        lines = block.splitlines()
+
+        numeric_entries = []
+        for idx, line in enumerate(lines):
+            val_match = re.match(r'^\s*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([,;].*)', line)
+            if val_match:
+                try:
+                    cval = float(val_match.group(1))
+                    numeric_entries.append((idx, cval, val_match.group(2)))
+                except ValueError:
+                    pass
+
+        if len(numeric_entries) >= 12:
+            last12 = numeric_entries[-12:]
+            for k in range(0, 12, 3):
+                idx_x, val_x, suf_x = last12[k]
+                idx_y, val_y, suf_y = last12[k+1]
+
+                new_val_x = transform_grid_coordinate(val_x, base_x, new_x)
+                new_val_y = transform_grid_coordinate(val_y, base_y, new_y)
+
+                lines[idx_x] = f"    {new_val_x:.6f}{suf_x}"
+                lines[idx_y] = f"    {new_val_y:.6f}{suf_y}"
+
+            return "\n".join(lines)
+        return block
+
+    idf_text = fen_pattern.sub(replace_fen_coords, idf_text)
+    return idf_text
+
+
 def modify_wwr(idf_text: str, target_wwr: float) -> str:
     """
     Scales all exterior window (FenestrationSurface:Detailed) vertices 
@@ -615,6 +852,8 @@ def create_and_size_archetype_idf(
     epw_path: str,
     wwr: float,
     occ_hours: float,
+    aspect_ratio: str | tuple[float, float] = "base_15x15",
+    use_5m_perimeter: bool = False,
     temp_dir: str = None
 ) -> str:
     """
@@ -634,6 +873,10 @@ def create_and_size_archetype_idf(
         Target window-to-wall ratio.
     occ_hours : float
         Target weekday occupied duration in hours.
+    aspect_ratio : str | tuple[float, float], default 'base_15x15'
+        Aspect ratio preset name or (h, v) dimensions in meters.
+    use_5m_perimeter : bool, default False
+        If True and h or v is 18m, uses (5m+8m+5m) zoning instead of (4m+10m+4m).
     temp_dir : str, optional
         Isolated temporary directory for sizing run.
         
@@ -661,6 +904,8 @@ def create_and_size_archetype_idf(
         with open(base_idf_path, 'r', encoding='utf-8', errors='ignore') as f:
             idf_text = f.read()
 
+        # Apply aspect ratio first so surface areas and initial window coordinates update
+        idf_text = modify_aspect_ratio(idf_text, aspect_ratio=aspect_ratio, use_5m_perimeter=use_5m_perimeter)
         idf_text = modify_wwr(idf_text, wwr)
         idf_text = modify_occupancy_schedule(idf_text, occ_hours)
         idf_text = ensure_output_sqlite(idf_text)
@@ -700,9 +945,16 @@ def create_and_size_archetype_idf(
         safe_rmtree(temp_dir_abs)
 
 
-def create_archetype_idf(base_idf_path: str, output_idf_path: str, wwr: float, occ_hours: float) -> str:
+def create_archetype_idf(
+    base_idf_path: str,
+    output_idf_path: str,
+    wwr: float,
+    occ_hours: float,
+    aspect_ratio: str | tuple[float, float] = "base_15x15",
+    use_5m_perimeter: bool = False
+) -> str:
     """
-    Applies WWR and Schedule modifications to the baseline IDF and saves 
+    Applies Aspect Ratio, WWR, and Schedule modifications to the baseline IDF and saves 
     the new IDF file into output_idf_path.
     
     Parameters
@@ -715,6 +967,10 @@ def create_archetype_idf(base_idf_path: str, output_idf_path: str, wwr: float, o
         Target window-to-wall ratio.
     occ_hours : float
         Target weekday occupied hours.
+    aspect_ratio : str | tuple[float, float], default 'base_15x15'
+        Aspect ratio preset name or (h, v) dimensions in meters.
+    use_5m_perimeter : bool, default False
+        If True and h or v is 18m, uses (5m+8m+5m) zoning instead of (4m+10m+4m).
         
     Returns
     -------
@@ -726,6 +982,9 @@ def create_archetype_idf(base_idf_path: str, output_idf_path: str, wwr: float, o
 
     with open(base_idf_path, 'r', encoding='utf-8', errors='ignore') as f:
         idf_text = f.read()
+
+    # Apply Aspect Ratio transformation
+    idf_text = modify_aspect_ratio(idf_text, aspect_ratio=aspect_ratio, use_5m_perimeter=use_5m_perimeter)
 
     # Apply WWR modification
     idf_text = modify_wwr(idf_text, wwr)

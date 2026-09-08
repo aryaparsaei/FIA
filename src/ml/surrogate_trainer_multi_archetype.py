@@ -86,7 +86,13 @@ def load_and_split_dataset(csv_path=DATA_PATH, test_size=0.20, random_state=42):
     df_forced_train = df[mask_train_force]
     df_splittable = df[~mask_train_force]
     
-    X_split = df_splittable[FEATURE_COLS]
+    # Determine active feature columns dynamically
+    feature_cols = [c for c in FEATURE_COLS if c in df.columns]
+    for opt_col in ['aspect_ratio', 'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v']:
+        if opt_col in df.columns and opt_col not in feature_cols:
+            feature_cols.append(opt_col)
+
+    X_split = df_splittable[feature_cols]
     Y_split = df_splittable[TARGET_COLS]
     strata_split = df_splittable['scenario_type']
     
@@ -95,11 +101,12 @@ def load_and_split_dataset(csv_path=DATA_PATH, test_size=0.20, random_state=42):
     )
     
     # Recombine forced single-fault instances into training set
-    X_train = pd.concat([df_forced_train[FEATURE_COLS], X_train_sub]).reset_index(drop=True)
+    X_train = pd.concat([df_forced_train[feature_cols], X_train_sub]).reset_index(drop=True)
     Y_train = pd.concat([df_forced_train[TARGET_COLS], Y_train_sub]).reset_index(drop=True)
     
     print(f"Multi-Archetype Dataset Loaded Successfully!")
     print(f"  • Total Valid Runs: {len(df)}")
+    print(f"  • Features ({len(feature_cols)}): {feature_cols}")
     print(f"  • Training Samples: {len(X_train)} ({len(X_train)/len(df)*100:.1f}%)")
     print(f"  • Testing Samples:  {len(X_test)} ({len(X_test)/len(df)*100:.1f}%)\n")
     

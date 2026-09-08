@@ -24,7 +24,13 @@ if os.path.exists(r'C:\EnergyPlusV26-1-0'):
 from src.core.hvac_controller import HVACController
 from src.analysis.post_analysis import extract_yearly_metrics
 from src.analysis.weather_utils import calculate_degree_days
-from src.simulation.idf_modifier import create_and_size_archetype_idf, create_archetype_idf, safe_rmtree
+from src.simulation.idf_modifier import (
+    create_and_size_archetype_idf,
+    create_archetype_idf,
+    safe_rmtree,
+    ASPECT_RATIO_PRESETS,
+    ASPECT_RATIO_PRESET_NAMES
+)
 
 # Default relative paths
 BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
@@ -84,6 +90,14 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
         epw_path = epw_files[idx % len(epw_files)]
         epw_filename = os.path.basename(epw_path)
 
+        # Categorically stratified aspect ratio preset assignment across the 7 variations
+        ar_name = ASPECT_RATIO_PRESET_NAMES[idx % len(ASPECT_RATIO_PRESET_NAMES)]
+        ar_cfg = ASPECT_RATIO_PRESETS[ar_name]
+        ar_h = ar_cfg["h"]
+        ar_v = ar_cfg["v"]
+        ar_ratio = float(np.round(ar_h / ar_v, 4))
+        floor_area = float(np.round(ar_h * ar_v, 2))
+
         # Parse climate metrics
         degree_days = calculate_degree_days(epw_path)
         
@@ -91,6 +105,11 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
 
         archetypes.append({
             "archetype_id": arch_id,
+            "aspect_ratio_name": ar_name,
+            "aspect_ratio_h": ar_h,
+            "aspect_ratio_v": ar_v,
+            "aspect_ratio": ar_ratio,
+            "floor_area_m2": floor_area,
             "wwr": wwr,
             "occ_hours": occ_hours,
             "epw_path": epw_path,
@@ -223,6 +242,7 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
             epw_path=archetype["epw_path"],
             wwr=archetype["wwr"],
             occ_hours=archetype["occ_hours"],
+            aspect_ratio=archetype.get("aspect_ratio_name", "base_15x15"),
             temp_dir=worker_sizing_temp
         )
 
@@ -251,6 +271,7 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
         baseline_cfg = {
             'sat_reset': True, 
             'economizer': True, 
+            'fan_flow_reset': True,
             'occ_hours': archetype["occ_hours"]
         }
         
@@ -291,6 +312,11 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
         "archetype_id": archetype["archetype_id"],
         "scenario_type": scenario["desc"],
         "epw_filename": archetype["epw_filename"],
+        "aspect_ratio_name": archetype.get("aspect_ratio_name", "base_15x15"),
+        "aspect_ratio_h": archetype.get("aspect_ratio_h", 15.0),
+        "aspect_ratio_v": archetype.get("aspect_ratio_v", 15.0),
+        "aspect_ratio": archetype.get("aspect_ratio", 1.0),
+        "floor_area_m2": archetype.get("floor_area_m2", 225.0),
         "wwr": archetype["wwr"],
         "occ_hours": archetype["occ_hours"],
         "hdd18": archetype["hdd18"],
@@ -394,11 +420,12 @@ def run_multi_archetype_dataset_generation(
             epw_path=arch["epw_path"],
             wwr=arch["wwr"],
             occ_hours=arch["occ_hours"],
+            aspect_ratio=arch.get("aspect_ratio_name", "base_15x15"),
             temp_dir=temp_sizing_dir
         )
         elapsed_arch = time.perf_counter() - t_start_arch
         print(f"  [{arch_i+1}/{len(archetypes)}] Sized {arch['archetype_id']} "
-              f"(WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
+              f"(AR={arch.get('aspect_ratio_name', 'base_15x15')} [{arch.get('aspect_ratio_h', 15.0):.0f}x{arch.get('aspect_ratio_v', 15.0):.0f}], WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
     print("  -> Dynamic sizing and capacity hardcoding complete for all archetypes.")
 
     # 2. Generate Stratified Fault Scenarios (38 single + 365 dual split into 3 slices)
@@ -436,7 +463,11 @@ def run_multi_archetype_dataset_generation(
     print(f"\nTotal simulations queued: {total_sims} across {len(archetypes)} archetypes.\n")
 
     # Column ordering specification for master CSV
-    meta_cols = ["run_id", "archetype_id", "scenario_type", "epw_filename", "wwr", "occ_hours", "hdd18", "cdd10"]
+    meta_cols = [
+        "run_id", "archetype_id", "scenario_type", "epw_filename",
+        "aspect_ratio_name", "aspect_ratio_h", "aspect_ratio_v", "aspect_ratio", "floor_area_m2",
+        "wwr", "occ_hours", "hdd18", "cdd10"
+    ]
     target_cols = ["pct_delta_cooling", "pct_delta_heating", "pct_delta_fan", "delta_unmet_hours"]
     abs_cols = ["total_cooling_energy_transfer", "total_heating_energy_transfer", "total_fan_energy_use", "unmet_occupied_hours"]
     all_ordered_cols = meta_cols + fault_names + target_cols + abs_cols

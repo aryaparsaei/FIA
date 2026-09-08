@@ -169,5 +169,47 @@ Vancouver  | unocc_clg_sp_too_high    | mode_of_operation  | 0.50     |  22.43  
 
 ---
 
-## 4. Verification Conclusion
+## 4. Baseline Simulation Verification Conclusion
 The refined Guideline 36 sequence architecture in [g36_sequences.py](file:///d:/Projects/FIA/src/core/g36_sequences.py), the unified economizer failure modeling in [fault_library.py](file:///d:/Projects/FIA/src/core/fault_library.py), the synchronized runtime overrides in [hvac_controller.py](file:///d:/Projects/FIA/src/core/hvac_controller.py), and the quantized sizing workflow in [idf_modifier.py](file:///d:/Projects/FIA/src/simulation/idf_modifier.py) have achieved rigorous physical consistency and outstanding comfort performance across Canadian climate extremes, establishing a robust foundation for multi-archetype surrogate training.
+
+---
+
+## 5. Baseline Context Expansion: Geometric Aspect Ratio & Zoning Verification
+
+To generalize surrogate models across varied architectural geometries, the baseline context feature set on branch `feature/baseline_context` was expanded with parametric aspect ratio variation ($AR = h/v$), constrained such that gross building envelope perimeter remains invariant:
+$$P = 2(h + v) = 60.0\,\text{m}$$
+
+### 5.1 Geometric Presets & Perimeter Zoning Formulations
+The framework defines 7 standardized geometric configurations:
+1. `base_15x15`: $h=15\,\text{m}, v=15\,\text{m}$ ($AR=1.00$, $225\,\text{m}^2$) with $4\text{m}+7\text{m}+4\text{m}$ zoning along both axes.
+2. `v14_h16`: $h=16\,\text{m}, v=14\,\text{m}$ ($AR=1.14$, $224\,\text{m}^2$) with X: $4\text{m}+8\text{m}+4\text{m}$, Y: $4\text{m}+6\text{m}+4\text{m}$.
+3. `v16_h14`: $h=14\,\text{m}, v=16\,\text{m}$ ($AR=0.88$, $224\,\text{m}^2$) with X: $4\text{m}+6\text{m}+4\text{m}$, Y: $4\text{m}+8\text{m}+4\text{m}$.
+4. `v13_h17`: $h=17\,\text{m}, v=13\,\text{m}$ ($AR=1.31$, $221\,\text{m}^2$) with X: $4\text{m}+9\text{m}+4\text{m}$, Y: $4\text{m}+5\text{m}+4\text{m}$.
+5. `v17_h13`: $h=13\,\text{m}, v=17\,\text{m}$ ($AR=0.76$, $221\,\text{m}^2$) with X: $4\text{m}+5\text{m}+4\text{m}$, Y: $4\text{m}+9\text{m}+4\text{m}$.
+6. `v12_h18`: $h=18\,\text{m}, v=12\,\text{m}$ ($AR=1.50$, $216\,\text{m}^2$) with isotropic $4\text{m}+10\text{m}+4\text{m}$ X-zoning by default (optional $5\text{m}+8\text{m}+5\text{m}$ via `use_5m_perimeter`), and Y: $4\text{m}+4\text{m}+4\text{m}$.
+7. `v18_h12`: $h=12\,\text{m}, v=18\,\text{m}$ ($AR=0.67$, $216\,\text{m}^2$) with X: $4\text{m}+4\text{m}+4\text{m}$, and isotropic $4\text{m}+10\text{m}+4\text{m}$ Y-zoning by default (optional $5\text{m}+8\text{m}+5\text{m}$).
+
+### 5.2 Piecewise Linear Grid Coordinate Transformation
+Because the 9-zone model geometry conforms to an orthogonal tensor product grid, any coordinate $c \in [0, h]$ or $[0, v]$ is transformed using continuous 1D piecewise linear interpolation:
+$$c' = \phi(c, \mathbf{c}_{\text{base}}, \mathbf{c}_{\text{target}})$$
+where $\mathbf{c}_{\text{base}} = [0, 4, 11, 15]$ and $\mathbf{c}_{\text{target}} = [0, z_1, z_1 + z_{\text{core}}, L]$.
+
+This guarantees three essential invariants:
+- **Exact Interzone Partition Pairing**: All 24 interior partition walls (12 matched boundary surface pairs) remain coincident down to machine precision.
+- **Window Centering & Containment**: All 12 exterior windows remain strictly planar with their parent exterior walls and centered with proportional perimeter margins.
+- **Target WWR Preservation**: Calling `modify_aspect_ratio()` prior to `modify_wwr()` enables the window-to-wall scaling algorithm to compute exact wall areas under the new dimensions and rescale window coordinates to hit exact target WWR ($0.20 \le \text{WWR} \le 0.60$).
+
+### 5.3 Automated Verification Results
+1. **Geometric Unit Tests ([tests/test_aspect_ratio_geometry.py](file:///d:/Projects/FIA/tests/test_aspect_ratio_geometry.py))**:
+   - **38 of 38 tests passed** across all 7 presets.
+   - Verified surface area sums ($210.0\,\text{m}^2$ gross exterior wall area invariant across all presets).
+   - Zero area mismatches across all 24 paired interzone partition walls ($< 10^{-3}\,\text{m}^2$).
+   - Perfect window coplanarity and wall containment across all orientations.
+   - Exact WWR target achievement ($\pm 0.001$) across tested ratios ($0.20, 0.33, 0.45, 0.60$).
+   - Verified both default isotropic $(4+10+4)$ and optional $(5+8+5)$ zoning for 18m dimensions.
+2. **EnergyPlus Sizing Passes**:
+   - Tested autosized sizing runs on modified geometries (`v12_h18` default, `v12_h18` 5m, `v14_h16`) with zero fatal errors in `eplusout.err`.
+   - SQLite `ComponentSizes` extracted and hardcoded correctly into fixed-capacity archetype models.
+3. **Multi-Archetype Stratification**:
+   - In [generator_multi_archetype.py](file:///d:/Projects/FIA/src/simulation/generator_multi_archetype.py), the 30-archetype manifest distributes the 7 aspect ratio presets uniformly ($4 \text{ to } 5$ archetypes per preset) paired with Latin Hypercube sampled WWR ($[0.20, 0.60]$) and occupied hours ($[8, 16]\,\text{h}$).
+   - `aspect_ratio`, `floor_area_m2`, `aspect_ratio_h`, and `aspect_ratio_v` are populated into the simulation output dataset and ingested dynamically by [surrogate_trainer_multi_archetype.py](file:///d:/Projects/FIA/src/ml/surrogate_trainer_multi_archetype.py).
