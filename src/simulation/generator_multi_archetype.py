@@ -29,7 +29,9 @@ from src.simulation.idf_modifier import (
     create_archetype_idf,
     safe_rmtree,
     ASPECT_RATIO_PRESETS,
-    ASPECT_RATIO_PRESET_NAMES
+    ASPECT_RATIO_PRESET_NAMES,
+    VINTAGE_TIERS,
+    ENVELOPE_BOUNDS
 )
 
 # Default relative paths
@@ -54,22 +56,45 @@ def safe_rmtree(dir_path: str, max_retries: int = 5, delay: float = 0.2):
             time.sleep(delay)
 
 
-def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_idf_path=BASE_IDF_PATH) -> list[dict]:
+def generate_archetype_manifest(
+    num_archetypes: int = 30,
+    epw_dir: str = BUILDING_DIR,
+    base_idf_path: str = BASE_IDF_PATH,
+    seed: int = 42,
+    save_manifest_csv: bool = True
+) -> list[dict]:
     """
-    Generates M building/climate archetypes using 6D LHS for continuous context features:
-      - WWR [0.20, 0.60]
-      - Occ_Hours [8.0, 16.0] h
-      - Wall effective R-value [1.5, 6.0] m2-K/W
-      - Roof effective R-value [2.5, 7.0] m2-K/W
-      - Window U-factor [0.9, 3.6] W/m2-K
-      - Window SHGC [0.22, 0.60]
-    paired with available EPW weather files and parsed degree days (HDD18, CDD10).
+    Generates M building/climate archetypes enforcing physically coherent, stratified 3-tier
+    vintage archetypes (Tier 1: Legacy Pre-1990, Tier 2: Standard Code 1990-2015, Tier 3: High Performance Post-2015).
+    
+    Continuous physical envelope properties are sampled within realistic code-coherent cohorts
+    using per-tier 4D Latin Hypercube Sampling, completely eliminating unphysical envelope pairings.
+    
+    Macro-geometry (WWR, Aspect Ratio) and operational schedule (Occ_Hours) are continuously
+    sampled across global ranges independently of the vintage tier.
     """
-    # 1. 6D LHS sampling for WWR, Occ_Hours, R_wall, R_roof, U_win, SHGC
-    sampler = qmc.LatinHypercube(d=6, seed=42)
-    samples = sampler.random(n=num_archetypes)
+    # 1. Stratified Vintage Tier Cohort Allocation (e.g. 10 per tier across 30 baselines)
+    base_n = num_archetypes // 3
+    rem = num_archetypes % 3
+    tier_assignments = (
+        [1] * (base_n + (1 if rem > 0 else 0)) +
+        [2] * (base_n + (1 if rem > 1 else 0)) +
+        [3] * base_n
+    )
 
-    # 2. Locate EPW files in epw_dir
+    # 2. Decoupled 2D LHS for WWR [0.20, 0.60] and Occ_Hours [8.0, 16.0] h
+    decoupled_sampler = qmc.LatinHypercube(d=2, seed=seed)
+    decoupled_samples = decoupled_sampler.random(n=num_archetypes)
+
+    # 3. Stratified 4D LHS for envelope parameters per vintage tier
+    envelope_samples_by_tier = {}
+    for tier in [1, 2, 3]:
+        n_in_tier = tier_assignments.count(tier)
+        if n_in_tier > 0:
+            tier_sampler = qmc.LatinHypercube(d=4, seed=seed + tier * 10)
+            envelope_samples_by_tier[tier] = tier_sampler.random(n=n_in_tier)
+
+    # 4. Locate EPW files in epw_dir
     epw_files = []
     if os.path.exists(epw_dir):
         for root, _, files in os.walk(epw_dir):
@@ -84,18 +109,34 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
     epw_files = sorted(epw_files)
     os.makedirs(ARCHETYPE_IDF_DIR, exist_ok=True)
 
+    tier_counters = {1: 0, 2: 0, 3: 0}
     archetypes = []
-    for idx, s in enumerate(samples):
+
+    for idx in range(num_archetypes):
         arch_num = idx + 1
         arch_id = f"arch_{arch_num:02d}"
-        
-        wwr = float(np.round(0.20 + s[0] * (0.60 - 0.20), 4))
-        occ_hours = float(np.round(8.0 + s[1] * (16.0 - 8.0), 2))
-        r_val_wall = float(np.round(1.5 + s[2] * (6.0 - 1.5), 2))
-        r_val_roof = float(np.round(2.5 + s[3] * (7.0 - 2.5), 2))
-        u_val_win = float(np.round(0.9 + s[4] * (3.6 - 0.9), 2))
-        shgc_win = float(np.round(0.22 + s[5] * (0.60 - 0.22), 2))
-        
+        tier = tier_assignments[idx]
+        tier_cfg = VINTAGE_TIERS[tier]
+
+        # Decoupled continuous features
+        s_dec = decoupled_samples[idx]
+        wwr = float(np.round(0.20 + s_dec[0] * (0.60 - 0.20), 4))
+        occ_hours = float(np.round(8.0 + s_dec[1] * (16.0 - 8.0), 2))
+
+        # Stratified envelope features sampled within tier bounds
+        s_env = envelope_samples_by_tier[tier][tier_counters[tier]]
+        tier_counters[tier] += 1
+
+        r_wall_min, r_wall_max = tier_cfg["r_val_wall"]
+        r_roof_min, r_roof_max = tier_cfg["r_val_roof"]
+        u_win_min, u_win_max = tier_cfg["u_val_win"]
+        shgc_min, shgc_max = tier_cfg["shgc_win"]
+
+        r_val_wall = float(np.round(r_wall_min + s_env[0] * (r_wall_max - r_wall_min), 2))
+        r_val_roof = float(np.round(r_roof_min + s_env[1] * (r_roof_max - r_roof_min), 2))
+        u_val_win = float(np.round(u_win_min + s_env[2] * (u_win_max - u_win_min), 2))
+        shgc_win = float(np.round(shgc_min + s_env[3] * (shgc_max - shgc_min), 2))
+
         # Round-robin weather file assignment
         epw_path = epw_files[idx % len(epw_files)]
         epw_filename = os.path.basename(epw_path)
@@ -110,11 +151,12 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
 
         # Parse climate metrics
         degree_days = calculate_degree_days(epw_path)
-        
         idf_path = os.path.join(ARCHETYPE_IDF_DIR, f"{arch_id}.idf")
 
         archetypes.append({
             "archetype_id": arch_id,
+            "vintage_tier": tier,
+            "vintage_name": tier_cfg["name"],
             "aspect_ratio_name": ar_name,
             "aspect_ratio_h": ar_h,
             "aspect_ratio_v": ar_v,
@@ -133,6 +175,13 @@ def generate_archetype_manifest(num_archetypes=30, epw_dir=BUILDING_DIR, base_id
             "cdd10": degree_days["cdd10"],
             "idf_path": idf_path
         })
+
+    # Persist baseline archetype manifest CSV
+    if save_manifest_csv:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        manifest_path = os.path.join(DATA_DIR, "baseline_archetypes_manifest.csv")
+        manifest_df = pd.DataFrame(archetypes)
+        manifest_df.to_csv(manifest_path, index=False)
 
     return archetypes
 
@@ -330,6 +379,7 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
     return {
         "run_id": run_id,
         "archetype_id": archetype["archetype_id"],
+        "vintage_tier": archetype.get("vintage_tier"),
         "scenario_type": scenario["desc"],
         "epw_filename": archetype["epw_filename"],
         "aspect_ratio_name": archetype.get("aspect_ratio_name", "base_15x15"),
@@ -386,12 +436,11 @@ def compute_relative_targets(row: dict, baseline_metrics: dict) -> dict:
         pct_delta_fan = 0.0
 
     # Absolute and Percentage Unmet Hours Delta
+    # Denominator clamped to >= 10.0 hours to eliminate division-by-zero percentage explosions
     if Unmet_fault is not None:
         delta_unmet_hours = Unmet_fault - Unmet_base
-        if Unmet_base > 0:
-            pct_delta_unmet_hours = (delta_unmet_hours / Unmet_base) * 100.0
-        else:
-            pct_delta_unmet_hours = 0.0
+        safe_unmet_base = max(Unmet_base, 10.0)
+        pct_delta_unmet_hours = (delta_unmet_hours / safe_unmet_base) * 100.0
     else:
         delta_unmet_hours = 0.0
         pct_delta_unmet_hours = 0.0
@@ -502,7 +551,7 @@ def run_multi_archetype_dataset_generation(
 
     # Column ordering specification for master CSV
     meta_cols = [
-        "run_id", "archetype_id", "scenario_type", "epw_filename",
+        "run_id", "archetype_id", "vintage_tier", "scenario_type", "epw_filename",
         "aspect_ratio_name", "aspect_ratio_h", "aspect_ratio_v", "aspect_ratio", "floor_area_m2",
         "r_val_wall", "r_val_roof", "u_val_win", "shgc_win",
         "wwr", "occ_hours", "hdd18", "cdd10"

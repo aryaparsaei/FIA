@@ -515,7 +515,36 @@ ENVELOPE_BOUNDS = {
     "r_val_wall": (1.5, 6.0),      # m2-K/W (R-8.5 to R-34 h-ft2-F/Btu)
     "r_val_roof": (2.5, 7.0),      # m2-K/W (R-14 to R-40 h-ft2-F/Btu)
     "u_val_win":  (0.9, 3.6),      # W/m2-K
-    "shgc_win":   (0.22, 0.60)     # dimensionless
+    "shgc_win":   (0.22, 0.65)     # dimensionless (expanded to 0.65 for Legacy Tier 1)
+}
+
+# 3-Tier Building Vintage Archetype Cohorts
+# Enforces code-coherent, physically realistic envelope parameter groupings
+VINTAGE_TIERS = {
+    1: {
+        "name": "Legacy / Pre-1990",
+        "description": "Uninsulated / minimally insulated masonry/concrete assemblies with single/early double glazing",
+        "r_val_wall": (1.5, 2.2),   # m2-K/W
+        "r_val_roof": (2.5, 3.5),   # m2-K/W
+        "u_val_win":  (2.8, 3.6),   # W/m2-K
+        "shgc_win":   (0.50, 0.65)  # dimensionless
+    },
+    2: {
+        "name": "Standard Code / 1990-2015",
+        "description": "Standard ASHRAE 90.1 / NECB baseline stock with double glazing and cavity insulation",
+        "r_val_wall": (2.8, 4.0),   # m2-K/W
+        "r_val_roof": (4.0, 5.5),   # m2-K/W
+        "u_val_win":  (1.7, 2.2),   # W/m2-K
+        "shgc_win":   (0.35, 0.45)  # dimensionless
+    },
+    3: {
+        "name": "High Performance / Post-2015",
+        "description": "High-performance low-carbon envelopes, continuous exterior insulation, triple-pane Low-E glazing",
+        "r_val_wall": (4.5, 6.0),   # m2-K/W
+        "r_val_roof": (5.8, 7.0),   # m2-K/W
+        "u_val_win":  (0.9, 1.3),   # W/m2-K
+        "shgc_win":   (0.22, 0.30)  # dimensionless
+    }
 }
 
 # Substrate non-insulation layer resistances in base 9-zone model:
