@@ -37,7 +37,7 @@ def run_single_simulation(
     simController = HVACController(baseline_config=baseline_config, fault_config=fault_config)
 
     state = simController.api.state_manager.new_state()
-    simController.api.runtime.callback_after_predictor_before_hvac_managers(state, simController.timestep_callback)
+    simController.api.runtime.callback_after_predictor_before_hvac_managers(state, simController.timestep_callback)  # type: ignore[arg-type]
     simController.api.runtime.set_console_output_status(state, False)
 
     args = ['-d', output_dir, '-w', epw_file, '-x', idf_file]
@@ -74,11 +74,11 @@ def main():
     state = simController.api.state_manager.new_state()
 
     # Register callback hook
-    simController.api.runtime.callback_after_predictor_before_hvac_managers(state, simController.timestep_callback)
+    simController.api.runtime.callback_after_predictor_before_hvac_managers(state, simController.timestep_callback)  # type: ignore[arg-type]
     # Enable Quiet Mode (Mute stdout and stderr)
     simController.api.runtime.set_console_output_status(state, False)
 
-    args = ['-d', TEST_OUTPUT_DIR, '-w', EPW_FILE, '-x', IDF_FILE]
+    args: list[str | bytes] = ['-d', TEST_OUTPUT_DIR, '-w', EPW_FILE, '-x', IDF_FILE]
 
     print(f"Running single validation simulation... Output saving to: {TEST_OUTPUT_DIR}")
     start_time = time.perf_counter()

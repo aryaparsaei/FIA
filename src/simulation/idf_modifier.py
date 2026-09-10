@@ -12,6 +12,7 @@ import shutil
 import time
 import sqlite3
 import numpy as np
+from typing import TypedDict
 
 # Link EnergyPlus API path
 if os.path.exists(r'C:\EnergyPlusV26-1-0'):
@@ -37,7 +38,7 @@ def safe_rmtree(dir_path: str, max_retries: int = 5, delay: float = 0.2):
 
 def format_time(hours_float: float) -> str:
     """Converts decimal hours (e.g. 7.5) to EnergyPlus HH:MM string (e.g. '07:30')."""
-    total_minutes = int(round(hours_float * 60))
+    total_minutes = round(hours_float * 60)
     h = (total_minutes // 60) % 24
     m = total_minutes % 60
     if hours_float >= 24.0:
@@ -97,10 +98,20 @@ def parse_building_surface_areas(idf_text: str) -> dict[str, tuple[float, list[t
     return surfaces
 
 
+class AspectRatioPreset(TypedDict, total=False):
+    h: float
+    v: float
+    zx: tuple[float, float, float]
+    zy: tuple[float, float, float]
+    zx_alt: tuple[float, float, float]
+    zy_alt: tuple[float, float, float]
+    description: str
+
+
 # Master aspect ratio presets (h + v = 30m, 9-zone 3x3 layout)
 # Default for 18m dimension is isotropic 4m perimeter depth (4m + 10m + 4m).
 # If use_5m_perimeter=True, 18m dimension uses (5m + 8m + 5m) to maintain core width at 8m.
-ASPECT_RATIO_PRESETS = {
+ASPECT_RATIO_PRESETS: dict[str, AspectRatioPreset] = {
     "base_15x15": {
         "h": 15.0,
         "v": 15.0,
@@ -180,8 +191,8 @@ def transform_grid_coordinate(val: float, base_grid: list[float], new_grid: list
 def modify_aspect_ratio(
     idf_text: str,
     aspect_ratio: str | tuple[float, float] = "base_15x15",
-    zoning_x: tuple[float, float, float] = None,
-    zoning_y: tuple[float, float, float] = None,
+    zoning_x: tuple[float, float, float] | None = None,
+    zoning_y: tuple[float, float, float] | None = None,
     use_5m_perimeter: bool = False
 ) -> str:
     """
@@ -223,11 +234,13 @@ def modify_aspect_ratio(
         cfg = ASPECT_RATIO_PRESETS[preset_key]
         h = cfg["h"]
         v = cfg["v"]
-        zx = cfg.get("zx_alt") if (use_5m_perimeter and "zx_alt" in cfg) else cfg["zx"]
-        zy = cfg.get("zy_alt") if (use_5m_perimeter and "zy_alt" in cfg) else cfg["zy"]
+        alt_zx = cfg.get("zx_alt")
+        alt_zy = cfg.get("zy_alt")
+        zx = alt_zx if (use_5m_perimeter and alt_zx is not None) else cfg["zx"]
+        zy = alt_zy if (use_5m_perimeter and alt_zy is not None) else cfg["zy"]
     elif isinstance(aspect_ratio, (tuple, list)) and len(aspect_ratio) == 2:
-        h = float(aspect_ratio[0])
-        v = float(aspect_ratio[1])
+        h = aspect_ratio[0]
+        v = aspect_ratio[1]
         # Default zoning derivation
         if h == 18.0:
             zx = (5.0, 8.0, 5.0) if use_5m_perimeter else (4.0, 10.0, 4.0)
@@ -249,12 +262,12 @@ def modify_aspect_ratio(
 
     # Apply manual overrides if provided
     if zoning_x is not None:
-        zx = tuple(float(x) for x in zoning_x)
+        zx = zoning_x
     if zoning_y is not None:
-        zy = tuple(float(y) for y in zoning_y)
+        zy = zoning_y
 
-    new_x = [0.0, zx[0], zx[0] + zx[1], h]
-    new_y = [0.0, zy[0], zy[0] + zy[1], v]
+    new_x: list[float] = [0.0, zx[0], zx[0] + zx[1], h]
+    new_y: list[float] = [0.0, zy[0], zy[0] + zy[1], v]
 
     # 1. Transform all BuildingSurface:Detailed objects
     surf_pattern = re.compile(
@@ -351,7 +364,7 @@ def modify_wwr(idf_text: str, target_wwr: float) -> str:
     str
         IDF content string with modified window vertices.
     """
-    target_wwr = max(0.20, min(0.60, float(target_wwr)))
+    target_wwr = max(0.20, min(0.60, target_wwr))
     wall_data = parse_building_surface_areas(idf_text)
 
     pattern = re.compile(
@@ -450,7 +463,7 @@ def modify_occupancy_schedule(idf_text: str, occ_hours: float) -> str:
     str
         IDF content string with modified weekday schedules.
     """
-    occ_hours = max(8.0, min(16.0, float(occ_hours)))
+    occ_hours = max(8.0, min(16.0, occ_hours))
     t_start_val = max(0.0, 12.0 - occ_hours / 2.0)
     t_end_val = min(24.0, 12.0 + occ_hours / 2.0)
 
@@ -517,10 +530,10 @@ INSULATION_SPECIFIC_HEAT = 1210.0  # J/kg-K
 
 def set_envelope_thermal_properties(
     idf: str | object,
-    r_val_wall: float = None,
-    r_val_roof: float = None,
-    u_val_win: float = None,
-    shgc_win: float = None,
+    r_val_wall: float | None = None,
+    r_val_roof: float | None = None,
+    u_val_win: float | None = None,
+    shgc_win: float | None = None,
     is_top_floor: bool = False
 ) -> str:
     """
@@ -553,7 +566,7 @@ def set_envelope_thermal_properties(
 
     # 1. Update Exterior Wall Insulation
     if r_val_wall is not None:
-        val = float(r_val_wall)
+        val = r_val_wall
         if val <= 0:
             raise ValueError(f"r_val_wall must be a positive float, got {val}")
         r_wall_clamped = max(ENVELOPE_BOUNDS["r_val_wall"][0], min(ENVELOPE_BOUNDS["r_val_wall"][1], val))
@@ -606,7 +619,7 @@ def set_envelope_thermal_properties(
 
     # 2. Update Exterior Roof Insulation
     if r_val_roof is not None:
-        val = float(r_val_roof)
+        val = r_val_roof
         if val <= 0:
             raise ValueError(f"r_val_roof must be a positive float, got {val}")
         r_roof_clamped = max(ENVELOPE_BOUNDS["r_val_roof"][0], min(ENVELOPE_BOUNDS["r_val_roof"][1], val))
@@ -698,7 +711,7 @@ def set_envelope_thermal_properties(
                 pass
 
         if u_val_win is not None:
-            u_val = float(u_val_win)
+            u_val = u_val_win
             if u_val <= 0:
                 raise ValueError(f"u_val_win must be a positive float, got {u_val}")
             u_clamped = max(ENVELOPE_BOUNDS["u_val_win"][0], min(ENVELOPE_BOUNDS["u_val_win"][1], u_val))
@@ -706,7 +719,7 @@ def set_envelope_thermal_properties(
             u_clamped = existing_u
 
         if shgc_win is not None:
-            shgc_val = float(shgc_win)
+            shgc_val = shgc_win
             if shgc_val <= 0:
                 raise ValueError(f"shgc_win must be a positive float, got {shgc_val}")
             shgc_clamped = max(ENVELOPE_BOUNDS["shgc_win"][0], min(ENVELOPE_BOUNDS["shgc_win"][1], shgc_val))
@@ -810,7 +823,7 @@ def run_sizing_only(idf_path: str, epw_path: str, out_dir: str):
     state = api.state_manager.new_state()
     try:
         api.runtime.set_console_output_status(state, False)
-        args = ['-w', epw_abs, '-d', out_dir_abs, '-x', temp_sizing_idf]
+        args: list[str | bytes] = ['-w', epw_abs, '-d', out_dir_abs, '-x', temp_sizing_idf]
         rc = api.runtime.run_energyplus(state, args)
         if rc != 0:
             err_file = os.path.join(out_dir_abs, 'eplusout.err')
@@ -1094,12 +1107,12 @@ def create_and_size_archetype_idf(
     occ_hours: float,
     aspect_ratio: str | tuple[float, float] = "base_15x15",
     use_5m_perimeter: bool = False,
-    r_val_wall: float = None,
-    r_val_roof: float = None,
-    u_val_win: float = None,
-    shgc_win: float = None,
+    r_val_wall: float | None = None,
+    r_val_roof: float | None = None,
+    u_val_win: float | None = None,
+    shgc_win: float | None = None,
     is_top_floor: bool = False,
-    temp_dir: str = None
+    temp_dir: str | None = None
 ) -> str:
     """
     Coordinates geometry, envelope thermal property, and schedule modifications, executes
@@ -1216,10 +1229,10 @@ def create_archetype_idf(
     occ_hours: float,
     aspect_ratio: str | tuple[float, float] = "base_15x15",
     use_5m_perimeter: bool = False,
-    r_val_wall: float = None,
-    r_val_roof: float = None,
-    u_val_win: float = None,
-    shgc_win: float = None,
+    r_val_wall: float | None = None,
+    r_val_roof: float | None = None,
+    u_val_win: float | None = None,
+    shgc_win: float | None = None,
     is_top_floor: bool = False
 ) -> str:
     """

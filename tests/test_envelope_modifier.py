@@ -118,11 +118,13 @@ def test_envelope_wall_and_roof_material_decoupling():
 
     # 4. Verify calculated effective assembly R-values
     m_wall_mat = re.search(r'Material\s*,\s*Exterior Wall Insulation\s*,[^;]+;', mod_text, re.DOTALL)
+    assert m_wall_mat is not None
     d_wall = float(parse_idf_tokens(m_wall_mat.group(0))[3])
     r_wall_actual = (d_wall / INSULATION_CONDUCTIVITY) + R_WALL_SUBSTRATE
     assert abs(r_wall_actual - 4.5) < 1e-4
 
     m_roof_mat = re.search(r'Material\s*,\s*Exterior Roof Insulation\s*,[^;]+;', mod_text, re.DOTALL)
+    assert m_roof_mat is not None
     d_roof = float(parse_idf_tokens(m_roof_mat.group(0))[3])
     r_roof_actual = (d_roof / INSULATION_CONDUCTIVITY) + R_ROOF_SUBSTRATE
     assert abs(r_roof_actual - 5.0) < 1e-4

@@ -18,7 +18,12 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
-import shap
+try:
+    import shap
+    SHAP_AVAILABLE = True
+except (ImportError, Exception):
+    shap = None  # type: ignore
+    SHAP_AVAILABLE = False
 
 # -----------------------------------------------------------------------------
 # Configuration & Constants
@@ -88,7 +93,7 @@ def load_and_prepare_test_data(data_path=DEFAULT_DATA_PATH, test_size=0.20, rand
     # Stratified Split (isolate single instances to prevent split errors)
     strata = df['scenario_type']
     strata_counts = strata.value_counts()
-    single_instance_strata = strata_counts[strata_counts < 2].index
+    single_instance_strata = strata_counts.index[strata_counts < 2]
     mask_train_force = strata.isin(single_instance_strata) | strata.str.startswith('single_')
 
     df_splittable = df[~mask_train_force]
@@ -205,6 +210,10 @@ def generate_individual_diagnostics(models, df_test, feature_cols, active_target
 
 def generate_shap_plots(models, df_test, feature_cols, active_targets, save_dir):
     """Computes SHAP explanations and generates beeswarm summary plots."""
+    if not SHAP_AVAILABLE or shap is None:
+        print("  • Warning: shap is not available on this system. Skipping SHAP plots.")
+        return
+
     os.makedirs(save_dir, exist_ok=True)
     X_test = df_test[feature_cols]
 

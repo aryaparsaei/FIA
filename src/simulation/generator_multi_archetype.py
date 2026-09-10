@@ -299,7 +299,7 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
         state = simController.api.state_manager.new_state()
 
         simController.api.runtime.callback_after_predictor_before_hvac_managers(
-            state, simController.timestep_callback
+            state, simController.timestep_callback  # type: ignore[arg-type]
         )
         simController.api.runtime.set_console_output_status(state, False)
 
@@ -557,7 +557,7 @@ def run_multi_archetype_dataset_generation(
                 if completed_records:
                     df_out = pd.DataFrame(completed_records)
                     existing_cols = [c for c in all_ordered_cols if c in df_out.columns]
-                    df_out = df_out[existing_cols].sort_values(["archetype_id", "run_id"])
+                    df_out = df_out.reindex(columns=existing_cols).sort_values(by=["archetype_id", "run_id"])
                     df_out.to_csv(output_csv_path, index=False)
 
                 # Progress reporting

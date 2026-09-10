@@ -35,7 +35,7 @@ def _worker_process_simulation(epw_file, idf_file, fault_config, output_dir, que
         state = simController.api.state_manager.new_state()
         
         simController.api.runtime.callback_after_predictor_before_hvac_managers(
-            state, simController.timestep_callback
+            state, simController.timestep_callback  # type: ignore[arg-type]
         )
         simController.api.runtime.set_console_output_status(state, False)
 
