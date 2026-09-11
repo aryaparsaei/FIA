@@ -202,9 +202,9 @@ Schedule:Compact,
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
         For: Weekdays,           !- Field 2
-    Until: 06:30,            !- Field 3
+    Until: 06:54,            !- Field 3
     0.0,                     !- Field 4
-    Until: 17:30,            !- Field 5
+    Until: 17:06,            !- Field 5
     1.0,                     !- Field 6
     Until: 24:00,            !- Field 7
     0.0,
@@ -234,9 +234,9 @@ Schedule:Compact,
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
         For: Weekdays,           !- Field 2
-    Until: 06:30,            !- Field 3
+    Until: 06:54,            !- Field 3
     0.0,                     !- Field 4
-    Until: 17:30,            !- Field 5
+    Until: 17:06,            !- Field 5
     1.0,                     !- Field 6
     Until: 24:00,            !- Field 7
     0.0,
@@ -266,9 +266,9 @@ Schedule:Compact,
     Fraction,                !- Schedule Type Limits Name
     Through: 12/31,          !- Field 1
         For: Weekdays,           !- Field 2
-    Until: 06:30,            !- Field 3
+    Until: 06:54,            !- Field 3
     0.0,                     !- Field 4
-    Until: 17:30,            !- Field 5
+    Until: 17:06,            !- Field 5
     1.0,                     !- Field 6
     Until: 24:00,            !- Field 7
     0.0,
@@ -652,7 +652,7 @@ Material,
 Material,
     Exterior Wall Insulation, !- Name
     MediumRough,             !- Roughness
-    0.034287,          !- Thickness {m}
+    0.048087,          !- Thickness {m}
     0.0300,           !- Conductivity {W/m-K}
     43.0,            !- Density {kg/m3}
     1210.0;           !- Specific Heat {J/kg-K}
@@ -676,7 +676,7 @@ Material,
 Material,
     Exterior Roof Insulation, !- Name
     MediumRough,             !- Roughness
-    0.061199,          !- Thickness {m}
+    0.069299,          !- Thickness {m}
     0.0300,           !- Conductivity {W/m-K}
     43.0,            !- Density {kg/m3}
     1210.0;           !- Specific Heat {J/kg-K}
@@ -745,8 +745,8 @@ Material:AirGap,
 
 WindowMaterial:SimpleGlazingSystem,
     simpleWindow,            !- Name
-    2.760,                   !- U-Factor {W/m2-K}
-    0.300;                   !- Solar Heat Gain Coefficient                     !- Solar Heat Gain Coefficient
+    2.930,                   !- U-Factor {W/m2-K}
+    0.530;                   !- Solar Heat Gain Coefficient                     !- Solar Heat Gain Coefficient
 
 
 !-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:GLAZING ===========
@@ -2317,18 +2317,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    1.026210,          !- Vertex 1 X-coordinate {m}
+    0.967140,          !- Vertex 1 X-coordinate {m}
     0.000000,          !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
-    1.026210,          !- Vertex 2 X-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
+    0.967140,          !- Vertex 2 X-coordinate {m}
     0.000000,          !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
-    2.973790,                       !- Vertex 3 X-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
+    3.032860,                       !- Vertex 3 X-coordinate {m}
     0.000000,          !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
-    2.973790,                       !- Vertex 4 X-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
+    3.032860,                       !- Vertex 4 X-coordinate {m}
     0.000000,          !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     72F089,                  !- Name
@@ -2340,18 +2340,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    6.196891,          !- Vertex 1 X-coordinate {m}
+    6.087515,          !- Vertex 1 X-coordinate {m}
     0.000000,          !- Vertex 1 Y-coordinate {m}
-    2.538860,          !- Vertex 1 Z-coordinate {m}
-    6.196891,          !- Vertex 2 X-coordinate {m}
+    2.586712,          !- Vertex 1 Z-coordinate {m}
+    6.087515,          !- Vertex 2 X-coordinate {m}
     0.000000,          !- Vertex 2 Y-coordinate {m}
-    0.961140,          !- Vertex 2 Z-coordinate {m}
-    9.803109,          !- Vertex 3 X-coordinate {m}
+    0.913288,          !- Vertex 2 Z-coordinate {m}
+    9.912485,          !- Vertex 3 X-coordinate {m}
     0.000000,          !- Vertex 3 Y-coordinate {m}
-    0.961140,          !- Vertex 3 Z-coordinate {m}
-    9.803109,          !- Vertex 4 X-coordinate {m}
+    0.913288,          !- Vertex 3 Z-coordinate {m}
+    9.912485,          !- Vertex 4 X-coordinate {m}
     0.000000,          !- Vertex 4 Y-coordinate {m}
-    2.538860;          !- Vertex 4 Z-coordinate {m}
+    2.586712;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     6E2437,                  !- Name
@@ -2363,18 +2363,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    13.026210,                      !- Vertex 1 X-coordinate {m}
+    12.967140,                      !- Vertex 1 X-coordinate {m}
     0.000000,          !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
-    13.026210,                      !- Vertex 2 X-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
+    12.967140,                      !- Vertex 2 X-coordinate {m}
     0.000000,          !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
-    14.973790,         !- Vertex 3 X-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
+    15.032860,         !- Vertex 3 X-coordinate {m}
     0.000000,          !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
-    14.973790,         !- Vertex 4 X-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
+    15.032860,         !- Vertex 4 X-coordinate {m}
     0.000000,          !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     FF2C82,                  !- Name
@@ -2387,17 +2387,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     16.000000,         !- Vertex 1 X-coordinate {m}
-    5.647669,          !- Vertex 1 Y-coordinate {m}
-    2.538860,          !- Vertex 1 Z-coordinate {m}
+    5.565636,          !- Vertex 1 Y-coordinate {m}
+    2.586712,          !- Vertex 1 Z-coordinate {m}
     16.000000,         !- Vertex 2 X-coordinate {m}
-    5.647669,          !- Vertex 2 Y-coordinate {m}
-    0.961140,          !- Vertex 2 Z-coordinate {m}
+    5.565636,          !- Vertex 2 Y-coordinate {m}
+    0.913288,          !- Vertex 2 Z-coordinate {m}
     16.000000,         !- Vertex 3 X-coordinate {m}
-    8.352331,          !- Vertex 3 Y-coordinate {m}
-    0.961140,          !- Vertex 3 Z-coordinate {m}
+    8.434364,          !- Vertex 3 Y-coordinate {m}
+    0.913288,          !- Vertex 3 Z-coordinate {m}
     16.000000,         !- Vertex 4 X-coordinate {m}
-    8.352331,          !- Vertex 4 Y-coordinate {m}
-    2.538860;          !- Vertex 4 Z-coordinate {m}
+    8.434364,          !- Vertex 4 Y-coordinate {m}
+    2.586712;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     9BDB24,                  !- Name
@@ -2410,17 +2410,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     16.000000,         !- Vertex 1 X-coordinate {m}
-    11.026210,                      !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
+    10.967140,                      !- Vertex 1 Y-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
     16.000000,         !- Vertex 2 X-coordinate {m}
-    11.026210,                      !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
+    10.967140,                      !- Vertex 2 Y-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
     16.000000,         !- Vertex 3 X-coordinate {m}
-    12.973790,         !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
+    13.032860,         !- Vertex 3 Y-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
     16.000000,         !- Vertex 4 X-coordinate {m}
-    12.973790,         !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    13.032860,         !- Vertex 4 Y-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     B5D543,                  !- Name
@@ -2433,17 +2433,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     0.000000,          !- Vertex 1 X-coordinate {m}
-    2.973790,                       !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
+    3.032860,                       !- Vertex 1 Y-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
     0.000000,          !- Vertex 2 X-coordinate {m}
-    2.973790,                       !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
+    3.032860,                       !- Vertex 2 Y-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
     0.000000,          !- Vertex 3 X-coordinate {m}
-    1.026210,          !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
+    0.967140,          !- Vertex 3 Y-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
     0.000000,          !- Vertex 4 X-coordinate {m}
-    1.026210,          !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    0.967140,          !- Vertex 4 Y-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     77C5AD,                  !- Name
@@ -2456,17 +2456,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     0.000000,          !- Vertex 1 X-coordinate {m}
-    8.352331,          !- Vertex 1 Y-coordinate {m}
-    2.538860,          !- Vertex 1 Z-coordinate {m}
+    8.434364,          !- Vertex 1 Y-coordinate {m}
+    2.586712,          !- Vertex 1 Z-coordinate {m}
     0.000000,          !- Vertex 2 X-coordinate {m}
-    8.352331,          !- Vertex 2 Y-coordinate {m}
-    0.961140,          !- Vertex 2 Z-coordinate {m}
+    8.434364,          !- Vertex 2 Y-coordinate {m}
+    0.913288,          !- Vertex 2 Z-coordinate {m}
     0.000000,          !- Vertex 3 X-coordinate {m}
-    5.647669,          !- Vertex 3 Y-coordinate {m}
-    0.961140,          !- Vertex 3 Z-coordinate {m}
+    5.565636,          !- Vertex 3 Y-coordinate {m}
+    0.913288,          !- Vertex 3 Z-coordinate {m}
     0.000000,          !- Vertex 4 X-coordinate {m}
-    5.647669,          !- Vertex 4 Y-coordinate {m}
-    2.538860;          !- Vertex 4 Z-coordinate {m}
+    5.565636,          !- Vertex 4 Y-coordinate {m}
+    2.586712;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     E79456,                  !- Name
@@ -2479,17 +2479,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     0.000000,          !- Vertex 1 X-coordinate {m}
-    12.973790,         !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
+    13.032860,         !- Vertex 1 Y-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
     0.000000,          !- Vertex 2 X-coordinate {m}
-    12.973790,         !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
+    13.032860,         !- Vertex 2 Y-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
     0.000000,          !- Vertex 3 X-coordinate {m}
-    11.026210,                      !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
+    10.967140,                      !- Vertex 3 Y-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
     0.000000,          !- Vertex 4 X-coordinate {m}
-    11.026210,                      !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    10.967140,                      !- Vertex 4 Y-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     704EC2,                  !- Name
@@ -2502,17 +2502,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     16.000000,         !- Vertex 1 X-coordinate {m}
-    1.026210,          !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
+    0.967140,          !- Vertex 1 Y-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
     16.000000,         !- Vertex 2 X-coordinate {m}
-    1.026210,          !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
+    0.967140,          !- Vertex 2 Y-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
     16.000000,         !- Vertex 3 X-coordinate {m}
-    2.973790,                       !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
+    3.032860,                       !- Vertex 3 Y-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
     16.000000,         !- Vertex 4 X-coordinate {m}
-    2.973790,                       !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    3.032860,                       !- Vertex 4 Y-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     8063A7,                  !- Name
@@ -2524,18 +2524,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    14.973790,         !- Vertex 1 X-coordinate {m}
+    15.032860,         !- Vertex 1 X-coordinate {m}
     14.000000,         !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
-    14.973790,         !- Vertex 2 X-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
+    15.032860,         !- Vertex 2 X-coordinate {m}
     14.000000,         !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
-    13.026210,                      !- Vertex 3 X-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
+    12.967140,                      !- Vertex 3 X-coordinate {m}
     14.000000,         !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
-    13.026210,                      !- Vertex 4 X-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
+    12.967140,                      !- Vertex 4 X-coordinate {m}
     14.000000,         !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     143FF9,                  !- Name
@@ -2547,18 +2547,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    9.803109,          !- Vertex 1 X-coordinate {m}
+    9.912485,          !- Vertex 1 X-coordinate {m}
     14.000000,         !- Vertex 1 Y-coordinate {m}
-    2.538860,          !- Vertex 1 Z-coordinate {m}
-    9.803109,          !- Vertex 2 X-coordinate {m}
+    2.586712,          !- Vertex 1 Z-coordinate {m}
+    9.912485,          !- Vertex 2 X-coordinate {m}
     14.000000,         !- Vertex 2 Y-coordinate {m}
-    0.961140,          !- Vertex 2 Z-coordinate {m}
-    6.196891,          !- Vertex 3 X-coordinate {m}
+    0.913288,          !- Vertex 2 Z-coordinate {m}
+    6.087515,          !- Vertex 3 X-coordinate {m}
     14.000000,         !- Vertex 3 Y-coordinate {m}
-    0.961140,          !- Vertex 3 Z-coordinate {m}
-    6.196891,          !- Vertex 4 X-coordinate {m}
+    0.913288,          !- Vertex 3 Z-coordinate {m}
+    6.087515,          !- Vertex 4 X-coordinate {m}
     14.000000,         !- Vertex 4 Y-coordinate {m}
-    2.538860;          !- Vertex 4 Z-coordinate {m}
+    2.586712;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     1D9C77,                  !- Name
@@ -2570,18 +2570,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    2.973790,                       !- Vertex 1 X-coordinate {m}
+    3.032860,                       !- Vertex 1 X-coordinate {m}
     14.000000,         !- Vertex 1 Y-coordinate {m}
-    2.480342,          !- Vertex 1 Z-coordinate {m}
-    2.973790,                       !- Vertex 2 X-coordinate {m}
+    2.524645,          !- Vertex 1 Z-coordinate {m}
+    3.032860,                       !- Vertex 2 X-coordinate {m}
     14.000000,         !- Vertex 2 Y-coordinate {m}
-    1.019658,          !- Vertex 2 Z-coordinate {m}
-    1.026210,          !- Vertex 3 X-coordinate {m}
+    0.975355,          !- Vertex 2 Z-coordinate {m}
+    0.967140,          !- Vertex 3 X-coordinate {m}
     14.000000,         !- Vertex 3 Y-coordinate {m}
-    1.019658,          !- Vertex 3 Z-coordinate {m}
-    1.026210,          !- Vertex 4 X-coordinate {m}
+    0.975355,          !- Vertex 3 Z-coordinate {m}
+    0.967140,          !- Vertex 4 X-coordinate {m}
     14.000000,         !- Vertex 4 Y-coordinate {m}
-    2.480342;          !- Vertex 4 Z-coordinate {m}
+    2.524645;          !- Vertex 4 Z-coordinate {m}
 
 
 !-   ===========  ALL OBJECTS IN CLASS: PEOPLE ===========
@@ -2728,7 +2728,7 @@ HVACTemplate:Zone:VAV,
     south,                   !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_south,        !- Template Thermostat Name
-    0.101098,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.143427,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2762,7 +2762,7 @@ HVACTemplate:Zone:VAV,
     southEast,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_southEast,    !- Template Thermostat Name
-    0.0691885,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.111485,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2796,7 +2796,7 @@ HVACTemplate:Zone:VAV,
     southWest,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_southWest,    !- Template Thermostat Name
-    0.0838622,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.128895,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2830,7 +2830,7 @@ HVACTemplate:Zone:VAV,
     west,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_west,         !- Template Thermostat Name
-    0.108814,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.164541,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2864,7 +2864,7 @@ HVACTemplate:Zone:VAV,
     east,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_east,         !- Template Thermostat Name
-    0.0871363,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.133799,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2898,7 +2898,7 @@ HVACTemplate:Zone:VAV,
     core,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_core,         !- Template Thermostat Name
-    0.102401,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.111958,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2932,7 +2932,7 @@ HVACTemplate:Zone:VAV,
     north,                   !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_north,        !- Template Thermostat Name
-    0.0800048,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.099085,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -2966,7 +2966,7 @@ HVACTemplate:Zone:VAV,
     northWest,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_northWest,    !- Template Thermostat Name
-    0.0790973,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.122311,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -3000,7 +3000,7 @@ HVACTemplate:Zone:VAV,
     northEast,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_northEast,    !- Template Thermostat Name
-    0.059905,  !- Supply Air Maximum Flow Rate {m3/s}
+    0.0949902,  !- Supply Air Maximum Flow Rate {m3/s}
     2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
@@ -3036,7 +3036,7 @@ HVACTemplate:Zone:VAV,
 HVACTemplate:System:PackagedVAV,
     AHU1,                    !- Name
     AHUSch,                  !- System Availability Schedule Name
-    0.771508,  !- Supply Fan Maximum Flow Rate {m3/s}
+    1.1105,  !- Supply Fan Maximum Flow Rate {m3/s}
     0.112125,  !- Supply Fan Minimum Flow Rate {m3/s}
     DrawThrough,             !- Supply Fan Placement
     0.7,                     !- Supply Fan Total Efficiency
@@ -3047,7 +3047,7 @@ HVACTemplate:System:PackagedVAV,
     coolingSch,              !- Cooling Coil Availability Schedule Name
     SAT_SP_c,                !- Cooling Coil Setpoint Schedule Name
     ,                        !- Cooling Coil Design Setpoint {C}
-    13000.0,  !- Cooling Coil Gross Rated Total Capacity {W}
+    18500.0,  !- Cooling Coil Gross Rated Total Capacity {W}
     0.859849,  !- Cooling Coil Gross Rated Sensible Heat Ratio
     3,                       !- Cooling Coil Gross Rated COP {W/W}
     Electric,                !- Heating Coil Type
@@ -3057,7 +3057,7 @@ HVACTemplate:System:PackagedVAV,
     1000.0,  !- Heating Coil Capacity {W}
     0.8,                     !- Gas Heating Coil Efficiency
     ,                        !- Gas Heating Coil Parasitic Electric Load {W}
-    0.771508,  !- Maximum Outdoor Air Flow Rate {m3/s}
+    1.1105,  !- Maximum Outdoor Air Flow Rate {m3/s}
     0.112125,  !- Minimum Outdoor Air Flow Rate {m3/s}
     FixedMinimum,            !- Minimum Outdoor Air Control Type
     minOA_Sch,               !- Minimum Outdoor Air Schedule Name

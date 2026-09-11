@@ -459,7 +459,9 @@ def run_multi_archetype_dataset_generation(
     max_workers=None,
     test_limit_archetypes=None,
     test_limit_scenarios=None,
-    output_csv_name=DEFAULT_CSV_NAME
+    output_csv_name=DEFAULT_CSV_NAME,
+    resume=True,
+    force_resize=False
 ):
     total_cpus = os.cpu_count() or 4
     if max_workers is None or max_workers <= 0:
@@ -477,8 +479,27 @@ def run_multi_archetype_dataset_generation(
     print(f"System CPU Cores    : {total_cpus}")
     print(f"Allocated Workers   : {max_workers} Cores")
     print(f"Target Archetypes   : {num_archetypes}")
-    print(f"Output Matrix CSV   : {output_csv_path}")
-    print("-" * 70)
+    # Check for existing checkpoint early to report resume status immediately
+    already_done_run_ids = set()
+    completed_records = []
+    baseline_cache = {}
+
+    if resume and os.path.exists(output_csv_path) and os.path.getsize(output_csv_path) > 0:
+        try:
+            existing_df = pd.read_csv(output_csv_path)
+            if "run_id" in existing_df.columns:
+                already_done_run_ids = set(existing_df["run_id"].dropna().astype(str))
+                completed_records = existing_df.to_dict("records")
+                base_rows = existing_df[existing_df["scenario_type"] == "baseline"]
+                for _, r in base_rows.iterrows():
+                    baseline_cache[r["archetype_id"]] = r.to_dict()
+                print(f"[RESUME CHECKPOINT DETECTED]")
+                print(f"  Found existing dataset : {output_csv_path}")
+                print(f"  Completed Simulations  : {len(already_done_run_ids)} runs")
+                print(f"  Pre-loaded Baselines   : {len(baseline_cache)} cached archetypes")
+                print("-" * 70)
+        except Exception as e:
+            print(f"[WARNING] Could not parse existing CSV for resume: {e}")
 
     # 1. Generate Archetype Manifest
     print("\n[Phase 1] Generating Building & Climate Archetype Manifest...")
@@ -488,32 +509,39 @@ def run_multi_archetype_dataset_generation(
         print(f"[TEST RUN MODE] Limiting archetypes from {len(archetypes)} to {test_limit_archetypes}.")
         archetypes = archetypes[:test_limit_archetypes]
 
-    # Pre-generate and size all archetype IDF files
-    print(f"Pre-generating and autosizing {len(archetypes)} archetype IDF files...")
-    for arch_i, arch in enumerate(archetypes):
-        t_start_arch = time.perf_counter()
-        temp_sizing_dir = os.path.join(OUTPUT_ROOT, "temp_sizing", arch["archetype_id"])
-        create_and_size_archetype_idf(
-            base_idf_path=BASE_IDF_PATH,
-            final_idf_path=arch["idf_path"],
-            epw_path=arch["epw_path"],
-            wwr=arch["wwr"],
-            occ_hours=arch["occ_hours"],
-            aspect_ratio=arch.get("aspect_ratio_name", "base_15x15"),
-            r_val_wall=arch.get("r_val_wall"),
-            r_val_roof=arch.get("r_val_roof"),
-            u_val_win=arch.get("u_val_win"),
-            shgc_win=arch.get("shgc_win"),
-            is_top_floor=arch.get("is_top_floor", False),
-            temp_dir=temp_sizing_dir
-        )
-        elapsed_arch = time.perf_counter() - t_start_arch
-        print(f"  [{arch_i+1}/{len(archetypes)}] Sized {arch['archetype_id']} "
-              f"(AR={arch.get('aspect_ratio_name', 'base_15x15')} [{arch.get('aspect_ratio_h', 15.0):.0f}x{arch.get('aspect_ratio_v', 15.0):.0f}], "
-              f"Rwall={arch.get('r_val_wall'):.2f}, Rroof={arch.get('r_val_roof'):.2f}, "
-              f"Uwin={arch.get('u_val_win'):.2f}, SHGC={arch.get('shgc_win'):.2f}, "
-              f"WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
-    print("  -> Dynamic sizing and capacity hardcoding complete for all archetypes.")
+    # Pre-generate and size archetype IDF files (skip existing unless force_resize is True)
+    needed_sizing = archetypes if force_resize else [a for a in archetypes if not os.path.exists(a["idf_path"])]
+    if needed_sizing:
+        mode_label = "forced rebuild" if force_resize else "missing"
+        print(f"Pre-generating and autosizing {len(needed_sizing)}/{len(archetypes)} archetype IDF files ({mode_label})...")
+        for arch_i, arch in enumerate(archetypes):
+            if not force_resize and os.path.exists(arch["idf_path"]):
+                continue
+            t_start_arch = time.perf_counter()
+            temp_sizing_dir = os.path.join(OUTPUT_ROOT, "temp_sizing", arch["archetype_id"])
+            create_and_size_archetype_idf(
+                base_idf_path=BASE_IDF_PATH,
+                final_idf_path=arch["idf_path"],
+                epw_path=arch["epw_path"],
+                wwr=arch["wwr"],
+                occ_hours=arch["occ_hours"],
+                aspect_ratio=arch.get("aspect_ratio_name", "base_15x15"),
+                r_val_wall=arch.get("r_val_wall"),
+                r_val_roof=arch.get("r_val_roof"),
+                u_val_win=arch.get("u_val_win"),
+                shgc_win=arch.get("shgc_win"),
+                is_top_floor=arch.get("is_top_floor", False),
+                temp_dir=temp_sizing_dir
+            )
+            elapsed_arch = time.perf_counter() - t_start_arch
+            print(f"  [{arch_i+1}/{len(archetypes)}] Sized {arch['archetype_id']} "
+                  f"(AR={arch.get('aspect_ratio_name', 'base_15x15')} [{arch.get('aspect_ratio_h', 15.0):.0f}x{arch.get('aspect_ratio_v', 15.0):.0f}], "
+                  f"Rwall={arch.get('r_val_wall'):.2f}, Rroof={arch.get('r_val_roof'):.2f}, "
+                  f"Uwin={arch.get('u_val_win'):.2f}, SHGC={arch.get('shgc_win'):.2f}, "
+                  f"WWR={arch['wwr']:.2f}, Occ={arch['occ_hours']:.1f}h, EPW={arch['epw_filename']}) in {elapsed_arch:.2f}s")
+        print("  -> Dynamic sizing and capacity hardcoding complete for all archetypes.")
+    else:
+        print(f"  -> All {len(archetypes)} archetype IDFs already exist and are sized in {ARCHETYPE_IDF_DIR}. Skipping sizing pass.")
 
     # 2. Generate Stratified Fault Scenarios (38 single + 365 dual split into 3 slices)
     print("\n[Phase 2] Generating Stratified Single and Sliced Dual Fault Scenarios...")
@@ -560,24 +588,40 @@ def run_multi_archetype_dataset_generation(
     abs_cols = ["total_cooling_energy_transfer", "total_heating_energy_transfer", "total_fan_energy_use", "unmet_occupied_hours"]
     all_ordered_cols = meta_cols + fault_names + target_cols + abs_cols
 
-    baseline_cache = {}
     pending_results = []
-    completed_records = []
-    raw_results_buffer = []
 
+    tasks_to_run = [t for t in tasks if str(t[0]) not in already_done_run_ids]
+    completed_count = len(already_done_run_ids)
+    success_count = completed_count
+
+    print(f"\nTotal simulations in matrix : {total_sims}")
+    print(f"Already completed           : {completed_count}")
+    print(f"Remaining simulations to run: {len(tasks_to_run)}\n")
+
+    if not tasks_to_run:
+        print("[SUCCESS] All simulations in matrix have already been completed!")
+        return
+
+    raw_results_buffer = []
     start_time = time.perf_counter()
-    completed_count = 0
-    success_count = 0
+    new_completed = 0
+    new_success = 0
+    last_save_time = time.perf_counter()
+    save_interval_sec = 25.0
+    save_batch_size = 20
+    new_runs_since_last_save = 0
 
     try:
         with mp.Pool(processes=max_workers) as pool:
-            for res in pool.imap_unordered(worker_run_archetype_simulation, tasks):
+            for res in pool.imap_unordered(worker_run_archetype_simulation, tasks_to_run):
                 completed_count += 1
+                new_completed += 1
                 status = res.pop("_status", "SUCCESS")
                 error = res.pop("_error", "")
 
                 if status == "SUCCESS":
                     success_count += 1
+                    new_success += 1
                 else:
                     print(f"\n  [WARNING] Run {res['run_id']} failed: {error}")
 
@@ -602,17 +646,27 @@ def run_multi_archetype_dataset_generation(
                         still_pending.append(p_res)
                 pending_results = still_pending
 
-                # Incremental CSV save
-                if completed_records:
+                new_runs_since_last_save += 1
+                now = time.perf_counter()
+
+                # Periodic memory-safe incremental CSV save (every 20 runs or 25s, avoiding tight-loop sort & alloc)
+                if completed_records and (new_runs_since_last_save >= save_batch_size or (now - last_save_time) > save_interval_sec):
                     df_out = pd.DataFrame(completed_records)
                     existing_cols = [c for c in all_ordered_cols if c in df_out.columns]
-                    df_out = df_out.reindex(columns=existing_cols).sort_values(by=["archetype_id", "run_id"])
-                    df_out.to_csv(output_csv_path, index=False)
+                    df_out = df_out.reindex(columns=existing_cols)
+                    temp_csv = output_csv_path + ".tmp"
+                    df_out.to_csv(temp_csv, index=False)
+                    if os.path.exists(output_csv_path):
+                        os.replace(temp_csv, output_csv_path)
+                    else:
+                        os.rename(temp_csv, output_csv_path)
+                    new_runs_since_last_save = 0
+                    last_save_time = now
 
                 # Progress reporting
                 elapsed = time.perf_counter() - start_time
-                sims_per_sec = completed_count / elapsed if elapsed > 0 else 0
-                rem_sec = (total_sims - completed_count) / sims_per_sec if sims_per_sec > 0 else 0
+                sims_per_sec = new_completed / elapsed if elapsed > 0 else 0
+                rem_sec = (len(tasks_to_run) - new_completed) / sims_per_sec if sims_per_sec > 0 else 0
 
                 rem_m, rem_s = divmod(int(rem_sec), 60)
                 rem_h, rem_m = divmod(rem_m, 60)
@@ -625,7 +679,20 @@ def run_multi_archetype_dataset_generation(
 
     except KeyboardInterrupt:
         print("\n\n[INTERRUPT] Terminating multi-archetype background pool...")
+        if completed_records:
+            df_out = pd.DataFrame(completed_records)
+            existing_cols = [c for c in all_ordered_cols if c in df_out.columns]
+            df_out = df_out.reindex(columns=existing_cols)
+            df_out.to_csv(output_csv_path, index=False)
+            print(f"[CHECKPOINT SAVED] Preserved {len(df_out)} runs in {output_csv_path}")
         sys.exit(0)
+
+    # Final sorted save on completion
+    if completed_records:
+        df_out = pd.DataFrame(completed_records)
+        existing_cols = [c for c in all_ordered_cols if c in df_out.columns]
+        df_out = df_out.reindex(columns=existing_cols).sort_values(by=["archetype_id", "run_id"])
+        df_out.to_csv(output_csv_path, index=False)
 
     total_time = time.perf_counter() - start_time
     tot_m, tot_s = divmod(int(total_time), 60)
@@ -634,10 +701,11 @@ def run_multi_archetype_dataset_generation(
 
     print(f"\n\n{'=' * 70}")
     print(f"[SUCCESS] MULTI-ARCHETYPE DATASET GENERATION COMPLETED!")
-    print(f"Executed Runs        : {completed_count}/{total_sims}")
-    print(f"Successful Runs      : {success_count}")
-    print(f"Total Execution Time : {time_str}")
-    print(f"Average Rate         : {(completed_count / total_time)*60:.2f} simulations/minute")
+    print(f"Total Completed Runs : {completed_count}/{total_sims}")
+    print(f"Total Successful     : {success_count}")
+    print(f"Session Execution Time: {time_str}")
+    if total_time > 0 and new_completed > 0:
+        print(f"Session Rate         : {(new_completed / total_time)*60:.2f} simulations/minute")
     print(f"Final Dataset CSV    : {output_csv_path}")
     print(f"{'=' * 70}\n")
 
@@ -656,6 +724,10 @@ if __name__ == "__main__":
                         help="Optional limit on fault scenarios per archetype for quick testing (e.g. 10)")
     parser.add_argument("-o", "--output-csv", type=str, default=DEFAULT_CSV_NAME,
                         help="Output CSV filename inside data/ directory")
+    parser.add_argument("--force-resize", action="store_true",
+                        help="Force re-generating and autosizing all archetype IDF files even if cached")
+    parser.add_argument("--no-resume", action="store_true",
+                        help="Do not resume from existing CSV checkpoint; start from run 0")
 
     args = parser.parse_args()
 
@@ -664,5 +736,7 @@ if __name__ == "__main__":
         max_workers=args.max_workers,
         test_limit_archetypes=args.test_limit_arch,
         test_limit_scenarios=args.test_limit_scenarios,
-        output_csv_name=args.output_csv
+        output_csv_name=args.output_csv,
+        resume=not args.no_resume,
+        force_resize=args.force_resize
     )
