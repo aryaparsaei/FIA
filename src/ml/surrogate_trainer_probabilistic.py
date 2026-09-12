@@ -79,15 +79,44 @@ QUANTILES_90 = {
 }
 
 
+# Mapping of 14 faults to high-level fault diagnostic categories
+FAULT_CATEGORY_MAP = {
+    'leaky_damper': 'Damper Faults',
+    'stuck_damper': 'Damper Faults',
+    'clg_valve_stuck_open': 'Valve Faults',
+    'clg_valve_stuck_closed': 'Valve Faults',
+    'htg_valve_stuck_open': 'Valve Faults',
+    'htg_valve_stuck_closed': 'Valve Faults',
+    'no_eco_clg': 'Sensor Biases',
+    'high_htg_limit_tmp': 'Sensor Biases',
+    'manual_sat_reset': 'Sensor Biases',
+    'fixed_sat': 'Sensor Biases',
+    'always_on': 'Schedule Overrides',
+    'no_setup': 'Schedule Overrides',
+    'unocc_clg_sp_too_low': 'Schedule Overrides',
+    'unocc_clg_sp_too_high': 'Schedule Overrides'
+}
+
+DIAGNOSTIC_FAULT_CATEGORIES = [
+    'Damper Faults',
+    'Valve Faults',
+    'Sensor Biases',
+    'Schedule Overrides',
+    'Dual Interacting Faults'
+]
+
+
 # -----------------------------------------------------------------------------
 # 2. Data Loading & Partitioning
 # -----------------------------------------------------------------------------
-def load_and_partition_dataset(csv_path: str, test_size: float = 0.20, random_state: int = 42):
+def load_and_partition_dataset(csv_path: str, test_size: float = 0.20, random_state: int = 42, return_metadata: bool = False):
     """
     Loads simulation dataset, partitions features into transferable X and omitted Z,
     ensures vintage_tier is present (synthesizing if missing from legacy CSVs),
     enforces unmet hours denominator clamping (>= 10.0 hrs), and performs a stratified
     holdout train/test split.
+    
+    If return_metadata is True, also returns test_metadata DataFrame containing scenario_type.
     """
     if not os.path.exists(csv_path):
         raise FileNotFoundError(f"Dataset not found at: {csv_path}")
@@ -137,18 +166,21 @@ def load_and_partition_dataset(csv_path: str, test_size: float = 0.20, random_st
     strata = df['scenario_type']
     strata_counts = strata.value_counts()
     single_instance_strata = strata_counts[strata_counts < 2].index
-    mask_train_force = strata.isin(single_instance_strata) | strata.str.startswith('single_')
+    mask_train_force = strata.isin(single_instance_strata)
 
     df_forced_train = df[mask_train_force]
     df_splittable = df[~mask_train_force]
 
+    meta_cols = [c for c in ['run_id', 'archetype_id', 'scenario_type'] if c in df.columns]
+
     X_splittable = df_splittable[active_features]
     Y_splittable = df_splittable[active_targets]
     Z_splittable = df_splittable[active_omitted]
+    Meta_splittable = df_splittable[meta_cols]
     strata_splittable = df_splittable['scenario_type']
 
-    X_tr_sub, X_test, Y_tr_sub, Y_test, Z_tr_sub, Z_test = train_test_split(
-        X_splittable, Y_splittable, Z_splittable,
+    X_tr_sub, X_test, Y_tr_sub, Y_test, Z_tr_sub, Z_test, Meta_tr_sub, Meta_test = train_test_split(
+        X_splittable, Y_splittable, Z_splittable, Meta_splittable,
         test_size=test_size,
         stratify=strata_splittable,
         random_state=random_state
@@ -161,7 +193,10 @@ def load_and_partition_dataset(csv_path: str, test_size: float = 0.20, random_st
     X_test = X_test.reset_index(drop=True)
     Y_test = Y_test.reset_index(drop=True)
     Z_test = Z_test.reset_index(drop=True)
+    Meta_test = Meta_test.reset_index(drop=True)
 
+    if return_metadata:
+        return X_train, X_test, Y_train, Y_test, Z_train, Z_test, active_features, active_targets, Meta_test
     return X_train, X_test, Y_train, Y_test, Z_train, Z_test, active_features, active_targets
 
 
@@ -192,27 +227,38 @@ def calculate_probabilistic_metrics(
     y_lower: np.ndarray,
     y_median: np.ndarray,
     y_upper: np.ndarray,
-    nominal_coverage: float = 80.0
+    nominal_coverage: float = 80.0,
+    epsilon: float = 1.0
 ):
     """
     Calculates:
       - PICP (Prediction Interval Coverage Probability, nominal target ~80%)
       - MPIW (Mean Prediction Interval Width, sharpness)
+      - RMPIW (Relative Mean Prediction Interval Width with denominator offset epsilon)
+      - NMPIW (Normalized Mean Prediction Interval Width relative to target range)
       - Coverage Deficit (PICP - nominal_coverage)
       - Median Point Accuracy (R2, MAE, RMSE, CV_RMSE%)
     """
-    y_true = np.asarray(y_true)
-    y_lower = np.asarray(y_lower)
-    y_median = np.asarray(y_median)
-    y_upper = np.asarray(y_upper)
+    y_true = np.asarray(y_true, dtype=float)
+    y_lower = np.asarray(y_lower, dtype=float)
+    y_median = np.asarray(y_median, dtype=float)
+    y_upper = np.asarray(y_upper, dtype=float)
 
     # Coverage
     in_interval = (y_true >= y_lower) & (y_true <= y_upper)
     picp = float(np.mean(in_interval) * 100.0)
 
-    # Width
+    # Widths
     widths = y_upper - y_lower
     mpiw = float(np.mean(widths))
+
+    # Relative Mean Prediction Interval Width (RMPIW)
+    rmpiw_i = widths / (np.abs(y_true) + epsilon)
+    rmpiw = float(np.mean(rmpiw_i) * 100.0)
+
+    # Normalized Mean Prediction Interval Width (NMPIW)
+    y_range = float(np.ptp(y_true))
+    nmpiw = float((mpiw / y_range * 100.0) if y_range > 0 else 0.0)
 
     # Point accuracy on median estimate
     r2 = float(r2_score(y_true, y_median))
@@ -226,12 +272,105 @@ def calculate_probabilistic_metrics(
         'Nominal_Coverage_%': nominal_coverage,
         'Coverage_Deficit_%': picp - nominal_coverage,
         'MPIW': mpiw,
+        'RMPIW_%': rmpiw,
+        'NMPIW_%': nmpiw,
         'Median_Width': float(np.median(widths)),
         'R2': r2,
         'MAE': mae,
         'RMSE': rmse,
         'CV_RMSE_%': cv_rmse
     }
+
+
+def calculate_fault_stratified_picp(
+    y_true: np.ndarray,
+    y_lower: np.ndarray,
+    y_upper: np.ndarray,
+    scenario_types: pd.Series | list | np.ndarray | None = None,
+    x_test_df: pd.DataFrame | None = None,
+    target_name: str = "target",
+    threshold_pct: float = 72.0,
+    epsilon: float = 1.0
+) -> pd.DataFrame:
+    """
+    Computes conditional empirical coverage probability (PICP), MPIW, and RMPIW
+    sliced across the 5 primary fault categories:
+      1. Damper Faults
+      2. Valve Faults
+      3. Sensor Biases
+      4. Schedule Overrides
+      5. Dual Interacting Faults
+
+    Flags any category whose empirical coverage falls below threshold_pct (default: 72.0%).
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_lower = np.asarray(y_lower, dtype=float)
+    y_upper = np.asarray(y_upper, dtype=float)
+    n_samples = len(y_true)
+
+    # Determine category per sample
+    categories = []
+    scen_series = pd.Series(scenario_types) if scenario_types is not None else None
+
+    for i in range(n_samples):
+        cat = None
+        if scen_series is not None and i < len(scen_series):
+            scen = str(scen_series.iloc[i])
+            if scen.startswith('dual_'):
+                cat = 'Dual Interacting Faults'
+            elif scen.startswith('single_'):
+                fault_name = scen.replace('single_', '')
+                cat = FAULT_CATEGORY_MAP.get(fault_name, 'Other')
+            elif scen == 'baseline':
+                cat = 'Baseline'
+
+        if cat is None and x_test_df is not None:
+            row = x_test_df.iloc[i]
+            active_f = [f for f in FAULT_CATEGORY_MAP if f in row and row[f] > 0]
+            if len(active_f) >= 2:
+                cat = 'Dual Interacting Faults'
+            elif len(active_f) == 1:
+                cat = FAULT_CATEGORY_MAP[active_f[0]]
+            else:
+                cat = 'Baseline'
+
+        categories.append(cat or 'Other')
+
+    cat_arr = np.array(categories)
+    records = []
+
+    for cat in DIAGNOSTIC_FAULT_CATEGORIES:
+        mask = (cat_arr == cat)
+        count = int(np.sum(mask))
+        if count == 0:
+            continue
+
+        y_t_sub = y_true[mask]
+        y_l_sub = y_lower[mask]
+        y_u_sub = y_upper[mask]
+
+        covered = (y_t_sub >= y_l_sub) & (y_t_sub <= y_u_sub)
+        picp = float(np.mean(covered) * 100.0)
+        widths = y_u_sub - y_l_sub
+        mpiw = float(np.mean(widths))
+        rmpiw = float(np.mean(widths / (np.abs(y_t_sub) + epsilon)) * 100.0)
+        passed_floor = bool(picp >= threshold_pct)
+
+        if not passed_floor:
+            print(f"  [COVERAGE ALERT] '{cat}' for {target_name} achieved PICP = {picp:.1f}% "
+                  f"(below {threshold_pct:.1f}% floor across {count} holdout samples)!")
+
+        records.append({
+            'Target_Metric': target_name,
+            'Fault_Category': cat,
+            'Sample_Count': count,
+            'PICP_%': round(picp, 2),
+            'MPIW': round(mpiw, 3),
+            'RMPIW_%': round(rmpiw, 2),
+            'Passed_Floor_72%': passed_floor
+        })
+
+    return pd.DataFrame(records)
 
 
 def calculate_interval_envelope_sensitivity(widths: np.ndarray, z_df: pd.DataFrame) -> pd.DataFrame:
@@ -452,8 +591,8 @@ def train_probabilistic_surrogates(
     print("-" * 78)
 
     # 1. Load and partition dataset
-    X_train, X_test, Y_train, Y_test, Z_train, Z_test, active_features, active_targets = load_and_partition_dataset(
-        csv_path=csv_path, test_size=test_size, random_state=random_state
+    X_train, X_test, Y_train, Y_test, Z_train, Z_test, active_features, active_targets, Meta_test = load_and_partition_dataset(
+        csv_path=csv_path, test_size=test_size, random_state=random_state, return_metadata=True
     )
 
     print(f"Data Partitioning Complete:")
@@ -467,6 +606,7 @@ def train_probabilistic_surrogates(
     summary_metrics_80 = []
     comparison_records = []
     sensitivity_records = []
+    fault_stratified_records = []
 
     # Combined quantile training dict
     quantiles_to_train = {**QUANTILES_80, **QUANTILES_90}
@@ -532,11 +672,26 @@ def train_probabilistic_surrogates(
         print(f"  • Test Evaluation Results (80% Credibility Interval):")
         print(f"    - PICP (80% Nominal Target)   : {metrics_80['PICP_%']:.2f}% (Deficit: {metrics_80['Coverage_Deficit_%']:+.2f}%)")
         print(f"    - Mean Interval Width (MPIW)  : {mpiw_80:.3f}")
+        print(f"    - Relative Width (RMPIW)      : {metrics_80['RMPIW_%']:.2f}%")
+        print(f"    - Normalized Width (NMPIW)    : {metrics_80['NMPIW_%']:.2f}%")
         print(f"    - 90% Interval MPIW           : {mpiw_90:.3f}")
         print(f"    - MPIW Reduction              : {mpiw_reduction:.3f} ({pct_reduction:.1f}% narrower)")
         print(f"    - Median Point Estimate R²    : {metrics_80['R2']:.4f}")
         print(f"    - Median Point Estimate MAE   : {metrics_80['MAE']:.3f}")
         print(f"    - Median Point Estimate RMSE  : {metrics_80['RMSE']:.3f}")
+
+        # Compute Fault-Stratified PICP Diagnostic Report
+        scen_types = Meta_test['scenario_type'] if 'scenario_type' in Meta_test.columns else None
+        target_stratified_df = calculate_fault_stratified_picp(
+            y_true=y_te,
+            y_lower=y_lower_80,
+            y_upper=y_upper_80,
+            scenario_types=scen_types,
+            x_test_df=X_test,
+            target_name=target,
+            threshold_pct=72.0
+        )
+        fault_stratified_records.append(target_stratified_df)
 
         summary_metrics_80.append({
             'Target_Metric': target,
@@ -545,6 +700,8 @@ def train_probabilistic_surrogates(
             'Nominal_Coverage_%': 80.0,
             'Coverage_Deficit_%': round(metrics_80['Coverage_Deficit_%'], 2),
             'MPIW_80': round(mpiw_80, 3),
+            'RMPIW_%': round(metrics_80['RMPIW_%'], 2),
+            'NMPIW_%': round(metrics_80['NMPIW_%'], 2),
             'Median_Width_80': round(metrics_80['Median_Width'], 3),
             'Median_R2': round(metrics_80['R2'], 4),
             'Median_MAE': round(metrics_80['MAE'], 3),
@@ -556,6 +713,8 @@ def train_probabilistic_surrogates(
             'Target_Metric': target,
             'Label': label,
             'MPIW_80%': round(mpiw_80, 3),
+            'RMPIW_80%': round(metrics_80['RMPIW_%'], 2),
+            'NMPIW_80%': round(metrics_80['NMPIW_%'], 2),
             'MPIW_90%': round(mpiw_90, 3),
             'MPIW_Reduction': round(mpiw_reduction, 3),
             'MPIW_Reduction_%': round(pct_reduction, 2),
@@ -593,7 +752,7 @@ def train_probabilistic_surrogates(
     print("\nGenerating combined probabilistic multi-panel dashboard...")
     plot_combined_probabilistic_dashboard(all_predictions, active_targets, plots_dir)
 
-    # 8. Export metrics, comparison, and sensitivity summary tables
+    # 8. Export metrics, comparison, sensitivity, and fault-stratified summary tables
     summary_df = pd.DataFrame(summary_metrics_80)
     summary_path = os.path.join(output_dir, "probabilistic_performance_summary.csv")
     summary_df.to_csv(summary_path, index=False)
@@ -609,6 +768,11 @@ def train_probabilistic_surrogates(
     sensitivity_df.to_csv(sensitivity_path, index=False)
     print(f"Envelope sensitivity summary exported to: {sensitivity_path}")
 
+    fault_stratified_df = pd.concat(fault_stratified_records, ignore_index=True) if fault_stratified_records else pd.DataFrame()
+    fault_report_path = os.path.join(output_dir, "fault_stratified_picp_report.csv")
+    fault_stratified_df.to_csv(fault_report_path, index=False)
+    print(f"Fault-stratified PICP report exported to: {fault_report_path}")
+
     # 9. Print formatted comparison table
     print("\n" + "=" * 95)
     print("80% CREDIBILITY INTERVAL VS 90% INTERVAL WIDTH (MPIW) COMPARISON TABLE")
@@ -619,9 +783,16 @@ def train_probabilistic_surrogates(
     print("80% CREDIBILITY PROBABILISTIC PERFORMANCE SUMMARY")
     print("=" * 95)
     print(summary_df.to_string(index=False))
+
+    if not fault_stratified_df.empty:
+        print("\n" + "=" * 95)
+        print("FAULT-STRATIFIED PICP DIAGNOSTIC REPORT (72% MINIMUM COVERAGE FLOOR)")
+        print("=" * 95)
+        print(fault_stratified_df.to_string(index=False))
+
     print("\n[SUCCESS] Probabilistic Surrogate Training Pipeline execution complete.")
 
-    return summary_df, comparison_df, sensitivity_df
+    return summary_df, comparison_df, sensitivity_df, fault_stratified_df
 
 
 # -----------------------------------------------------------------------------

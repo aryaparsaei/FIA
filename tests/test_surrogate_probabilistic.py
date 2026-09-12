@@ -225,3 +225,86 @@ def test_stratified_vintage_tier_sampling_bounds():
 
         assert sub['shgc_win'].min() >= cfg['shgc_win'][0]
         assert sub['shgc_win'].max() <= cfg['shgc_win'][1]
+
+
+def test_rmpiw_and_nmpiw_metrics():
+    """Verifies RMPIW and NMPIW calculations against hand-computed ground truth."""
+    y_true = np.array([10.0, 20.0, 30.0, 40.0, 50.0])
+    y_lower = np.array([8.0, 18.0, 25.0, 35.0, 45.0])
+    y_median = np.array([10.0, 20.0, 30.0, 40.0, 50.0])
+    y_upper = np.array([12.0, 22.0, 35.0, 45.0, 55.0])
+    # widths: [4.0, 4.0, 10.0, 10.0, 10.0] -> mpiw = 38 / 5 = 7.6
+    # y_range: 50.0 - 10.0 = 40.0 -> nmpiw = (7.6 / 40.0) * 100 = 19.0%
+    # rmpiw_i: [4/11, 4/21, 10/31, 10/41, 10/51] with eps=1.0
+    # rmpiw_i values: ~ [0.3636, 0.1905, 0.3226, 0.2439, 0.1961] -> sum = 1.3167 -> mean = 0.2633 * 100 = 26.33%
+
+    metrics = calculate_probabilistic_metrics(y_true, y_lower, y_median, y_upper, nominal_coverage=80.0, epsilon=1.0)
+    assert 'RMPIW_%' in metrics
+    assert 'NMPIW_%' in metrics
+    assert metrics['NMPIW_%'] == pytest.approx(19.0, rel=1e-2)
+    assert metrics['RMPIW_%'] == pytest.approx(26.33, rel=1e-2)
+    assert metrics['MPIW'] == pytest.approx(7.6, rel=1e-2)
+
+
+def test_fault_stratified_picp_and_validation_floor():
+    """Verifies category slicing and 72% coverage floor alerting across 5 fault categories."""
+    from src.ml.surrogate_trainer_probabilistic import calculate_fault_stratified_picp
+
+    y_true = np.array([10.0, 20.0, 30.0, 40.0, 50.0])
+    # Sample 3 (Schedule Overrides) has violation: true=40 outside [45, 52]
+    y_lower = np.array([8.0, 18.0, 25.0, 45.0, 48.0])
+    y_upper = np.array([12.0, 22.0, 35.0, 52.0, 52.0])
+
+    scen_types = [
+        'single_leaky_damper',        # Damper Faults: covered
+        'single_clg_valve_stuck_open', # Valve Faults: covered
+        'single_no_eco_clg',          # Sensor Biases: covered
+        'single_always_on',           # Schedule Overrides: NOT covered (40 < 45) -> 0%
+        'dual_damper_valve'           # Dual Interacting Faults: covered
+    ]
+
+    report_df = calculate_fault_stratified_picp(
+        y_true, y_lower, y_upper, scenario_types=scen_types, target_name='pct_delta_cooling', threshold_pct=72.0
+    )
+
+    assert len(report_df) == 5
+    assert set(report_df['Fault_Category']) == {
+        'Damper Faults', 'Valve Faults', 'Sensor Biases', 'Schedule Overrides', 'Dual Interacting Faults'
+    }
+
+    # Check that Schedule Overrides dropped below 72% and triggered flag
+    sched_row = report_df[report_df['Fault_Category'] == 'Schedule Overrides'].iloc[0]
+    assert sched_row['PICP_%'] == 0.0
+    assert sched_row['Passed_Floor_72%'] is False or sched_row['Passed_Floor_72%'] == False
+
+    # Check that other categories passed
+    damper_row = report_df[report_df['Fault_Category'] == 'Damper Faults'].iloc[0]
+    assert damper_row['PICP_%'] == 100.0
+    assert damper_row['Passed_Floor_72%'] is True or damper_row['Passed_Floor_72%'] == True
+
+
+def test_stratified_archetype_matrix_climate_balance():
+    """Verifies that archetype manifest dynamically balances climate regions and vintage tiers without collinearity."""
+    archetypes = generate_archetype_manifest(num_archetypes=30, save_manifest_csv=False)
+    df = pd.DataFrame(archetypes)
+    assert len(df) == 30
+
+    crosstab = pd.crosstab(df['vintage_tier'], df['epw_filename'])
+    # Check that every climate region has at least 2 baselines per tier
+    assert crosstab.min().min() >= 2
+    # Check that vintage tiers are exactly 10 each
+    assert list(df['vintage_tier'].value_counts().sort_index()) == [10, 10, 10]
+
+
+def test_pair_level_dual_fault_slicing():
+    """Verifies that pair-level dual fault slicing produces balanced slices (200, 199, 199) and 38 singles."""
+    from src.simulation.generator_multi_archetype import generate_archetype_fault_scenarios
+
+    singles, slices, fault_names = generate_archetype_fault_scenarios()
+    assert len(singles) == 38
+    assert len(slices) == 3
+
+    slice_lens = [len(s) for s in slices]
+    assert slice_lens == [200, 199, 199]
+    assert sum(slice_lens) == 598
+
