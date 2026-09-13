@@ -1,0 +1,5 @@
+Target_Metric,Label,MPIW_80%,RMPIW_80%,NMPIW_80%,MPIW_90%,MPIW_Reduction,MPIW_Reduction_%,PICP_80%,PICP_90%,Median_R2,Median_MAE
+pct_delta_cooling,Cooling Energy Change [%],76.037,451.02,3.84,143.246,67.209,46.92,84.54,98.24,0.8424,23.345
+pct_delta_heating,Heating Energy Change [%],26.763,281.55,5.96,50.44,23.677,46.94,84.02,94.29,0.9182,6.842
+pct_delta_fan,Fan Energy Use Change [%],9.972,193.9,5.47,21.043,11.071,52.61,80.6,94.92,0.9049,2.743
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],247.586,1214.86,6.49,482.716,235.129,48.71,81.22,92.43,0.8427,75.052

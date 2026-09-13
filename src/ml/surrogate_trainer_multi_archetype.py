@@ -12,6 +12,7 @@ across continuous building and climate archetypes (aspect ratio, envelope therma
 WWR, schedule, degree days, and HVAC fault intensities).
 """
 
+from datetime import datetime
 import os
 import argparse
 import joblib
@@ -28,23 +29,33 @@ import shap
 # -----------------------------------------------------------------------------
 # 1. Configuration & Constants
 # -----------------------------------------------------------------------------
-DEFAULT_DATA_PATH = os.path.join('data', 'multi_architype_outputs_context_feat.csv')
+TODAY_STR = datetime.now().strftime("%Y%m%d")
+DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs_3tier.csv')
 FALLBACK_DATA_PATH = os.path.join('data', 'multi_archetype_outputs.csv')
-DEFAULT_MODEL_DIR = os.path.join('models', 'surrogates', 'multi_archetype_context_feat')
-DEFAULT_PLOTS_DIR = os.path.join('visualizations', 'multi_archetype_context_feat', 'surrogate_diagnostics')
+DEFAULT_MODEL_DIR = os.path.join('models', f"{TODAY_STR}_detr_srgts")
+DEFAULT_PLOTS_DIR = os.path.join('visualizations', f"{TODAY_STR}_detr_srgts")
 
+# Transferable feature matrix X (3-tier vintage approach under Information Gap)
+# Dimensionless and macro-scale features that transfer across diverse buildings
 FEATURE_COLS = [
-    # Climate & Weather Features
+    # Macro Vintage Archetype (categorical / ordinal integer: 1, 2, 3)
+    'vintage_tier',
+    # Macro geometry & operational context (strictly dimensionless / normalized)
+    'aspect_ratio', 'wwr', 'occ_hours',
+    # Climate metrics
     'hdd18', 'cdd10',
-    # Geometry & Scheduling Context Features
-    'wwr', 'occ_hours', 'aspect_ratio', 'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v',
-    # Envelope Physical & Thermal Properties
-    'r_val_wall', 'r_val_roof', 'u_val_win', 'shgc_win',
-    # Fault Features (14 discrete & continuous faults)
+    # 14 HVAC fault intensity variables
     'leaky_damper', 'stuck_damper', 'clg_valve_stuck_open', 'clg_valve_stuck_closed',
     'htg_valve_stuck_open', 'htg_valve_stuck_closed', 'no_eco_clg', 'high_htg_limit_tmp',
     'manual_sat_reset', 'fixed_sat', 'always_on', 'no_setup',
     'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high'
+]
+
+# Physical envelope properties (withheld from X, captured via 3-tier vintage)
+OMITTED_FEATURE_COLS = [
+    'r_val_wall', 'r_val_roof', 'u_val_win', 'shgc_win',
+    'r_wall', 'r_roof', 'u_win',
+    'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v'
 ]
 
 # All four targets are strictly % change to baseline
@@ -81,7 +92,8 @@ def load_and_split_dataset(csv_path=DEFAULT_DATA_PATH, test_size=0.20, random_st
     Loads multi-archetype simulation dataset and performs scenario-stratified 
     train/test split (20% holdout test) guaranteeing representation of baseline, 
     single, and dual fault scenarios across all archetypes.
-    Ensures pct_delta_unmet_hours is computed relative to baseline if not present.
+    Enforces unmet hours denominator clamping (>= 10.0 hrs) and utilizes the 3-tier
+    vintage representation while omitting continuous envelope parameters from X.
     """
     if not os.path.exists(csv_path):
         if os.path.exists(FALLBACK_DATA_PATH):
@@ -94,43 +106,54 @@ def load_and_split_dataset(csv_path=DEFAULT_DATA_PATH, test_size=0.20, random_st
     df = pd.read_csv(csv_path)
     df.columns = [c.strip() for c in df.columns]
 
-    # Compute percentage delta for unmet hours if missing
-    if 'pct_delta_unmet_hours' not in df.columns:
-        if 'unmet_occupied_hours' in df.columns and 'scenario_type' in df.columns and 'archetype_id' in df.columns:
-            base_df = df[df['scenario_type'] == 'baseline'].set_index('archetype_id')['unmet_occupied_hours']
-            df['baseline_unmet_hours'] = df['archetype_id'].map(base_df)
-            safe_baseline = df['baseline_unmet_hours'].replace(0, np.nan)
-            if 'delta_unmet_hours' in df.columns:
-                df['pct_delta_unmet_hours'] = ((df['delta_unmet_hours'] / safe_baseline) * 100.0).fillna(0.0)
-            else:
-                df['pct_delta_unmet_hours'] = (((df['unmet_occupied_hours'] - df['baseline_unmet_hours']) / safe_baseline) * 100.0).fillna(0.0)
-            print("  • Computed 'pct_delta_unmet_hours' relative to matched archetype baseline.")
-        elif 'delta_unmet_hours' in df.columns:
-            print("  • Warning: baseline unmet hours not found, using delta_unmet_hours as fallback.")
-            df['pct_delta_unmet_hours'] = df['delta_unmet_hours']
+    # Ensure vintage_tier is present; synthesize if missing from legacy CSVs
+    if 'vintage_tier' not in df.columns:
+        if 'vintage' in df.columns:
+            df['vintage_tier'] = df['vintage']
+        elif 'r_val_wall' in df.columns and 'u_val_win' in df.columns:
+            r_roof = df['r_val_roof'] if 'r_val_roof' in df.columns else 4.0
+            shgc = df['shgc_win'] if 'shgc_win' in df.columns else 0.40
+            scores = df['r_val_wall'] + r_roof - 2.0 * df['u_val_win'] - 5.0 * shgc
+            arch_scores = df.groupby('archetype_id').apply(lambda g: scores.loc[g.index].iloc[0])
+            tier_map = pd.qcut(arch_scores, 3, labels=[1, 2, 3]).astype(int).to_dict()
+            df['vintage_tier'] = df['archetype_id'].map(tier_map)
+        else:
+            df['vintage_tier'] = 2
+
+    df['vintage_tier'] = df['vintage_tier'].astype(int)
+
+    # Clamp baseline unmet hours denominator to >= 10.0 to avoid division-by-zero explosions
+    if 'unmet_occupied_hours' in df.columns and 'scenario_type' in df.columns:
+        base_df = df[df['scenario_type'] == 'baseline'].set_index('archetype_id')
+        if not base_df.empty:
+            base_unmet_dict = base_df['unmet_occupied_hours'].to_dict()
+            def safe_pct_unmet(row):
+                base_val = base_unmet_dict.get(row['archetype_id'], 0.0)
+                safe_base = max(base_val, 10.0)
+                diff = row['unmet_occupied_hours'] - base_val
+                return round((diff / safe_base) * 100.0, 4)
+            df['pct_delta_unmet_hours'] = df.apply(safe_pct_unmet, axis=1)
 
     # Drop records with missing target values if any simulation failed
     active_targets = [t for t in TARGET_COLS if t in df.columns]
     df = df.dropna(subset=active_targets).reset_index(drop=True)
     
+    # 1. Isolate strictly transferable features for X (3-tier vintage approach)
+    active_features = [f for f in FEATURE_COLS if f in df.columns]
+    active_features = [f for f in active_features if f not in OMITTED_FEATURE_COLS]
+
     strata = df['scenario_type']
     
     # Handle rare strata with fewer than 2 instances by placing them directly in training
     strata_counts = strata.value_counts()
     single_instance_strata = strata_counts.index[strata_counts < 2]
     
-    mask_train_force = strata.isin(single_instance_strata) | strata.str.startswith('single_')
+    mask_train_force = strata.isin(single_instance_strata)
     
     df_forced_train = df[mask_train_force]
     df_splittable = df[~mask_train_force]
-    
-    # Determine active feature columns dynamically
-    feature_cols = [c for c in FEATURE_COLS if c in df.columns]
-    for opt_col in ['aspect_ratio', 'floor_area_m2', 'aspect_ratio_h', 'aspect_ratio_v', 'r_val_wall', 'r_val_roof', 'u_val_win', 'shgc_win']:
-        if opt_col in df.columns and opt_col not in feature_cols:
-            feature_cols.append(opt_col)
 
-    X_split = df_splittable[feature_cols]
+    X_split = df_splittable[active_features]
     Y_split = df_splittable[active_targets]
     strata_split = df_splittable['scenario_type']
     
@@ -138,18 +161,20 @@ def load_and_split_dataset(csv_path=DEFAULT_DATA_PATH, test_size=0.20, random_st
         X_split, Y_split, test_size=test_size, stratify=strata_split, random_state=random_state
     )
     
-    # Recombine forced single-fault instances into training set
-    X_train = pd.concat([df_forced_train[feature_cols], X_train_sub]).reset_index(drop=True)
+    # Recombine forced instances into training set
+    X_train = pd.concat([df_forced_train[active_features], X_train_sub]).reset_index(drop=True)
     Y_train = pd.concat([df_forced_train[active_targets], Y_train_sub]).reset_index(drop=True)
+    X_test = X_test.reset_index(drop=True)
+    Y_test = Y_test.reset_index(drop=True)
     
-    print(f"Multi-Archetype Dataset Loaded Successfully!")
+    print(f"Multi-Archetype Dataset Loaded Successfully (3-Tier Vintage Approach)!")
     print(f"  • Total Valid Simulation Runs: {len(df)}")
-    print(f"  • Feature Columns ({len(feature_cols)}): {feature_cols}")
+    print(f"  • Feature Columns ({len(active_features)}): {active_features}")
     print(f"  • Target Metrics ({len(active_targets)}): {active_targets}")
     print(f"  • Training Samples: {len(X_train)} ({len(X_train)/len(df)*100:.1f}%)")
     print(f"  • Testing Samples:  {len(X_test)} ({len(X_test)/len(df)*100:.1f}%)\n")
     
-    return X_train, X_test, Y_train, Y_test, df, feature_cols, active_targets
+    return X_train, X_test, Y_train, Y_test, df, active_features, active_targets
 
 
 # -----------------------------------------------------------------------------

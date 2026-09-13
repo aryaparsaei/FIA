@@ -11,6 +11,7 @@ envelope parameters (R-values, U-values, SHGC) and building-specific absolute fo
 dimensions are omitted from X and analyzed via post-hoc sensitivity diagnostics.
 """
 
+from datetime import datetime
 import os
 import argparse
 import numpy as np
@@ -22,6 +23,11 @@ from scipy.stats import spearmanr
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 import xgboost as xgb
+
+TODAY_STR = datetime.now().strftime("%Y%m%d")
+DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs_3tier.csv')
+DEFAULT_MODEL_DIR = os.path.join('models', f"{TODAY_STR}_prob_srgts")
+DEFAULT_PLOTS_DIR = os.path.join('visualizations', f"{TODAY_STR}_prob_srgts")
 
 # -----------------------------------------------------------------------------
 # 1. Feature Partitioning Specifications
@@ -804,18 +810,18 @@ if __name__ == '__main__':
     )
     parser.add_argument(
         '--data-path', '-d', type=str,
-        default=os.path.join('data', 'multi_architype_outputs_context_feat.csv'),
-        help="Path to multi-archetype simulation CSV dataset."
+        default=DEFAULT_DATA_PATH,
+        help=f"Path to multi-archetype simulation CSV dataset (default: {DEFAULT_DATA_PATH})."
     )
     parser.add_argument(
         '--output-dir', '-o', type=str,
-        default=os.path.join('models', 'surrogate_probabilistic'),
-        help="Directory to save trained XGBoost quantile models and summary CSVs."
+        default=DEFAULT_MODEL_DIR,
+        help=f"Directory to save trained XGBoost quantile models and summary CSVs (default: {DEFAULT_MODEL_DIR})."
     )
     parser.add_argument(
         '--plots-dir', '-p', type=str,
-        default=os.path.join('visualizations', 'surrogate_probabilistic'),
-        help="Directory to save diagnostic calibration and interval sensitivity plots."
+        default=DEFAULT_PLOTS_DIR,
+        help=f"Directory to save diagnostic calibration and interval sensitivity plots (default: {DEFAULT_PLOTS_DIR})."
     )
     parser.add_argument(
         '--test-size', type=float, default=0.20,
@@ -852,7 +858,7 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
-    # Fallback to standard multi_archetype_outputs.csv if context_feat not found
+    # Fallback to standard multi_archetype_outputs.csv if primary not found
     if not os.path.exists(args.data_path):
         fallback = os.path.join('data', 'multi_archetype_outputs.csv')
         if os.path.exists(fallback):
