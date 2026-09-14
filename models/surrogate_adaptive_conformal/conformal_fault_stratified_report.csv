@@ -1,0 +1,41 @@
+Target_Metric,Method,Fault_Category,Sample_Count,PICP_%,MPIW,RMPIW_%,MAE,Passed_Floor_72%
+pct_delta_cooling,Magnitude_Adaptive,Damper Faults,60,76.67,36.222,143.91,5.739,True
+pct_delta_cooling,Magnitude_Adaptive,Valve Faults,24,87.5,419.218,320.43,30.5,True
+pct_delta_cooling,Magnitude_Adaptive,Sensor Biases,72,83.33,38.548,349.08,3.246,True
+pct_delta_cooling,Magnitude_Adaptive,Schedule Overrides,72,75.0,15.06,266.91,4.358,True
+pct_delta_cooling,Magnitude_Adaptive,Dual Interacting Faults,730,93.15,148.99,168.19,4.929,True
+pct_delta_cooling,Dispersion_Adaptive,Damper Faults,60,93.33,18.106,229.6,5.739,True
+pct_delta_cooling,Dispersion_Adaptive,Valve Faults,24,83.33,23.753,453.02,30.5,True
+pct_delta_cooling,Dispersion_Adaptive,Sensor Biases,72,95.83,15.044,597.82,3.246,True
+pct_delta_cooling,Dispersion_Adaptive,Schedule Overrides,72,87.5,13.821,379.78,4.358,True
+pct_delta_cooling,Dispersion_Adaptive,Dual Interacting Faults,730,91.64,15.458,140.4,4.929,True
+pct_delta_heating,Magnitude_Adaptive,Damper Faults,60,86.67,30.752,112.41,5.844,True
+pct_delta_heating,Magnitude_Adaptive,Valve Faults,24,79.17,57.298,137.25,4.691,True
+pct_delta_heating,Magnitude_Adaptive,Sensor Biases,72,86.11,5.24,112.51,0.837,True
+pct_delta_heating,Magnitude_Adaptive,Schedule Overrides,72,65.28,1.674,135.68,0.911,False
+pct_delta_heating,Magnitude_Adaptive,Dual Interacting Faults,730,94.79,38.786,98.84,1.935,True
+pct_delta_heating,Dispersion_Adaptive,Damper Faults,60,66.67,9.271,84.63,5.844,False
+pct_delta_heating,Dispersion_Adaptive,Valve Faults,24,79.17,9.956,310.69,4.691,True
+pct_delta_heating,Dispersion_Adaptive,Sensor Biases,72,98.61,6.94,353.78,0.837,True
+pct_delta_heating,Dispersion_Adaptive,Schedule Overrides,72,97.22,6.95,592.23,0.911,True
+pct_delta_heating,Dispersion_Adaptive,Dual Interacting Faults,730,89.59,8.019,169.58,1.935,True
+pct_delta_fan,Magnitude_Adaptive,Damper Faults,60,76.67,3.199,133.19,1.051,True
+pct_delta_fan,Magnitude_Adaptive,Valve Faults,24,95.83,25.945,141.61,1.797,True
+pct_delta_fan,Magnitude_Adaptive,Sensor Biases,72,98.61,8.644,154.03,0.76,True
+pct_delta_fan,Magnitude_Adaptive,Schedule Overrides,72,90.28,10.49,138.46,0.849,True
+pct_delta_fan,Magnitude_Adaptive,Dual Interacting Faults,730,89.73,21.813,129.74,1.489,True
+pct_delta_fan,Dispersion_Adaptive,Damper Faults,60,95.0,4.778,231.22,1.051,True
+pct_delta_fan,Dispersion_Adaptive,Valve Faults,24,83.33,6.078,146.85,1.797,True
+pct_delta_fan,Dispersion_Adaptive,Sensor Biases,72,94.44,4.492,219.92,0.76,True
+pct_delta_fan,Dispersion_Adaptive,Schedule Overrides,72,94.44,4.489,229.78,0.849,True
+pct_delta_fan,Dispersion_Adaptive,Dual Interacting Faults,730,89.86,5.209,124.61,1.489,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Damper Faults,60,86.67,353.233,431.86,29.389,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Valve Faults,24,95.83,2208.429,566.96,112.105,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Sensor Biases,72,91.67,81.625,1051.85,11.525,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Schedule Overrides,72,90.28,43.307,1034.45,11.318,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Dual Interacting Faults,730,92.05,990.274,467.29,28.513,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Damper Faults,60,85.0,98.617,480.8,29.389,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Valve Faults,24,79.17,135.7,934.14,112.105,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Sensor Biases,72,95.83,62.918,1505.43,11.525,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Schedule Overrides,72,98.61,57.385,1479.16,11.318,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Dual Interacting Faults,730,89.59,87.323,412.09,28.513,True
