@@ -26,6 +26,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+from scipy.ndimage import gaussian_filter1d
 import xgboost as xgb
 
 # -----------------------------------------------------------------------------
@@ -443,39 +444,44 @@ def plot_conformal_parity_grid(
         yerr_lower = y_pred[idx_sub] - y_lower[idx_sub]
         yerr_upper = y_upper[idx_sub] - y_pred[idx_sub]
 
+        # 1. Error bars
         ax.errorbar(
             y_true[idx_sub], y_pred[idx_sub],
             yerr=[yerr_lower, yerr_upper],
             fmt='none', ecolor='#BDC3C7', elinewidth=0.7, alpha=0.65, capsize=1.5, zorder=1
         )
 
+        # 2. Covered points: solid black dots (delicate size)
         ax.scatter(
             y_true[in_interval], y_pred[in_interval],
-            alpha=0.65, color='#1E8449', edgecolors='k', linewidth=0.4, s=36,
+            color='black', alpha=0.65, s=7.0, edgecolors='none',
             label=f'Covered ({metrics["PICP_%"]:.1f}%)', zorder=2
         )
+
+        # 3. Uncovered points: delicate red x marks (small size, thin line)
         ax.scatter(
             y_true[~in_interval], y_pred[~in_interval],
-            alpha=0.85, color='#C0392B', edgecolors='k', linewidth=0.5, s=40,
+            color='#D32F2F', marker='x', linewidths=0.75, s=9.5, alpha=0.88,
             label=f'Uncovered ({100-metrics["PICP_%"]:.1f}%)', zorder=3
         )
 
-        ax.plot([plot_min, plot_max], [plot_min, plot_max], 'k--', linewidth=1.5, label='Ideal 1:1 Line', zorder=4)
+        # 4. 1:1 Ideal Line
+        ax.plot([plot_min, plot_max], [plot_min, plot_max], 'k--', linewidth=1.4, label='Ideal 1:1 Line', zorder=4)
         ax.set_xlim(plot_min, plot_max)
         ax.set_ylim(plot_min, plot_max)
 
+        # Statistics annotation box: separated base metrics and coverage metrics
         stats_text = (
             f"Base Model: $R^2 = {metrics['R2']:.4f}$\n"
             f"Base MAE: {metrics['MAE']:.2f}%\n"
-            f"Base RMSE: {metrics['RMSE']:.2f}%\n"
-            f"Nominal Conf: {conf_pct}%\n"
+            f"Base RMSE: {metrics['RMSE']:.2f}%\n\n"
+            f"Nominal Coverage: {conf_pct}%\n"
             f"Empirical PICP: {metrics['PICP_%']:.1f}%\n"
-            f"Mean Width (MPIW): {metrics['MPIW']:.2f}%\n"
-            f"Rel. Width (RMPIW): {metrics['RMPIW_%']:.1f}%"
+            f"Mean Width (MPIW): {metrics['MPIW']:.2f}%"
         )
         ax.text(
             0.05, 0.95, stats_text, transform=ax.transAxes,
-            verticalalignment='top', fontsize=9.5,
+            verticalalignment='top', fontsize=9.0,
             bbox=dict(boxstyle='round,pad=0.5', facecolor='#F4F6F6', alpha=0.92, edgecolor='#BDC3C7')
         )
 
@@ -498,6 +504,117 @@ def plot_conformal_parity_grid(
     fig.savefig(out_svg, dpi=300, bbox_inches='tight')
     plt.close(fig)
     print(f"  • Parity grid saved to: {out_png}")
+
+
+def plot_conformal_parity_grid_cloud(
+    all_results: dict,
+    active_targets: list,
+    method_key: str,
+    method_title: str,
+    confidence_level: float,
+    plots_dir: str
+):
+    """
+    Generates 2x2 publication-quality parity plot with adaptive conformal credibility
+    rendered as a narrow continuous prediction cloud following predicted points.
+    Preserved as reference record in project codebase.
+    """
+    fig, axes = plt.subplots(2, 2, figsize=(14, 12), dpi=300)
+    conf_pct = int(confidence_level * 100)
+
+    for ax, target in zip(axes.flat, active_targets):
+        res = all_results[target][method_key]
+        y_true = res['y_true']
+        y_pred = res['y_pred']
+        y_lower = res['y_lower']
+        y_upper = res['y_upper']
+        metrics = res['metrics']
+        label = TARGET_LABELS.get(target, target)
+
+        in_interval = (y_true >= y_lower) & (y_true <= y_upper)
+        picp = np.mean(in_interval) * 100.0
+
+        # Sort by actual value (x = y_true)
+        sort_idx = np.argsort(y_true)
+        x_s = y_true[sort_idx]
+        y_pred_s = y_pred[sort_idx]
+        hw = (y_upper - y_lower) / 2.0
+        hw_s = hw[sort_idx]
+
+        # Narrow continuous cloud following predicted points
+        y_pred_smooth = gaussian_filter1d(y_pred_s, sigma=3.0)
+        hw_smooth = gaussian_filter1d(hw_s, sigma=3.0)
+        cloud_lower = y_pred_smooth - hw_smooth
+        cloud_upper = y_pred_smooth + hw_smooth
+
+        val_min = min(y_true.min(), y_lower.min(), y_pred.min())
+        val_max = max(y_true.max(), y_upper.max(), y_pred.max())
+        pad = (val_max - val_min) * 0.06
+        plot_min, plot_max = val_min - pad, val_max + pad
+
+        # 1. Semi-transparent continuous narrow conformal prediction cloud
+        ax.fill_between(
+            x_s, cloud_lower, cloud_upper,
+            color='#58D68D', alpha=0.32, zorder=1,
+            label=f'{conf_pct}% Credibility Cloud'
+        )
+        # Boundary envelope lines
+        ax.plot(x_s, cloud_lower, color='#27AE60', linewidth=1.1, linestyle='-', alpha=0.65, zorder=2)
+        ax.plot(x_s, cloud_upper, color='#27AE60', linewidth=1.1, linestyle='-', alpha=0.65, zorder=2)
+
+        # 2. 1:1 Ideal Line (Reference)
+        ax.plot([plot_min, plot_max], [plot_min, plot_max], 'k--', linewidth=1.4, label='Ideal 1:1 Line', zorder=3)
+
+        # 3. Covered points: solid black dots (delicate size)
+        ax.scatter(
+            y_true[in_interval], y_pred[in_interval],
+            color='black', alpha=0.65, s=7.0, edgecolors='none',
+            label=f'Covered ({picp:.1f}%)', zorder=4
+        )
+
+        # 4. Uncovered points: delicate red x marks (small size, thin line)
+        ax.scatter(
+            y_true[~in_interval], y_pred[~in_interval],
+            color='#D32F2F', marker='x', linewidths=0.75, s=9.5, alpha=0.88,
+            label=f'Uncovered ({100.0 - picp:.1f}%)', zorder=5
+        )
+
+        # Statistics annotation box
+        stats_text = (
+            f"Base Model: $R^2 = {metrics['R2']:.4f}$\n"
+            f"Base MAE: {metrics['MAE']:.2f}%\n"
+            f"Base RMSE: {metrics['RMSE']:.2f}%\n\n"
+            f"Nominal Coverage: {conf_pct}%\n"
+            f"Empirical PICP: {metrics['PICP_%']:.1f}%\n"
+            f"Mean Width (MPIW): {metrics['MPIW']:.2f}%"
+        )
+        ax.text(
+            0.05, 0.95, stats_text, transform=ax.transAxes,
+            verticalalignment='top', fontsize=9.0,
+            bbox=dict(boxstyle='round,pad=0.5', facecolor='#F4F6F6', alpha=0.92, edgecolor='#BDC3C7')
+        )
+
+        ax.set_xlim(plot_min, plot_max)
+        ax.set_ylim(plot_min, plot_max)
+        ax.set_title(f"{label}\n(Prediction Credibility Cloud)", fontsize=11, fontweight='bold', color='#1A5276')
+        ax.set_xlabel(f"Actual {label}", fontsize=10, fontweight='bold')
+        ax.set_ylabel(f"Predicted {label}", fontsize=10, fontweight='bold')
+        ax.grid(True, linestyle=':', alpha=0.55)
+        ax.legend(loc='lower right', fontsize=8.5)
+
+    plt.suptitle(
+        f"Inductive Conformal Prediction (ICP): Prediction Credibility Cloud ({conf_pct}% Nominal Credibility)",
+        fontsize=13, fontweight='bold', y=0.995
+    )
+    plt.tight_layout()
+
+    filename_base = f"parity_grid_{method_key}_cloud_{conf_pct}pct"
+    out_png = os.path.join(plots_dir, f"{filename_base}.png")
+    out_svg = os.path.join(plots_dir, f"{filename_base}.svg")
+    fig.savefig(out_png, dpi=300, bbox_inches='tight')
+    fig.savefig(out_svg, dpi=300, bbox_inches='tight')
+    plt.close(fig)
+    print(f"  • Continuous cloud parity grid saved to: {out_png}")
 
 
 def plot_interval_width_vs_impact(
@@ -885,6 +1002,13 @@ def train_adaptive_conformal_surrogates(
             all_target_results, active_targets,
             method_key='dispersion',
             method_title='Error Dispersion Adaptive ICP',
+            confidence_level=confidence_level,
+            plots_dir=plots_dir
+        )
+        plot_conformal_parity_grid_cloud(
+            all_target_results, active_targets,
+            method_key='dispersion',
+            method_title='Error Dispersion Adaptive Cloud',
             confidence_level=confidence_level,
             plots_dir=plots_dir
         )
