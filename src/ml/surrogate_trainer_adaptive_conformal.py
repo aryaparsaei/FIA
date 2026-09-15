@@ -90,28 +90,29 @@ DISPERSION_XGB_PARAMS = {
 }
 
 FAULT_CATEGORY_MAP = {
-    'leaky_damper': 'Damper Faults',
-    'stuck_damper': 'Damper Faults',
-    'clg_valve_stuck_open': 'Valve Faults',
-    'clg_valve_stuck_closed': 'Valve Faults',
-    'htg_valve_stuck_open': 'Valve Faults',
-    'htg_valve_stuck_closed': 'Valve Faults',
-    'no_eco_clg': 'Sensor Biases',
-    'high_htg_limit_tmp': 'Sensor Biases',
-    'manual_sat_reset': 'Sensor Biases',
-    'fixed_sat': 'Sensor Biases',
-    'always_on': 'Schedule Overrides',
-    'no_setup': 'Schedule Overrides',
-    'unocc_clg_sp_too_low': 'Schedule Overrides',
-    'unocc_clg_sp_too_high': 'Schedule Overrides'
+    'leaky_damper': 'Mixing Box',
+    'stuck_damper': 'Mixing Box',
+    'clg_valve_stuck_open': 'Cooling Coil',
+    'clg_valve_stuck_closed': 'Cooling Coil',
+    'htg_valve_stuck_open': 'Heating Coil',
+    'htg_valve_stuck_closed': 'Heating Coil',
+    'no_eco_clg': 'State of Operation',
+    'high_htg_limit_tmp': 'State of Operation',
+    'manual_sat_reset': 'SAT Reset',
+    'fixed_sat': 'SAT Reset',
+    'always_on': 'Mode of Operation',
+    'no_setup': 'Mode of Operation',
+    'unocc_clg_sp_too_low': 'Mode of Operation',
+    'unocc_clg_sp_too_high': 'Mode of Operation'
 }
 
 DIAGNOSTIC_FAULT_CATEGORIES = [
-    'Damper Faults',
-    'Valve Faults',
-    'Sensor Biases',
-    'Schedule Overrides',
-    'Dual Interacting Faults'
+    'Mixing Box',
+    'Cooling Coil',
+    'Heating Coil',
+    'State of Operation',
+    'SAT Reset',
+    'Mode of Operation'
 ]
 
 
@@ -444,56 +445,57 @@ def plot_conformal_parity_grid(
         yerr_lower = y_pred[idx_sub] - y_lower[idx_sub]
         yerr_upper = y_upper[idx_sub] - y_pred[idx_sub]
 
-        # 1. Error bars
+        # 1. Error bars: crisp slate-gray, slightly thicker and more visible
         ax.errorbar(
             y_true[idx_sub], y_pred[idx_sub],
             yerr=[yerr_lower, yerr_upper],
-            fmt='none', ecolor='#BDC3C7', elinewidth=0.7, alpha=0.65, capsize=1.5, zorder=1
+            fmt='none', ecolor='#7F8C8D', elinewidth=0.85, alpha=0.85, capsize=2.0, zorder=1
         )
 
-        # 2. Covered points: solid black dots (delicate size)
+        # 2. Covered points: dark green dots, completely opaque, slightly bigger than uncovered
         ax.scatter(
             y_true[in_interval], y_pred[in_interval],
-            color='black', alpha=0.65, s=7.0, edgecolors='none',
+            color='#1E8449', alpha=1.0, s=19.0, edgecolors='none',
             label=f'Covered ({metrics["PICP_%"]:.1f}%)', zorder=2
         )
 
-        # 3. Uncovered points: delicate red x marks (small size, thin line)
+        # 3. Uncovered points: delicate red x marks (slightly smaller than covered dots)
         ax.scatter(
             y_true[~in_interval], y_pred[~in_interval],
-            color='#D32F2F', marker='x', linewidths=0.75, s=9.5, alpha=0.88,
+            color='#D32F2F', marker='x', linewidths=0.95, s=14.5, alpha=0.95,
             label=f'Uncovered ({100-metrics["PICP_%"]:.1f}%)', zorder=3
         )
 
-        # 4. 1:1 Ideal Line
-        ax.plot([plot_min, plot_max], [plot_min, plot_max], 'k--', linewidth=1.4, label='Ideal 1:1 Line', zorder=4)
+        # 4. 1:1 Ideal Line: thinner and dark grey instead of solid black
+        ax.plot([plot_min, plot_max], [plot_min, plot_max], color='#4A4A4A', linestyle='--', linewidth=1.0, label='Ideal 1:1 Line', zorder=4)
         ax.set_xlim(plot_min, plot_max)
         ax.set_ylim(plot_min, plot_max)
+        ax.tick_params(axis='both', which='major', labelsize=10.0)
 
-        # Statistics annotation box: separated base metrics and coverage metrics
+        # Statistics annotation box: tight, professional typography
         stats_text = (
             f"Base Model: $R^2 = {metrics['R2']:.4f}$\n"
             f"Base MAE: {metrics['MAE']:.2f}%\n"
-            f"Base RMSE: {metrics['RMSE']:.2f}%\n\n"
+            f"Base RMSE: {metrics['RMSE']:.2f}%\n"
             f"Nominal Coverage: {conf_pct}%\n"
             f"Empirical PICP: {metrics['PICP_%']:.1f}%\n"
             f"Mean Width (MPIW): {metrics['MPIW']:.2f}%"
         )
         ax.text(
             0.05, 0.95, stats_text, transform=ax.transAxes,
-            verticalalignment='top', fontsize=9.0,
+            verticalalignment='top', fontsize=10.0, linespacing=1.25,
             bbox=dict(boxstyle='round,pad=0.5', facecolor='#F4F6F6', alpha=0.92, edgecolor='#BDC3C7')
         )
 
-        ax.set_title(f"{label}\n({method_title})", fontsize=11, fontweight='bold', color='#1A5276')
-        ax.set_xlabel(f"Actual {label}", fontsize=10, fontweight='bold')
-        ax.set_ylabel(f"Predicted {label}", fontsize=10, fontweight='bold')
+        ax.set_title(f"{label}\n({method_title})", fontsize=12.5, fontweight='bold', color='#1A5276')
+        ax.set_xlabel(f"Actual {label}", fontsize=11.5, fontweight='bold')
+        ax.set_ylabel(f"Predicted {label}", fontsize=11.5, fontweight='bold')
         ax.grid(True, linestyle=':', alpha=0.55)
-        ax.legend(loc='lower right', fontsize=8.5)
+        ax.legend(loc='lower right', fontsize=9.5)
 
     plt.suptitle(
         f"Inductive Conformal Prediction (ICP): {method_title} ({conf_pct}% Nominal Credibility)",
-        fontsize=13, fontweight='bold', y=0.995
+        fontsize=14.5, fontweight='bold', y=0.995
     )
     plt.tight_layout()
 
@@ -562,49 +564,50 @@ def plot_conformal_parity_grid_cloud(
         ax.plot(x_s, cloud_lower, color='#27AE60', linewidth=1.1, linestyle='-', alpha=0.65, zorder=2)
         ax.plot(x_s, cloud_upper, color='#27AE60', linewidth=1.1, linestyle='-', alpha=0.65, zorder=2)
 
-        # 2. 1:1 Ideal Line (Reference)
-        ax.plot([plot_min, plot_max], [plot_min, plot_max], 'k--', linewidth=1.4, label='Ideal 1:1 Line', zorder=3)
+        # 2. 1:1 Ideal Line (Reference): thinner and dark grey
+        ax.plot([plot_min, plot_max], [plot_min, plot_max], color='#4A4A4A', linestyle='--', linewidth=1.0, label='Ideal 1:1 Line', zorder=3)
 
-        # 3. Covered points: solid black dots (delicate size)
+        # 3. Covered points: dark green dots, completely opaque, slightly bigger than uncovered
         ax.scatter(
             y_true[in_interval], y_pred[in_interval],
-            color='black', alpha=0.65, s=7.0, edgecolors='none',
+            color='#1E8449', alpha=1.0, s=19.0, edgecolors='none',
             label=f'Covered ({picp:.1f}%)', zorder=4
         )
 
-        # 4. Uncovered points: delicate red x marks (small size, thin line)
+        # 4. Uncovered points: delicate red x marks (slightly smaller than covered dots)
         ax.scatter(
             y_true[~in_interval], y_pred[~in_interval],
-            color='#D32F2F', marker='x', linewidths=0.75, s=9.5, alpha=0.88,
+            color='#D32F2F', marker='x', linewidths=0.95, s=14.5, alpha=0.95,
             label=f'Uncovered ({100.0 - picp:.1f}%)', zorder=5
         )
 
-        # Statistics annotation box
+        # Statistics annotation box: tight typography
         stats_text = (
             f"Base Model: $R^2 = {metrics['R2']:.4f}$\n"
             f"Base MAE: {metrics['MAE']:.2f}%\n"
-            f"Base RMSE: {metrics['RMSE']:.2f}%\n\n"
+            f"Base RMSE: {metrics['RMSE']:.2f}%\n"
             f"Nominal Coverage: {conf_pct}%\n"
             f"Empirical PICP: {metrics['PICP_%']:.1f}%\n"
             f"Mean Width (MPIW): {metrics['MPIW']:.2f}%"
         )
         ax.text(
             0.05, 0.95, stats_text, transform=ax.transAxes,
-            verticalalignment='top', fontsize=9.0,
+            verticalalignment='top', fontsize=10.0, linespacing=1.25,
             bbox=dict(boxstyle='round,pad=0.5', facecolor='#F4F6F6', alpha=0.92, edgecolor='#BDC3C7')
         )
 
         ax.set_xlim(plot_min, plot_max)
         ax.set_ylim(plot_min, plot_max)
-        ax.set_title(f"{label}\n(Prediction Credibility Cloud)", fontsize=11, fontweight='bold', color='#1A5276')
-        ax.set_xlabel(f"Actual {label}", fontsize=10, fontweight='bold')
-        ax.set_ylabel(f"Predicted {label}", fontsize=10, fontweight='bold')
+        ax.tick_params(axis='both', which='major', labelsize=10.0)
+        ax.set_title(f"{label}\n(Prediction Credibility Cloud)", fontsize=12.5, fontweight='bold', color='#1A5276')
+        ax.set_xlabel(f"Actual {label}", fontsize=11.5, fontweight='bold')
+        ax.set_ylabel(f"Predicted {label}", fontsize=11.5, fontweight='bold')
         ax.grid(True, linestyle=':', alpha=0.55)
-        ax.legend(loc='lower right', fontsize=8.5)
+        ax.legend(loc='lower right', fontsize=9.5)
 
     plt.suptitle(
         f"Inductive Conformal Prediction (ICP): Prediction Credibility Cloud ({conf_pct}% Nominal Credibility)",
-        fontsize=13, fontweight='bold', y=0.995
+        fontsize=14.5, fontweight='bold', y=0.995
     )
     plt.tight_layout()
 
@@ -642,18 +645,19 @@ def plot_interval_width_vs_impact(
         w_mag = mag_res['widths']
         w_disp = disp_res['widths']
 
-        ax.scatter(y_true_abs, w_mag, alpha=0.45, color='#2980B9', s=25, label='Magnitude Adaptive')
-        ax.scatter(y_true_abs, w_disp, alpha=0.45, color='#27AE60', s=25, label='Dispersion Adaptive')
+        ax.scatter(y_true_abs, w_mag, alpha=0.50, color='#2980B9', s=28, label='Magnitude Adaptive')
+        ax.scatter(y_true_abs, w_disp, alpha=0.50, color='#27AE60', s=28, label='Dispersion Adaptive')
 
-        ax.set_title(f"{label}", fontsize=11, fontweight='bold')
-        ax.set_xlabel(f"Actual Impact Magnitude |{label}|", fontsize=9.5, fontweight='bold')
-        ax.set_ylabel(f"Interval Width (MPIW) [{conf_pct}%]", fontsize=9.5, fontweight='bold')
+        ax.set_title(f"{label}", fontsize=12.5, fontweight='bold')
+        ax.set_xlabel(f"Actual Impact Magnitude |{label}|", fontsize=11.0, fontweight='bold')
+        ax.set_ylabel(f"Interval Width (MPIW) [{conf_pct}%]", fontsize=11.0, fontweight='bold')
+        ax.tick_params(axis='both', which='major', labelsize=10.0)
         ax.grid(True, linestyle=':', alpha=0.55)
-        ax.legend(loc='upper left', fontsize=8.5)
+        ax.legend(loc='upper left', fontsize=9.5)
 
     plt.suptitle(
         f"Local Adaptivity: Prediction Interval Width vs. Impact Magnitude ({conf_pct}% Credibility)",
-        fontsize=13, fontweight='bold', y=1.01
+        fontsize=14.5, fontweight='bold', y=1.01
     )
     plt.tight_layout()
 
@@ -676,7 +680,7 @@ def plot_fault_category_coverage(
         return
 
     targets = [t for t in active_targets if t in strat_df['Target_Metric'].unique()]
-    fig, axes = plt.subplots(len(targets), 1, figsize=(11, 3.2 * len(targets)), dpi=300)
+    fig, axes = plt.subplots(len(targets), 1, figsize=(12.5, 3.6 * len(targets)), dpi=300)
     conf_pct = int(confidence_level * 100)
 
     for i, target in enumerate(targets):
@@ -684,7 +688,7 @@ def plot_fault_category_coverage(
         sub = strat_df[strat_df['Target_Metric'] == target].copy()
         label = TARGET_LABELS.get(target, target)
 
-        cats = sub['Fault_Category'].unique()
+        cats = [c for c in DIAGNOSTIC_FAULT_CATEGORIES if c in sub['Fault_Category'].unique()]
         x = np.arange(len(cats))
         width = 0.35
 
@@ -697,18 +701,19 @@ def plot_fault_category_coverage(
         ax.axhline(conf_pct, color='blue', linestyle='--', linewidth=1.5, label=f'Nominal {conf_pct}%')
         ax.axhline(72.0, color='red', linestyle=':', linewidth=1.5, label='Safety Floor (72%)')
 
-        ax.set_title(f"{label}: Fault-Stratified Empirical Coverage (PICP)", fontsize=10.5, fontweight='bold')
+        ax.set_title(f"{label}: Fault-Stratified Empirical Coverage (PICP)", fontsize=12.0, fontweight='bold')
         ax.set_xticks(x)
-        ax.set_xticklabels(cats, rotation=15, ha='right', fontsize=8.5)
-        ax.set_ylabel("Coverage [%]", fontsize=9, fontweight='bold')
+        ax.set_xticklabels(cats, rotation=0, ha='center', fontsize=10.0, fontweight='medium')
+        ax.set_ylabel("Coverage [%]", fontsize=10.5, fontweight='bold')
+        ax.tick_params(axis='y', labelsize=10.0)
         ax.set_ylim(50, 102)
         ax.grid(True, linestyle=':', alpha=0.5, axis='y')
-        ax.legend(loc='lower left', fontsize=8)
+        ax.legend(loc='lower left', fontsize=9.5)
 
         for bar in list(bars1) + list(bars2):
             h = bar.get_height()
             if not np.isnan(h):
-                ax.text(bar.get_x() + bar.get_width()/2., h + 0.8, f"{h:.1f}%", ha='center', va='bottom', fontsize=7.5)
+                ax.text(bar.get_x() + bar.get_width()/2., h + 0.8, f"{h:.1f}%", ha='center', va='bottom', fontsize=8.5, fontweight='semibold')
 
     plt.tight_layout()
     out_png = os.path.join(plots_dir, f"fault_category_conformal_coverage_{conf_pct}pct.png")
