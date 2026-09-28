@@ -650,6 +650,14 @@ Material,
     1210;                    !- Specific Heat {J/kg-K}
 
 Material,
+    Exterior Wall Insulation, !- Name
+    MediumRough,             !- Roughness
+    0.075987,          !- Thickness {m}
+    0.0300,           !- Conductivity {W/m-K}
+    43.0,            !- Density {kg/m3}
+    1210.0;           !- Specific Heat {J/kg-K}
+
+Material,
     I02 50mm insulation board,  !- Name
     MediumRough,             !- Roughness
     0.1215,                  !- Thickness {m}
@@ -664,6 +672,14 @@ Material,
     0.16,                    !- Conductivity {W/m-K}
     800,                     !- Density {kg/m3}
     1090;                    !- Specific Heat {J/kg-K}
+
+Material,
+    Exterior Roof Insulation, !- Name
+    MediumRough,             !- Roughness
+    0.131999,          !- Thickness {m}
+    0.0300,           !- Conductivity {W/m-K}
+    43.0,            !- Density {kg/m3}
+    1210.0;           !- Specific Heat {J/kg-K}
 
 Material,
     M11 100mm lightweight concrete,  !- Name
@@ -729,8 +745,8 @@ Material:AirGap,
 
 WindowMaterial:SimpleGlazingSystem,
     simpleWindow,            !- Name
-    2,                       !- U-Factor {W/m2-K}
-    0.5;                     !- Solar Heat Gain Coefficient
+    2.160,                   !- U-Factor {W/m2-K}
+    0.400;                   !- Solar Heat Gain Coefficient                     !- Solar Heat Gain Coefficient
 
 
 !-   ===========  ALL OBJECTS IN CLASS: WINDOWMATERIAL:GLAZING ===========
@@ -777,7 +793,7 @@ Construction,
     Exterior Wall,           !- Name
     M01 100mm brick,         !- Outside Layer
     M15 200mm heavyweight concrete,  !- Layer 2
-    I02 50mm insulation board,  !- Layer 3
+    Exterior Wall Insulation,  !- Layer 3
     F04 Wall air space resistance,  !- Layer 4
     G01a 19mm gypsum board;  !- Layer 5
 
@@ -789,9 +805,10 @@ Construction,
 
 Construction,
     Exterior Roof,           !- Name
-    M11 100mm lightweight concrete,  !- Outside Layer
-    F05 Ceiling air space resistance,  !- Layer 2
-    F16 Acoustic tile;       !- Layer 3
+    Exterior Roof Insulation, !- Outside Layer
+    M11 100mm lightweight concrete,  !- Layer 2
+    F05 Ceiling air space resistance,  !- Layer 3
+    F16 Acoustic tile;       !- Layer 4       !- Layer 3
 
 Construction,
     Interior Ceiling,        !- Name
@@ -949,17 +966,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -974,17 +991,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -999,17 +1016,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1024,17 +1041,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1043,23 +1060,23 @@ BuildingSurface:Detailed,
     Exterior Roof,           !- Construction Name
     southWest,               !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1074,17 +1091,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1099,42 +1116,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     9D68BB,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     south,                   !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1149,17 +1166,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1174,17 +1191,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1199,17 +1216,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1224,17 +1241,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1249,42 +1266,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     C7F770,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     southEast,               !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1299,17 +1316,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1324,17 +1341,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    0.000000000000,          !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    0.000000,          !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    0.000000000000,          !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    0.000000,          !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1349,17 +1366,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1374,17 +1391,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    0.000000000000,          !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    0.000000,          !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    0.000000000000,          !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    0.000000,          !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1399,42 +1416,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     956509,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     core,                    !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1449,17 +1466,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1474,17 +1491,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1499,17 +1516,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1524,17 +1541,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1549,42 +1566,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     428E76,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     east,                    !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1599,17 +1616,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1624,17 +1641,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1649,17 +1666,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1674,17 +1691,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1699,42 +1716,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     34A308,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     northEast,               !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1749,17 +1766,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1774,17 +1791,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    15.000000000000,         !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    15.000000000000,         !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1799,17 +1816,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1824,17 +1841,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    15.000000000000,         !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    15.000000000000,         !- Vertex 2 X-coordinate {m}
-    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1849,42 +1866,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     B0FF23,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     north,                   !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1899,17 +1916,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1924,17 +1941,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1949,17 +1966,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1974,17 +1991,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     0.0,                     !- View Factor to Ground
     4,                       !- Number of Vertices
-    11,                      !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    13.000000,                      !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    11,                      !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    13.000000,                      !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    11,                      !- Vertex 3 X-coordinate {m}
-    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    13.000000,                      !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    11,                      !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    13.000000,                      !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -1999,42 +2016,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     9BD86D,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     west,                    !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2049,17 +2066,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2074,17 +2091,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    4,                       !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    4.000000,                       !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    4,                       !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    4.000000,                       !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2099,17 +2116,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2124,17 +2141,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    4,                       !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    4.000000,                       !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    4,                       !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    4.000000,                       !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2149,42 +2166,42 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     0.000000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     0.000000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
     3BC55C,                  !- Name
     Roof,                    !- Surface Type
-    Interior Ceiling,        !- Construction Name
+    Exterior Roof,           !- Construction Name
     northWest,               !- Zone Name
     ,                        !- Space Name
-    Adiabatic,               !- Outside Boundary Condition
+    Outdoors,                !- Outside Boundary Condition
     ,                        !- Outside Boundary Condition Object
-    NoSun,                   !- Sun Exposure
-    NoWind,                  !- Wind Exposure
+    SunExposed,              !- Sun Exposure
+    WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     3.500000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     3.500000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2199,17 +2216,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2224,17 +2241,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    0.000000000000,          !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    0.000000,          !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    0.000000000000,          !- Vertex 2 X-coordinate {m}
-    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    0.000000,          !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    11,                      !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    9.000000,                      !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    11,                      !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    9.000000,                      !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2249,17 +2266,17 @@ BuildingSurface:Detailed,
     WindExposed,             !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    15.000000000000,         !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    15.000000000000,         !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    0.000000000000,          !- Vertex 3 X-coordinate {m}
-    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    0.000000,          !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    0.000000000000,          !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    0.000000,          !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 BuildingSurface:Detailed,
@@ -2274,17 +2291,17 @@ BuildingSurface:Detailed,
     NoWind,                  !- Wind Exposure
     ,                        !- View Factor to Ground
     4,                       !- Number of Vertices
-    4,                       !- Vertex 1 X-coordinate {m}
-    11,                      !- Vertex 1 Y-coordinate {m}
+    4.000000,                       !- Vertex 1 X-coordinate {m}
+    9.000000,                      !- Vertex 1 Y-coordinate {m}
     3.500000000000,          !- Vertex 1 Z-coordinate {m}
-    4,                       !- Vertex 2 X-coordinate {m}
-    11,                      !- Vertex 2 Y-coordinate {m}
+    4.000000,                       !- Vertex 2 X-coordinate {m}
+    9.000000,                      !- Vertex 2 Y-coordinate {m}
     0.000000000000,          !- Vertex 2 Z-coordinate {m}
-    4,                       !- Vertex 3 X-coordinate {m}
-    15.000000000000,         !- Vertex 3 Y-coordinate {m}
+    4.000000,                       !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.000000000000,          !- Vertex 3 Z-coordinate {m}
-    4,                       !- Vertex 4 X-coordinate {m}
-    15.000000000000,         !- Vertex 4 Y-coordinate {m}
+    4.000000,                       !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     3.500000000000;          !- Vertex 4 Z-coordinate {m}
 
 
@@ -2323,16 +2340,16 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    5.379393,          !- Vertex 1 X-coordinate {m}
+    5.773505,          !- Vertex 1 X-coordinate {m}
     0.000000,          !- Vertex 1 Y-coordinate {m}
     2.810304,          !- Vertex 1 Z-coordinate {m}
-    5.379393,          !- Vertex 2 X-coordinate {m}
+    5.773505,          !- Vertex 2 X-coordinate {m}
     0.000000,          !- Vertex 2 Y-coordinate {m}
     0.689696,          !- Vertex 2 Z-coordinate {m}
-    9.620607,          !- Vertex 3 X-coordinate {m}
+    11.226495,          !- Vertex 3 X-coordinate {m}
     0.000000,          !- Vertex 3 Y-coordinate {m}
     0.689696,          !- Vertex 3 Z-coordinate {m}
-    9.620607,          !- Vertex 4 X-coordinate {m}
+    11.226495,          !- Vertex 4 X-coordinate {m}
     0.000000,          !- Vertex 4 Y-coordinate {m}
     2.810304;          !- Vertex 4 Z-coordinate {m}
 
@@ -2346,16 +2363,16 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    11.691133,                      !- Vertex 1 X-coordinate {m}
+    13.691133,                      !- Vertex 1 X-coordinate {m}
     0.000000,          !- Vertex 1 Y-coordinate {m}
     2.731650,          !- Vertex 1 Z-coordinate {m}
-    11.691133,                      !- Vertex 2 X-coordinate {m}
+    13.691133,                      !- Vertex 2 X-coordinate {m}
     0.000000,          !- Vertex 2 Y-coordinate {m}
     0.768350,          !- Vertex 2 Z-coordinate {m}
-    14.308867,         !- Vertex 3 X-coordinate {m}
+    16.308867,         !- Vertex 3 X-coordinate {m}
     0.000000,          !- Vertex 3 Y-coordinate {m}
     0.768350,          !- Vertex 3 Z-coordinate {m}
-    14.308867,         !- Vertex 4 X-coordinate {m}
+    16.308867,         !- Vertex 4 X-coordinate {m}
     0.000000,          !- Vertex 4 Y-coordinate {m}
     2.731650;          !- Vertex 4 Z-coordinate {m}
 
@@ -2369,18 +2386,18 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    15.000000,         !- Vertex 1 X-coordinate {m}
-    5.379393,          !- Vertex 1 Y-coordinate {m}
-    2.810304,          !- Vertex 1 Z-coordinate {m}
-    15.000000,         !- Vertex 2 X-coordinate {m}
-    5.379393,          !- Vertex 2 Y-coordinate {m}
-    0.689696,          !- Vertex 2 Z-coordinate {m}
-    15.000000,         !- Vertex 3 X-coordinate {m}
-    9.620607,          !- Vertex 3 Y-coordinate {m}
-    0.689696,          !- Vertex 3 Z-coordinate {m}
-    15.000000,         !- Vertex 4 X-coordinate {m}
-    9.620607,          !- Vertex 4 Y-coordinate {m}
-    2.810304;          !- Vertex 4 Z-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    4.985280,          !- Vertex 1 Y-coordinate {m}
+    2.810303,          !- Vertex 1 Z-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    4.985280,          !- Vertex 2 Y-coordinate {m}
+    0.689697,          !- Vertex 2 Z-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    8.014720,          !- Vertex 3 Y-coordinate {m}
+    0.689697,          !- Vertex 3 Z-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    8.014720,          !- Vertex 4 Y-coordinate {m}
+    2.810303;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     9BDB24,                  !- Name
@@ -2392,17 +2409,17 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    15.000000,         !- Vertex 1 X-coordinate {m}
-    11.691133,                      !- Vertex 1 Y-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
+    9.691133,                      !- Vertex 1 Y-coordinate {m}
     2.731650,          !- Vertex 1 Z-coordinate {m}
-    15.000000,         !- Vertex 2 X-coordinate {m}
-    11.691133,                      !- Vertex 2 Y-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
+    9.691133,                      !- Vertex 2 Y-coordinate {m}
     0.768350,          !- Vertex 2 Z-coordinate {m}
-    15.000000,         !- Vertex 3 X-coordinate {m}
-    14.308867,         !- Vertex 3 Y-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
+    12.308867,         !- Vertex 3 Y-coordinate {m}
     0.768350,          !- Vertex 3 Z-coordinate {m}
-    15.000000,         !- Vertex 4 X-coordinate {m}
-    14.308867,         !- Vertex 4 Y-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
+    12.308867,         !- Vertex 4 Y-coordinate {m}
     2.731650;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
@@ -2439,17 +2456,17 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     0.000000,          !- Vertex 1 X-coordinate {m}
-    9.620607,          !- Vertex 1 Y-coordinate {m}
-    2.810304,          !- Vertex 1 Z-coordinate {m}
+    8.014720,          !- Vertex 1 Y-coordinate {m}
+    2.810303,          !- Vertex 1 Z-coordinate {m}
     0.000000,          !- Vertex 2 X-coordinate {m}
-    9.620607,          !- Vertex 2 Y-coordinate {m}
-    0.689696,          !- Vertex 2 Z-coordinate {m}
+    8.014720,          !- Vertex 2 Y-coordinate {m}
+    0.689697,          !- Vertex 2 Z-coordinate {m}
     0.000000,          !- Vertex 3 X-coordinate {m}
-    5.379393,          !- Vertex 3 Y-coordinate {m}
-    0.689696,          !- Vertex 3 Z-coordinate {m}
+    4.985280,          !- Vertex 3 Y-coordinate {m}
+    0.689697,          !- Vertex 3 Z-coordinate {m}
     0.000000,          !- Vertex 4 X-coordinate {m}
-    5.379393,          !- Vertex 4 Y-coordinate {m}
-    2.810304;          !- Vertex 4 Z-coordinate {m}
+    4.985280,          !- Vertex 4 Y-coordinate {m}
+    2.810303;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
     E79456,                  !- Name
@@ -2462,16 +2479,16 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     0.000000,          !- Vertex 1 X-coordinate {m}
-    14.308867,         !- Vertex 1 Y-coordinate {m}
+    12.308867,         !- Vertex 1 Y-coordinate {m}
     2.731650,          !- Vertex 1 Z-coordinate {m}
     0.000000,          !- Vertex 2 X-coordinate {m}
-    14.308867,         !- Vertex 2 Y-coordinate {m}
+    12.308867,         !- Vertex 2 Y-coordinate {m}
     0.768350,          !- Vertex 2 Z-coordinate {m}
     0.000000,          !- Vertex 3 X-coordinate {m}
-    11.691133,                      !- Vertex 3 Y-coordinate {m}
+    9.691133,                      !- Vertex 3 Y-coordinate {m}
     0.768350,          !- Vertex 3 Z-coordinate {m}
     0.000000,          !- Vertex 4 X-coordinate {m}
-    11.691133,                      !- Vertex 4 Y-coordinate {m}
+    9.691133,                      !- Vertex 4 Y-coordinate {m}
     2.731650;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
@@ -2484,16 +2501,16 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    15.000000,         !- Vertex 1 X-coordinate {m}
+    17.000000,         !- Vertex 1 X-coordinate {m}
     0.691133,          !- Vertex 1 Y-coordinate {m}
     2.731650,          !- Vertex 1 Z-coordinate {m}
-    15.000000,         !- Vertex 2 X-coordinate {m}
+    17.000000,         !- Vertex 2 X-coordinate {m}
     0.691133,          !- Vertex 2 Y-coordinate {m}
     0.768350,          !- Vertex 2 Z-coordinate {m}
-    15.000000,         !- Vertex 3 X-coordinate {m}
+    17.000000,         !- Vertex 3 X-coordinate {m}
     3.308867,                       !- Vertex 3 Y-coordinate {m}
     0.768350,          !- Vertex 3 Z-coordinate {m}
-    15.000000,         !- Vertex 4 X-coordinate {m}
+    17.000000,         !- Vertex 4 X-coordinate {m}
     3.308867,                       !- Vertex 4 Y-coordinate {m}
     2.731650;          !- Vertex 4 Z-coordinate {m}
 
@@ -2507,17 +2524,17 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    14.308867,         !- Vertex 1 X-coordinate {m}
-    15.000000,         !- Vertex 1 Y-coordinate {m}
+    16.308867,         !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     2.731650,          !- Vertex 1 Z-coordinate {m}
-    14.308867,         !- Vertex 2 X-coordinate {m}
-    15.000000,         !- Vertex 2 Y-coordinate {m}
+    16.308867,         !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.768350,          !- Vertex 2 Z-coordinate {m}
-    11.691133,                      !- Vertex 3 X-coordinate {m}
-    15.000000,         !- Vertex 3 Y-coordinate {m}
+    13.691133,                      !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.768350,          !- Vertex 3 Z-coordinate {m}
-    11.691133,                      !- Vertex 4 X-coordinate {m}
-    15.000000,         !- Vertex 4 Y-coordinate {m}
+    13.691133,                      !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     2.731650;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
@@ -2530,17 +2547,17 @@ FenestrationSurface:Detailed,
     ,                        !- Frame and Divider Name
     ,                        !- Multiplier
     4,                       !- Number of Vertices
-    9.620607,          !- Vertex 1 X-coordinate {m}
-    15.000000,         !- Vertex 1 Y-coordinate {m}
+    11.226495,          !- Vertex 1 X-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     2.810304,          !- Vertex 1 Z-coordinate {m}
-    9.620607,          !- Vertex 2 X-coordinate {m}
-    15.000000,         !- Vertex 2 Y-coordinate {m}
+    11.226495,          !- Vertex 2 X-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.689696,          !- Vertex 2 Z-coordinate {m}
-    5.379393,          !- Vertex 3 X-coordinate {m}
-    15.000000,         !- Vertex 3 Y-coordinate {m}
+    5.773505,          !- Vertex 3 X-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.689696,          !- Vertex 3 Z-coordinate {m}
-    5.379393,          !- Vertex 4 X-coordinate {m}
-    15.000000,         !- Vertex 4 Y-coordinate {m}
+    5.773505,          !- Vertex 4 X-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     2.810304;          !- Vertex 4 Z-coordinate {m}
 
 FenestrationSurface:Detailed,
@@ -2554,16 +2571,16 @@ FenestrationSurface:Detailed,
     ,                        !- Multiplier
     4,                       !- Number of Vertices
     3.308867,                       !- Vertex 1 X-coordinate {m}
-    15.000000,         !- Vertex 1 Y-coordinate {m}
+    13.000000,         !- Vertex 1 Y-coordinate {m}
     2.731650,          !- Vertex 1 Z-coordinate {m}
     3.308867,                       !- Vertex 2 X-coordinate {m}
-    15.000000,         !- Vertex 2 Y-coordinate {m}
+    13.000000,         !- Vertex 2 Y-coordinate {m}
     0.768350,          !- Vertex 2 Z-coordinate {m}
     0.691133,          !- Vertex 3 X-coordinate {m}
-    15.000000,         !- Vertex 3 Y-coordinate {m}
+    13.000000,         !- Vertex 3 Y-coordinate {m}
     0.768350,          !- Vertex 3 Z-coordinate {m}
     0.691133,          !- Vertex 4 X-coordinate {m}
-    15.000000,         !- Vertex 4 Y-coordinate {m}
+    13.000000,         !- Vertex 4 Y-coordinate {m}
     2.731650;          !- Vertex 4 Z-coordinate {m}
 
 
@@ -2711,8 +2728,8 @@ HVACTemplate:Zone:VAV,
     south,                   !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_south,        !- Template Thermostat Name
-    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.182605,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2724,7 +2741,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2733,7 +2750,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1000,                    !- Baseboard Heating Capacity {W}
+    1000.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2745,8 +2762,8 @@ HVACTemplate:Zone:VAV,
     southEast,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_southEast,    !- Template Thermostat Name
-    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.133941,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2758,7 +2775,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2767,7 +2784,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1500,                    !- Baseboard Heating Capacity {W}
+    1500.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2779,8 +2796,8 @@ HVACTemplate:Zone:VAV,
     southWest,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_southWest,    !- Template Thermostat Name
-    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.146172,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2792,7 +2809,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2801,7 +2818,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1500,                    !- Baseboard Heating Capacity {W}
+    1500.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2813,8 +2830,8 @@ HVACTemplate:Zone:VAV,
     west,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_west,         !- Template Thermostat Name
-    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.158366,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2826,7 +2843,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2835,7 +2852,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1000,                    !- Baseboard Heating Capacity {W}
+    1000.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2847,8 +2864,8 @@ HVACTemplate:Zone:VAV,
     east,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_east,         !- Template Thermostat Name
-    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.13327,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2860,7 +2877,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2869,7 +2886,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1000,                    !- Baseboard Heating Capacity {W}
+    1000.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2881,8 +2898,8 @@ HVACTemplate:Zone:VAV,
     core,                    !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_core,         !- Template Thermostat Name
-    0.2,                     !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.10187,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.3,                     !- Constant Minimum Air Flow Fraction
@@ -2894,7 +2911,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2903,7 +2920,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    500,                     !- Baseboard Heating Capacity {W}
+    500.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2915,8 +2932,8 @@ HVACTemplate:Zone:VAV,
     north,                   !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_north,        !- Template Thermostat Name
-    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.113988,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2928,7 +2945,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2937,7 +2954,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1000,                    !- Baseboard Heating Capacity {W}
+    1500.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2949,8 +2966,8 @@ HVACTemplate:Zone:VAV,
     northWest,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_northWest,    !- Template Thermostat Name
-    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.139594,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2962,7 +2979,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -2971,7 +2988,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1500,                    !- Baseboard Heating Capacity {W}
+    1500.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2983,8 +3000,8 @@ HVACTemplate:Zone:VAV,
     northEast,               !- Zone Name
     AHU1,                    !- Template VAV System Name
     thermostat_northEast,    !- Template Thermostat Name
-    0.15,                    !- Supply Air Maximum Flow Rate {m3/s}
-    1.5,                     !- Zone Heating Sizing Factor
+    0.1115,  !- Supply Air Maximum Flow Rate {m3/s}
+    2.0,                     !- Zone Heating Sizing Factor
     1.2,                     !- Zone Cooling Sizing Factor
     Constant,                !- Zone Minimum Air Flow Input Method
     0.2,                     !- Constant Minimum Air Flow Fraction
@@ -2996,7 +3013,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Outdoor Air Flow Rate per Zone {m3/s}
     None,                    !- Reheat Coil Type
     ,                        !- Reheat Coil Availability Schedule Name
-    Reverse,                 !- Damper Heating Action
+    Normal,                  !- Damper Heating Action
     ,                        !- Maximum Flow per Zone Floor Area During Reheat {m3/s-m2}
     ,                        !- Maximum Flow Fraction During Reheat
     35,                      !- Maximum Reheat Air Temperature {C}
@@ -3005,7 +3022,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
     heatingSch,              !- Baseboard Heating Availability Schedule Name
-    1500,                    !- Baseboard Heating Capacity {W}
+    1500.0,  !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
     11.11,                   !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -3019,8 +3036,8 @@ HVACTemplate:Zone:VAV,
 HVACTemplate:System:PackagedVAV,
     AHU1,                    !- Name
     AHUSch,                  !- System Availability Schedule Name
-    1.55,                    !- Supply Fan Maximum Flow Rate {m3/s}
-    autosize,                !- Supply Fan Minimum Flow Rate {m3/s}
+    1.2213,  !- Supply Fan Maximum Flow Rate {m3/s}
+    0.111,  !- Supply Fan Minimum Flow Rate {m3/s}
     DrawThrough,             !- Supply Fan Placement
     0.7,                     !- Supply Fan Total Efficiency
     300,                     !- Supply Fan Delta Pressure {Pa}
@@ -3030,18 +3047,18 @@ HVACTemplate:System:PackagedVAV,
     coolingSch,              !- Cooling Coil Availability Schedule Name
     SAT_SP_c,                !- Cooling Coil Setpoint Schedule Name
     ,                        !- Cooling Coil Design Setpoint {C}
-    20000,                   !- Cooling Coil Gross Rated Total Capacity {W}
-    0.8,                     !- Cooling Coil Gross Rated Sensible Heat Ratio
+    20500.0,  !- Cooling Coil Gross Rated Total Capacity {W}
+    0.859849,  !- Cooling Coil Gross Rated Sensible Heat Ratio
     3,                       !- Cooling Coil Gross Rated COP {W/W}
     Electric,                !- Heating Coil Type
     heatingSch,              !- Heating Coil Availability Schedule Name
     SAT_SP_h,                !- Heating Coil Setpoint Schedule Name
     ,                        !- Heating Coil Design Setpoint {C}
-    2000,                    !- Heating Coil Capacity {W}
+    1000.0,  !- Heating Coil Capacity {W}
     0.8,                     !- Gas Heating Coil Efficiency
     ,                        !- Gas Heating Coil Parasitic Electric Load {W}
-    1.55,                    !- Maximum Outdoor Air Flow Rate {m3/s}
-    0.12,                    !- Minimum Outdoor Air Flow Rate {m3/s}
+    1.2213,  !- Maximum Outdoor Air Flow Rate {m3/s}
+    0.111,  !- Minimum Outdoor Air Flow Rate {m3/s}
     FixedMinimum,            !- Minimum Outdoor Air Control Type
     minOA_Sch,               !- Minimum Outdoor Air Schedule Name
     NoEconomizer,            !- Economizer Type
@@ -3066,7 +3083,7 @@ HVACTemplate:System:PackagedVAV,
     None,                    !- Humidifier Type
     ,                        !- Humidifier Availability Schedule Name
     0.000001,                !- Humidifier Rated Capacity {m3/s}
-    ,                        !- Humidifier Rated Electric Power {W}
+    0,  !- Humidifier Rated Electric Power {W}
     ,                        !- Humidifier Control Zone Name
     30,                      !- Humidifier Setpoint {percent}
     NonCoincident,           !- Sizing Option
@@ -3400,4 +3417,10 @@ OutputControl:Files,
     Yes,                     !- Output WRL
     Yes,                     !- Output Screen
     Yes;                     !- Output ExtShd
+
+
+!-   ===========  ALL OBJECTS IN CLASS: OUTPUT:SQLITE ===========
+
+Output:SQLite,
+    SimpleAndTabular;        !- Option Type
 

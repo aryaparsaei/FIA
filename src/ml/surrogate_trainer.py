@@ -71,7 +71,7 @@ def load_and_split_dataset(csv_path, test_size=0.20, random_state=42):
     
     # Handle rare strata with only 1 instance by placing them directly in training
     strata_counts = strata.value_counts()
-    single_instance_strata = strata_counts[strata_counts < 2].index
+    single_instance_strata = strata_counts.index[strata_counts < 2]
     
     mask_train_force = strata.isin(single_instance_strata) | strata.str.startswith('single_')
     

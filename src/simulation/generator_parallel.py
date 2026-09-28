@@ -86,7 +86,7 @@ def _worker_task_simulation(task_args):
         state = simController.api.state_manager.new_state()
         
         simController.api.runtime.callback_after_predictor_before_hvac_managers(
-            state, simController.timestep_callback
+            state, simController.timestep_callback  # type: ignore[arg-type]
         )
         simController.api.runtime.set_console_output_status(state, False)
 
