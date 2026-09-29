@@ -1,0 +1,13 @@
+City,Target_Metric,Sample_Count,R2,MAE,RMSE,PICP_80_%,MPIW_80,PICP_90_%,MPIW_90
+Montreal,pct_delta_cooling,490,0.9436,11.856,43.121,68.16,9.713,78.37,13.499
+Halifax,pct_delta_cooling,490,0.8464,41.635,99.858,35.71,15.339,43.27,21.319
+Saskatoon,pct_delta_cooling,490,0.7835,25.868,84.551,54.49,10.92,65.71,15.177
+Montreal,pct_delta_heating,490,0.7908,15.956,38.371,34.69,4.787,53.47,7.78
+Halifax,pct_delta_heating,490,0.9718,5.074,10.125,52.86,4.845,64.9,7.874
+Saskatoon,pct_delta_heating,490,0.5115,12.47,29.974,41.63,5.167,52.04,8.398
+Montreal,pct_delta_fan,490,0.9478,3.75,7.105,53.27,3.722,61.63,5.145
+Halifax,pct_delta_fan,490,0.9713,3.029,4.786,49.18,3.788,56.94,5.236
+Saskatoon,pct_delta_fan,490,0.9704,2.438,4.585,62.45,3.659,69.8,5.058
+Montreal,pct_delta_unmet_hours,490,0.7565,148.878,314.126,33.67,57.539,43.06,86.179
+Halifax,pct_delta_unmet_hours,490,0.7931,84.934,193.394,40.2,44.751,54.08,67.025
+Saskatoon,pct_delta_unmet_hours,490,0.54,103.188,276.934,56.53,61.488,69.59,92.092

@@ -1,0 +1,5 @@
+Target_Metric,Label,R2,MAE,RMSE,CV_RMSE_%,NMBE_%,Dispersion_PICP_80_%,Dispersion_Deficit_80_%,Dispersion_MPIW_80,Dispersion_PICP_90_%,Dispersion_Deficit_90_%,Dispersion_MPIW_90,Magnitude_PICP_90_%,Magnitude_MPIW_90
+pct_delta_cooling,Cooling Energy Change [%],0.856,26.453,79.54,93.05,-20.93,52.79,-27.21,11.991,62.45,-27.55,16.665,84.08,150.6
+pct_delta_heating,Heating Energy Change [%],0.8033,11.167,28.713,95.15,-4.83,43.06,-36.94,4.933,56.8,-33.2,8.017,65.03,31.095
+pct_delta_fan,Fan Energy Change [%],0.9619,3.073,5.61,36.18,-1.54,54.97,-25.03,3.723,62.79,-27.21,5.146,82.04,20.075
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.7222,112.333,266.313,112.56,-13.01,43.47,-36.53,54.593,55.58,-34.42,81.765,80.14,846.571
