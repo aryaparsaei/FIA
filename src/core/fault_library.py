@@ -218,3 +218,120 @@ def setup_sp_fault(fault_type, severity, baseline_sp=27.0):
         setup_sp = baseline_sp
         
     return setup_sp
+
+
+################################# Zone Level Faults #################################
+
+def stuck_vav_damper_fault(zone_name, max_flow, stuck_ratio, faulty_zone=None, current_flow=None):
+    """
+    Simulates a stuck VAV terminal damper for a specific zone.
+    
+    The damper is stuck at a fixed position regardless of zone cooling demand,
+    delivering a fixed airflow rate (fraction of maximum design flow).
+    
+    Args:
+        zone_name (str): Name of the zone being evaluated (e.g., 'NORTH', 'CORE').
+        max_flow (float): Maximum design air flow rate for the zone (m3/s or kg/s).
+        stuck_ratio (float): Fixed position fraction [0.0 to 1.0].
+        faulty_zone (str, optional): Target faulty zone. If provided and zone_name != faulty_zone,
+                                    returns current_flow (or max_flow if current_flow is None).
+        current_flow (float, optional): Baseline healthy flow rate to return if not the faulty zone.
+        
+    Returns:
+        float: Overridden faulty air flow rate for the zone.
+    """
+    if faulty_zone is not None and zone_name.strip().upper() != faulty_zone.strip().upper():
+        return current_flow if current_flow is not None else max_flow
+
+    # Calculate fixed stuck airflow
+    stuck_flow = stuck_ratio * max_flow
+    
+    # Clamp within physical limits [0, max_flow]
+    return max(0.0, min(stuck_flow, max_flow))
+
+
+def leaky_vav_damper_fault(zone_name, target_flow, max_flow, leak_ratio, faulty_zone=None):
+    """
+    Simulates a leaky VAV terminal damper for a specific zone.
+    
+    The damper fails to close completely to its minimum position, allowing
+    uncontrolled supply airflow to leak into the zone when demand is low.
+    
+    Args:
+        zone_name (str): Name of the zone being evaluated.
+        target_flow (float): Commanded healthy supply air flow rate (m3/s or kg/s).
+        max_flow (float): Maximum design air flow rate for the zone (m3/s or kg/s).
+        leak_ratio (float): Minimum leakage fraction of design maximum airflow [0.0 to 1.0].
+        faulty_zone (str, optional): Target faulty zone. If provided and zone_name != faulty_zone,
+                                    returns target_flow unmodified.
+                                    
+    Returns:
+        float: Overridden air flow rate with damper leakage applied.
+    """
+    if faulty_zone is not None and zone_name.strip().upper() != faulty_zone.strip().upper():
+        return target_flow
+
+    # Calculate leakage bypass flow
+    leak_flow = leak_ratio * max_flow
+    
+    # Actual flow cannot fall below the leakage flow
+    faulty_flow = max(target_flow, leak_flow)
+    
+    # Clamp within physical limits
+    return min(faulty_flow, max_flow)
+
+
+def stuck_radiant_panel_fault(zone_name, zone_temp, status="open", faulty_zone=None, baseline_hsp=21.0, offset=30.0):
+    """
+    Simulates a stuck open (100% heating) or stuck closed (0% heating) radiant panel / baseboard heater
+    by calculating an extreme heating setpoint relative to the zone mean air temperature.
+    
+    Args:
+        zone_name (str): Name of the zone being evaluated.
+        zone_temp (float): Current zone mean air temperature (°C).
+        status (str): "open" (stuck at 100% heating capacity) or "closed" (stuck at 0% heating).
+        faulty_zone (str, optional): Target faulty zone. If provided and zone_name != faulty_zone,
+                                    returns baseline_hsp unmodified.
+        baseline_hsp (float): Baseline healthy zone heating setpoint (°C).
+        offset (float): Offset in °C to guarantee controller saturation (default 30.0 °C).
+        
+    Returns:
+        float: Overridden heating setpoint to actuate on thermostat_h_<zone>.
+    """
+    if faulty_zone is not None and zone_name.strip().upper() != faulty_zone.strip().upper():
+        return baseline_hsp
+
+    if status not in ["open", "closed"]:
+        print(f"ERROR: Invalid status '{status}' passed to stuck_radiant_panel_fault for zone {zone_name}. Expected 'open' or 'closed'.")
+        return baseline_hsp
+
+    if status == "open":
+        # Forces heating controller to 100% capacity continuous heating
+        return zone_temp + offset
+    elif status == "closed":
+        # Forces heating controller to 0% capacity (never activates)
+        return zone_temp - offset
+
+
+def stuck_open_radiant_fault(zone_name, zone_temp, faulty_zone=None, baseline_hsp=21.0, offset=30.0):
+    """Convenience alias to force a zone radiant panel / baseboard heater full open (100%)."""
+    return stuck_radiant_panel_fault(
+        zone_name=zone_name,
+        zone_temp=zone_temp,
+        status="open",
+        faulty_zone=faulty_zone,
+        baseline_hsp=baseline_hsp,
+        offset=offset
+    )
+
+
+def stuck_closed_radiant_fault(zone_name, zone_temp, faulty_zone=None, baseline_hsp=21.0, offset=30.0):
+    """Convenience alias to force a zone radiant panel / baseboard heater tight closed (0%)."""
+    return stuck_radiant_panel_fault(
+        zone_name=zone_name,
+        zone_temp=zone_temp,
+        status="closed",
+        faulty_zone=faulty_zone,
+        baseline_hsp=baseline_hsp,
+        offset=offset
+    )
