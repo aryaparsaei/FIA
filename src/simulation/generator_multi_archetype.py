@@ -104,13 +104,17 @@ def generate_archetype_manifest(
     # 4. Locate EPW files in epw_dir
     epw_files = []
     if os.path.exists(epw_dir):
-        for root, _, files in os.walk(epw_dir):
-            for file in files:
-                if file.lower().endswith('.epw'):
-                    epw_files.append(os.path.join(root, file))
+        direct_epws = [os.path.join(epw_dir, f) for f in os.listdir(epw_dir) if f.lower().endswith('.epw')]
+        if direct_epws:
+            epw_files = direct_epws
+        else:
+            for root, _, files in os.walk(epw_dir):
+                for file in files:
+                    if file.lower().endswith('.epw'):
+                        epw_files.append(os.path.join(root, file))
 
     if not epw_files:
-        default_epw = os.path.join(BUILDING_DIR, 'ON_OTTAWA-INTL-ONT_716280_19.epw')
+        default_epw = os.path.join(BUILDING_DIR, 'CAN_ON_Ottawa.716280_CWEC.epw')
         epw_files = [default_epw]
 
     epw_files = sorted(epw_files)

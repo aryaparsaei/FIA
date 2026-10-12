@@ -15,11 +15,13 @@ from src.core.g36_sequences import (
 from src.core.fault_library import (
     leaky_damper_fault, stuck_damper_fault, stuck_coil_fault, 
     no_eco_clg_fault_2, high_htg_limit_fault, sat_sp_reset_fault, 
-    fixed_sat_sp_fault, manual_sat_reset_fault, setup_sp_fault, no_setup_fault
+    fixed_sat_sp_fault, manual_sat_reset_fault, setup_sp_fault, no_setup_fault,
+    stuck_vav_damper_fault, leaky_vav_damper_fault,
+    stuck_closed_radiant_fault, stuck_open_radiant_fault
 )
 
 class HVACController:
-    def __init__(self, baseline_config=None, fault_config=None):
+    def __init__(self, baseline_config=None, fault_config=None, zone_fault_config=None):
         self.api = EnergyPlusAPI()
         self.handles_done = False
 
@@ -30,6 +32,14 @@ class HVACController:
         
         self.baseline_conf = baseline_config if baseline_config else {'sat_reset': False, 'economizer': False, 'fan_flow_reset': False}
         self.active_faults = fault_config if fault_config else {}
+        self.zone_fault_conf = zone_fault_config if zone_fault_config else {}
+        if not self.zone_fault_conf and isinstance(self.active_faults, dict):
+            if "zone_faults" in self.active_faults:
+                self.zone_fault_conf = self.active_faults["zone_faults"]
+            elif "zone_fault_config" in self.active_faults:
+                self.zone_fault_conf = self.active_faults["zone_fault_config"]
+            elif "fault_type" in self.active_faults and "faulty_zone" in self.active_faults:
+                self.zone_fault_conf = self.active_faults
 
         # Derived occupied schedule bounds (default 8 to 20 for 12.0 hours)
         occ_hours = self.baseline_conf.get('occ_hours', 12.0)
@@ -50,6 +60,17 @@ class HVACController:
             'NORTHWEST': 'NW', 'NORTH': 'N', 'NORTHEAST': 'NE',
             'WEST': 'W', 'CORE': 'C', 'EAST': 'E',
             'SOUTHWEST': 'SW', 'SOUTH': 'S', 'SOUTHEAST': 'SE'
+        }
+        self.zone_inlet_nodes = {
+            'NORTHWEST': 'northWest Zone Equip Inlet',
+            'NORTH': 'north Zone Equip Inlet',
+            'NORTHEAST': 'northEast Zone Equip Inlet',
+            'WEST': 'west Zone Equip Inlet',
+            'CORE': 'core Zone Equip Inlet',
+            'EAST': 'east Zone Equip Inlet',
+            'SOUTHWEST': 'southWest Zone Equip Inlet',
+            'SOUTH': 'south Zone Equip Inlet',
+            'SOUTHEAST': 'southEast Zone Equip Inlet'
         }
 
         self.var_handles = {"system": {}, "zones": {name: {} for name in self.zone_names}}
@@ -136,11 +157,32 @@ class HVACController:
             self.var_handles["zones"][zone]["tInSp_c"] = self.api.exchange.get_variable_handle(
                 state, "Zone Thermostat Cooling Setpoint Temperature", zone)
             
+            # Internal Variables for Design Sizing
+            self.var_handles["zones"][zone]["design_cooling_mfr"] = self.api.exchange.get_internal_variable_handle(
+                state, "Final Zone Design Cooling Air Mass Flow Rate", zone)
+            self.var_handles["zones"][zone]["design_heating_load"] = self.api.exchange.get_internal_variable_handle(
+                state, "Final Zone Design Heating Load", zone)
+            
             # Actuators (Overriding)
             self.act_handles["zones"][zone]["heat_sp"] = self.api.exchange.get_actuator_handle(
                 state, "Schedule:Constant", "Schedule Value", f"thermostat_h_{self.thrmst_names[zone]}")
             self.act_handles["zones"][zone]["cool_sp"] = self.api.exchange.get_actuator_handle(
                 state, "Schedule:Constant", "Schedule Value", f"thermostat_c_{self.thrmst_names[zone]}")
+
+            # Zone Heating Schedules & Radiant Gain Actuators
+            self.act_handles["zones"][zone]["heating_sch"] = self.api.exchange.get_actuator_handle(
+                state, "Schedule:Constant", "Schedule Value", f"heating_sch_{zone.lower()}")
+            self.act_handles["zones"][zone]["radiant_fault_gain"] = self.api.exchange.get_actuator_handle(
+                state, "OtherEquipment", "Power Level", f"Radiant_Fault_Gain_{zone}")
+
+            # VAV Terminal Flow Actuators
+            node_name = self.zone_inlet_nodes[zone]
+            self.act_handles["zones"][zone]["mfr_sp"] = self.api.exchange.get_actuator_handle(
+                state, "System Node Setpoint", "Mass Flow Rate Setpoint", node_name)
+            self.act_handles["zones"][zone]["mfr_min_avail"] = self.api.exchange.get_actuator_handle(
+                state, "System Node Setpoint", "Mass Flow Rate Minimum Available Setpoint", node_name)
+            self.act_handles["zones"][zone]["mfr_max_avail"] = self.api.exchange.get_actuator_handle(
+                state, "System Node Setpoint", "Mass Flow Rate Maximum Available Setpoint", node_name)
 
         # --- VALIDATION CHECK ---
         error_found = False
@@ -153,13 +195,15 @@ class HVACController:
                     error_found = True
 
         # Check Zone Handles
+        critical_zone_vars = ["temp", "tInSp_h", "tInSp_c"]
+        critical_zone_acts = ["heat_sp", "cool_sp"]
         for zone in self.zone_names:
-            for name, handle in self.var_handles["zones"][zone].items():
-                if handle == -1:
+            for name in critical_zone_vars:
+                if self.var_handles["zones"][zone].get(name, -1) == -1:
                     print(f"ERROR: Zone Variable handle NOT FOUND: {zone} -> {name}")
                     error_found = True
-            for name, handle in self.act_handles["zones"][zone].items():
-                if handle == -1:
+            for name in critical_zone_acts:
+                if self.act_handles["zones"][zone].get(name, -1) == -1:
                     print(f"ERROR: Zone Actuator handle NOT FOUND: {zone} -> {name}")
                     error_found = True
 
@@ -266,6 +310,12 @@ class HVACController:
         control_actions['zone_setpoints'] = {
             zone: {'htg_sp': mode_actions['target_hsp'], 'clg_sp': mode_actions['target_csp']}
             for zone in self.zone_names
+        }
+        control_actions['zone_heating_schedules'] = {
+            zone: mode_actions['htg_sch'] for zone in self.zone_names
+        }
+        control_actions['zone_radiant_gains'] = {
+            zone: 0.0 for zone in self.zone_names
         }
 
         if self.baseline_conf.get('sat_reset', False):
@@ -464,6 +514,48 @@ class HVACController:
             if faulty_mode != 1 and "leaky_damper" not in self.active_faults and "stuck_damper" not in self.active_faults:
                 fault_results["target_oa"] = 0.0
 
+        # =========================================================================
+        # 6. Zone-Level Radiant Heating Faults (Stuck Closed / Stuck Open)
+        # =========================================================================
+        zone_fault_type = self.zone_fault_conf.get("fault_type", "").strip().lower()
+        raw_faulty_zone = self.zone_fault_conf.get("faulty_zone", "").strip().upper()
+        if raw_faulty_zone in ["SPACE5-1", "SPACE 5-1", "SPACE-5-1"]:
+            raw_faulty_zone = "CORE"
+        faulty_zone = raw_faulty_zone
+        severity = float(self.zone_fault_conf.get("severity", 1.0))
+
+        if zone_fault_type == "stuck_closed_radiant":
+            for zone in self.zone_names:
+                curr_sch = fault_results["zone_heating_schedules"].get(zone, 1.0)
+                fault_results["zone_heating_schedules"][zone] = stuck_closed_radiant_fault(
+                    zone_name=zone,
+                    faulty_zone=faulty_zone,
+                    system_htg_sch=curr_sch
+                )
+
+        elif zone_fault_type == "stuck_open_radiant":
+            panel_cap = 2000.0
+            if faulty_zone in self.zone_names:
+                h_load = self.var_handles["zones"][faulty_zone].get("design_heating_load", -1)
+                if h_load != -1:
+                    v_load = self.api.exchange.get_internal_variable_value(state, h_load)
+                    if v_load is not None and v_load > 0:
+                        panel_cap = v_load * 2.0
+            panel_cap = float(self.zone_fault_conf.get("panel_capacity_w", panel_cap))
+
+            for zone in self.zone_names:
+                z_sch, z_gain = stuck_open_radiant_fault(
+                    zone_name=zone,
+                    faulty_zone=faulty_zone,
+                    panel_capacity_w=panel_cap,
+                    fault_ratio=severity
+                )
+                if zone == faulty_zone:
+                    fault_results["zone_heating_schedules"][zone] = z_sch
+                    fault_results["zone_radiant_gains"][zone] = z_gain
+                else:
+                    fault_results["zone_radiant_gains"][zone] = 0.0
+
         return fault_results
     
     def timestep_callback(self, state):
@@ -510,6 +602,20 @@ class HVACController:
                     if "clg_sp" in sp_dict:
                         self.api.exchange.set_actuator_value(state, self.act_handles["zones"][zone]["cool_sp"], sp_dict["clg_sp"])
 
+            # Zone-Level Heating Schedules
+            if "zone_heating_schedules" in final_actions:
+                for zone, sch_val in final_actions["zone_heating_schedules"].items():
+                    h = self.act_handles["zones"][zone].get("heating_sch")
+                    if h is not None and h != -1:
+                        self.api.exchange.set_actuator_value(state, h, sch_val)
+
+            # Zone-Level Radiant Fault Gains
+            if "zone_radiant_gains" in final_actions:
+                for zone, gain_val in final_actions["zone_radiant_gains"].items():
+                    h = self.act_handles["zones"][zone].get("radiant_fault_gain")
+                    if h is not None and h != -1:
+                        self.api.exchange.set_actuator_value(state, h, gain_val)
+
             # SAT Reset
             if "sat_sp" in final_actions:
                 htg_val = final_actions["sat_sp"]['htg_sp']
@@ -538,8 +644,6 @@ class HVACController:
                 val = final_actions["mat_sp"]
                 self.api.exchange.set_actuator_value(state, self.act_handles["system"]["mat_sp"], val)
 
-
-
             # 3. LOG DATA (For Results Storage)
             # Get current time
             day = self.api.exchange.day_of_month(state)
@@ -552,3 +656,72 @@ class HVACController:
         except Exception as e:
             print(f"Error in Timestep Callback: {e}")
             self.api.runtime.stop_simulation(state)
+
+    def hvac_iteration_callback(self, state):
+        """Called inside system iteration loop to override VAV terminal airflows."""
+        try:
+            if not self.handles_done or self.api.exchange.warmup_flag(state):
+                return
+
+            zone_fault_type = self.zone_fault_conf.get("fault_type", "").strip().lower()
+            if zone_fault_type not in ["stuck_vav_damper", "leaky_vav_damper"]:
+                return
+
+            raw_faulty_zone = self.zone_fault_conf.get("faulty_zone", "").strip().upper()
+            if raw_faulty_zone in ["SPACE5-1", "SPACE 5-1", "SPACE-5-1"]:
+                raw_faulty_zone = "CORE"
+            faulty_zone = raw_faulty_zone
+            severity = float(self.zone_fault_conf.get("severity", 1.0))
+
+            for zone in self.zone_names:
+                if zone != faulty_zone:
+                    continue
+
+                h_max = self.var_handles["zones"][zone].get("design_cooling_mfr", -1)
+                max_flow = 0.5
+                if h_max != -1:
+                    v_max = self.api.exchange.get_internal_variable_value(state, h_max)
+                    if v_max is not None and v_max > 0:
+                        max_flow = v_max
+
+                min_flow = 0.2 * max_flow
+
+                act_sp = self.act_handles["zones"][zone].get("mfr_sp")
+                act_min = self.act_handles["zones"][zone].get("mfr_min_avail")
+                act_max = self.act_handles["zones"][zone].get("mfr_max_avail")
+
+                curr_sp = self.api.exchange.get_actuator_value(state, act_sp) if act_sp is not None and act_sp != -1 else None
+                target_flow = min_flow if (curr_sp is None or curr_sp < 0) else curr_sp
+
+                if zone_fault_type == "stuck_vav_damper":
+                    stuck_flow = stuck_vav_damper_fault(
+                        zone_name=zone,
+                        faulty_zone=faulty_zone,
+                        min_flow=min_flow,
+                        max_flow=max_flow,
+                        stuck_ratio=severity,
+                        current_flow=target_flow
+                    )
+                    if act_sp is not None and act_sp != -1:
+                        self.api.exchange.set_actuator_value(state, act_sp, stuck_flow)
+                    if act_min is not None and act_min != -1:
+                        self.api.exchange.set_actuator_value(state, act_min, stuck_flow)
+                    if act_max is not None and act_max != -1:
+                        self.api.exchange.set_actuator_value(state, act_max, stuck_flow)
+
+                elif zone_fault_type == "leaky_vav_damper":
+                    faulty_flow = leaky_vav_damper_fault(
+                        zone_name=zone,
+                        faulty_zone=faulty_zone,
+                        target_flow=target_flow,
+                        min_flow=min_flow,
+                        max_flow=max_flow,
+                        leak_ratio=severity
+                    )
+                    if act_min is not None and act_min != -1:
+                        self.api.exchange.set_actuator_value(state, act_min, faulty_flow)
+                    if act_sp is not None and act_sp != -1 and (curr_sp is not None and 0 <= curr_sp < faulty_flow):
+                        self.api.exchange.set_actuator_value(state, act_sp, faulty_flow)
+
+        except Exception as e:
+            print(f"Error in HVAC Iteration Callback: {e}")

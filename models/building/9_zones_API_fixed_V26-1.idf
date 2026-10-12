@@ -531,6 +531,51 @@ Schedule:Constant,
     1;                       !- Hourly Value
 
 Schedule:Constant,
+    heating_sch_northwest,   !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_north,       !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_northeast,   !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_west,        !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_core,        !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_east,        !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_southwest,   !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_south,       !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
+    heating_sch_southeast,   !- Name
+    Any Number,              !- Schedule Type Limits Name
+    1;                       !- Hourly Value
+
+Schedule:Constant,
     coolingSch,              !- Name
     Any Number,              !- Schedule Type Limits Name
     1;                       !- Hourly Value
@@ -659,6 +704,125 @@ Schedule:Constant,
     minOA_Sch,               !- Name
     Any Number,              !- Schedule Type Limits Name
     1;                       !- Hourly Value
+
+!-   ===========  ALL OBJECTS IN CLASS: OTHEREQUIPMENT ===========
+
+OtherEquipment,
+    Radiant_Fault_Gain_NORTHWEST, !- Name
+    None,                    !- Fuel Type
+    northWest,               !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_northwest,   !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_NORTH, !- Name
+    None,                    !- Fuel Type
+    north,                   !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_north,       !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_NORTHEAST, !- Name
+    None,                    !- Fuel Type
+    northEast,               !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_northeast,   !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_WEST, !- Name
+    None,                    !- Fuel Type
+    west,                    !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_west,        !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_CORE, !- Name
+    None,                    !- Fuel Type
+    core,                    !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_core,        !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_EAST, !- Name
+    None,                    !- Fuel Type
+    east,                    !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_east,        !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_SOUTHWEST, !- Name
+    None,                    !- Fuel Type
+    southWest,               !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_southwest,   !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_SOUTH, !- Name
+    None,                    !- Fuel Type
+    south,                   !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_south,       !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
+
+OtherEquipment,
+    Radiant_Fault_Gain_SOUTHEAST, !- Name
+    None,                    !- Fuel Type
+    southEast,               !- Zone or ZoneList or Space or SpaceList Name
+    heating_sch_southeast,   !- Schedule Name
+    EquipmentLevel,          !- Design Level Calculation Method
+    0.0,                     !- Design Level {W}
+    ,                        !- Power per Zone Floor Area {W/m2}
+    ,                        !- Power per Person {W/Person}
+    0.0,                     !- Fraction Latent
+    0.3,                     !- Fraction Radiant
+    0.0;                     !- Fraction Lost
 
 
 !-   ===========  ALL OBJECTS IN CLASS: MATERIAL ===========
@@ -2762,7 +2926,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_south,       !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -2796,7 +2960,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_southeast,   !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -2830,7 +2994,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_southwest,   !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -2864,7 +3028,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_west,        !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -2898,7 +3062,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_east,        !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -2932,7 +3096,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_core,        !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -2966,7 +3130,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_north,       !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -3000,7 +3164,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_northwest,   !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}
@@ -3034,7 +3198,7 @@ HVACTemplate:Zone:VAV,
     ,                        !- Supply Plenum Name
     ,                        !- Return Plenum Name
     Electric,                !- Baseboard Heating Type
-    heatingSch,              !- Baseboard Heating Availability Schedule Name
+    heating_sch_northeast,   !- Baseboard Heating Availability Schedule Name
     autosize,                !- Baseboard Heating Capacity {W}
     SystemSupplyAirTemperature,  !- Zone Cooling Design Supply Air Temperature Input Method
     12.8,                    !- Zone Cooling Design Supply Air Temperature {C}

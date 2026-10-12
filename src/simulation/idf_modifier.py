@@ -801,6 +801,65 @@ def ensure_output_sqlite(idf_text: str) -> str:
     return idf_text
 
 
+def ensure_zone_equipment_schedules_and_gains(idf_text: str) -> str:
+    """
+    Ensures that decoupled per-zone heating schedules (heating_sch_<zone>)
+    and dummy OtherEquipment objects (Radiant_Fault_Gain_<ZONE>) exist in the IDF.
+    """
+    zone_names_lower = [
+        'northwest', 'north', 'northeast', 'west', 'core', 'east', 
+        'southwest', 'south', 'southeast'
+    ]
+    zone_map_proper = {
+        'northwest': 'northWest', 'north': 'north', 'northeast': 'northEast',
+        'west': 'west', 'core': 'core', 'east': 'east',
+        'southwest': 'southWest', 'south': 'south', 'southeast': 'southEast'
+    }
+
+    # 1. Ensure zone heating schedules exist
+    schedules_to_add = []
+    for z in zone_names_lower:
+        sch_name = f"heating_sch_{z}"
+        if sch_name.lower() not in idf_text.lower():
+            schedules_to_add.append(
+                f"Schedule:Constant,\n"
+                f"    {sch_name},              !- Name\n"
+                f"    Any Number,              !- Schedule Type Limits Name\n"
+                f"    1;                       !- Hourly Value\n"
+            )
+
+    if schedules_to_add:
+        idf_text += "\n" + "\n".join(schedules_to_add)
+
+    # 2. Ensure OtherEquipment objects exist
+    oe_to_add = []
+    for z in zone_names_lower:
+        z_upper = z.upper()
+        gain_name = f"Radiant_Fault_Gain_{z_upper}"
+        if gain_name.lower() not in idf_text.lower():
+            zone_proper = zone_map_proper[z]
+            sch_name = f"heating_sch_{z}"
+            oe_to_add.append(
+                f"OtherEquipment,\n"
+                f"    {gain_name}, !- Name\n"
+                f"    None,                    !- Fuel Type\n"
+                f"    {zone_proper},           !- Zone or ZoneList or Space or SpaceList Name\n"
+                f"    {sch_name},              !- Schedule Name\n"
+                f"    EquipmentLevel,          !- Design Level Calculation Method\n"
+                f"    0.0,                     !- Design Level {{W}}\n"
+                f"    ,                        !- Power per Zone Floor Area {{W/m2}}\n"
+                f"    ,                        !- Power per Person {{W/Person}}\n"
+                f"    0.0,                     !- Fraction Latent\n"
+                f"    0.3,                     !- Fraction Radiant\n"
+                f"    0.0;                     !- Fraction Lost\n"
+            )
+
+    if oe_to_add:
+        idf_text += "\n" + "\n".join(oe_to_add)
+
+    return idf_text
+
+
 def run_sizing_only(idf_path: str, epw_path: str, out_dir: str):
     """
     Executes EnergyPlus in sizing-only mode (bypassing the annual weather file run period)
@@ -1326,6 +1385,9 @@ def create_archetype_idf(
 
     # Ensure SQLite output
     idf_text = ensure_output_sqlite(idf_text)
+
+    # Ensure zone equipment schedules and gains exist
+    idf_text = ensure_zone_equipment_schedules_and_gains(idf_text)
 
     # Ensure output directory exists
     os.makedirs(os.path.dirname(os.path.abspath(output_idf_path)), exist_ok=True)

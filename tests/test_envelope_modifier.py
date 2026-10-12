@@ -29,7 +29,7 @@ from src.simulation.idf_modifier import (
 )
 
 BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
-WEATHER_PATH = os.path.join('models', 'building', 'ON_OTTAWA-INTL-ONT_716280_19.epw')
+WEATHER_PATH = os.path.join('models', 'building', 'CAN_ON_Ottawa.716280_CWEC.epw')
 
 
 def load_base_idf():
