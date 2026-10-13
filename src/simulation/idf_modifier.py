@@ -1298,6 +1298,7 @@ def create_and_size_archetype_idf(
 
         # 4. Hardcode extracted values into the IDF
         final_idf_text = hardcode_autosized_values(idf_text, sizes)
+        final_idf_text = ensure_zone_equipment_schedules_and_gains(final_idf_text)
 
         # Ensure weather file simulation is enabled for final production simulations
         final_idf_text = re.sub(

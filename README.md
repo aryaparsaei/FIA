@@ -250,11 +250,69 @@ The baseline AHU controller strictly implements high-performance G36 advanced co
      - *Physical Problem*: Instantaneous static threshold evaluation without memory creates rapid bang-bang chatter across adjacent timesteps (e.g., if a zone reaches $27.01^\circ\text{C}$, cooling turns on, the zone cools by a fraction of a degree to $26.99^\circ\text{C}$, turning the AHU off immediately, only to heat back up in the next timestep).
      - *G36 Latching Implementation*: Memory-backed state latching with $2.0^\circ\text{C}$ hysteresis deadbands is enforced in `mode_of_operation()`:
        - **Mode 5 (Night Setup)**: Triggered when $\max(T_{\text{zone}}) > T_{\text{unocc,csp}}$ ($27.0^\circ\text{C}$). Once entered, Mode 5 remains **latched active** until all zones cool down below $T_{\text{unocc,csp}} - 2.0^\circ\text{C} = 25.0^\circ\text{C}$, at which point the system cleanly transitions back to coasting in Mode 0.
-       - **Mode 4 (Night Setback)**: Triggered when $\min(T_{\text{zone}}) < T_{\text{unocc,hsp}}$ ($18.0^\circ\text{C}$). Once entered, Mode 4 remains **latched active** until all zones recover above $T_{\text{unocc,hsp}} + 2.0^\circ\text{C} = 20.0^\circ\text{C}$, before returning to Mode 0.
-       - **Pre-Occupancy Warm-up / Cool-down (Modes 2 & 3)**: Latching persists until average and edge zone temperatures satisfy comfort criteria ($T_{\text{avg}} \ge 21.0^\circ\text{C}$ and $T_{\text{min}} \ge 20.8^\circ\text{C}$ for Mode 2; $T_{\text{avg}} \le 24.0^\circ\text{C}$ and $T_{\text{max}} \le 24.2^\circ\text{C}$ for Mode 3) before coasting until occupancy start.
-   - **Environmental Lockouts with Hysteresis**:
-     - **Mechanical Cooling Lockout ($0.5^\circ\text{C}$ Hysteresis Deadband)**: When $T_{\text{oat}} \le \text{SAT}_{\text{sp}} - 0.5^\circ\text{C}$, mechanical DX/chilled water cooling is locked out (`clg_sch = 0.0`), forcing 100% free outdoor air economizing and eliminating simultaneous cooling coil and economizer waste. Mechanical cooling is re-enabled only after ambient air warms above $T_{\text{oat}} > \text{SAT}_{\text{sp}} + 0.5^\circ\text{C}$. This hysteresis deadband suppresses rapid coil toggling and compressor/valve hunting when outdoor air temperature fluctuates near the supply air setpoint during shoulder seasons.
-     - **Seasonal Heating Lockout**: When $T_{\text{oat}} > 15.0^\circ\text{C}$, central heating and zone baseboards are disabled (`htg_sch = 0.0`).
+       - **Mode 4 (Night Setback)**: Triggered when $\min(T_{\text{zone}}) < T_{\text{unocc,hsp}}      - **Mechanical Cooling Lockout ($0.5^\circ\text{C}$ Hysteresis Deadband)**: When $T_{\text{oat}} \le \text{SAT}_{\text{sp}} - 0.5^\circ\text{C}$, mechanical DX/chilled water cooling is locked out (`clg_sch = 0.0`), forcing 100% free outdoor air economizing and eliminating simultaneous cooling coil and economizer waste. Mechanical cooling is re-enabled only after ambient air warms above $T_{\text{oat}} > \text{SAT}_{\text{sp}} + 0.5^\circ\text{C}$. This hysteresis deadband suppresses rapid coil toggling and compressor/valve hunting when outdoor air temperature fluctuates near the supply air setpoint during shoulder seasons.
+      - **Seasonal Heating Lockout**: When $T_{\text{oat}} > 15.0^\circ\text{C}$, central heating and zone baseboards are disabled (`htg_sch = 0.0`).
+
+---
+
+## 🌐 Decoupled Zone-Fault Sampling & Spatial Reduction Framework
+
+To comprehensively model localized terminal HVAC degradation while avoiding combinatorial explosion across multi-zone floor plates, the framework decouples central system-level supervisory faults from distributed zone-level terminal faults.
+
+```mermaid
+flowchart TD
+    subgraph S["Central System Domain (14 Faults)"]
+        S1["Mixing Box (Leaky / Stuck Damper)"]
+        S2["Coil Valves (Stuck Open / Closed)"]
+        S3["Economizer & Lockouts"]
+        S4["SAT Reset & Operating Modes"]
+    end
+
+    subgraph Z["Localized Zone Domain (4 Fault Types)"]
+        Z1["VAV Terminal Damper (Stuck)"]
+        Z2["VAV Terminal Damper (Leaky)"]
+        Z3["Perimeter Radiant Panel (Stuck Closed)"]
+        Z4["Perimeter Radiant Panel (Stuck Open)"]
+    end
+
+    subgraph R["Spatial Reduction (9 Zones → 4 Canonical Zones)"]
+        C1["CORE: High internal loads, zero solar"]
+        C2["SOUTH: Peak solar envelope transmission"]
+        C3["NORTH: Cold transmission, solar-deprived"]
+        C4["EAST: Morning preheating solar exposure"]
+    end
+
+    S --> M["Multi-Domain Combinatorial Sampling"]
+    Z --> R
+    R --> M
+    M --> Out1["Type A: System-Only Scenarios"]
+    M --> Out2["Type B: Zone-Only Scenarios"]
+    M --> Out3["Type C: Cross-Domain Combined Scenarios"]
+```
+
+### 1. Spatial Reduction Principle (9 Zones $\to$ 4 Canonical Zones)
+A full 9-zone floor plate introduces severe permutation redundancy due to geometric symmetry. The framework projects the 9-zone layout onto **4 Canonical Cardinal Zones**:
+1. **`CORE`**: Internal heat-gain dominated zone with constant plug and occupant loads, zero direct envelope transmission, and perpetual cooling demand.
+2. **`SOUTH` (`Perim_South`)**: Peak solar transmission facade exhibiting high diurnal thermal swings and intense cooling demand during midday.
+3. **`NORTH` (`Perim_North`)**: Solar-deprived envelope transmission facade characterized by high conductive heat losses and persistent heating demands throughout winter.
+4. **`EAST` (`Perim_East`)**: Morning solar preheating facade capturing asymmetric solar spikes prior to whole-building thermal peak.
+
+**Dimensionality Benefit**:
+- Reduces single-zone fault variations from $4 \times 9 = 36$ to $4 \times 4 = 16$ ($>55\%$ reduction).
+- Restricts dual-zone scenarios to maximum **2 faulty zones per scenario**, confined strictly to **3 canonical pairings** based on building thermodynamics:
+  - $\mathbf{\text{CORE} + \text{SOUTH}}$: Core internal load buildup + South peak solar irradiation.
+  - $\mathbf{\text{SOUTH} + \text{NORTH}}$: Maximum envelope thermal gradient (solar-peak facade vs. cold-transmission facade).
+  - $\mathbf{\text{SOUTH} + \text{EAST}}$: Diurnal solar progression (morning preheating vs. midday peak solar).
+- Trims dual-zone permutations from $\binom{9}{2} = 36$ down to strictly 3 pairs ($>91\%$ dimensional compression).
+
+### 2. Unified 30-Feature Input Representation
+The dataset master schema spans 30 fault feature columns:
+- **14 System-Level Columns**: `leaky_damper`, `stuck_damper`, `clg_valve_stuck_open`, `clg_valve_stuck_closed`, `htg_valve_stuck_open`, `htg_valve_stuck_closed`, `no_eco_clg`, `high_htg_limit_tmp`, `manual_sat_reset`, `fixed_sat`, `always_on`, `no_setup`, `unocc_clg_sp_too_low`, `unocc_clg_sp_too_high`.
+- **16 Canonical Zone Columns**: `<fault_name>_<zone_lower>`:
+  - `stuck_vav_damper_{core, south, north, east}`
+  - `leaky_vav_damper_{core, south, north, east}`
+  - `stuck_closed_radiant_{core, south, north, east}`
+  - `stuck_open_radiant_{core, south, north, east}`
 
 ---
 
@@ -314,47 +372,155 @@ $$\text{pct\_delta\_unmet\_hours} = \frac{\text{Unmet}_{\text{fault}} - \text{Un
 
 ---
 
-## 💻 Execution Workflows & CLI Commands
+## 💻 Execution Workflows & CLI Commands (Cheat Sheet)
 
-### 1. Multi-Weather Baseline Verification (60 Runs)
+### Workflow 1: Single Simulation Execution (`runner_single.py`)
+Run an isolated annual simulation with full 15-minute diagnostic logging, zone temperature profiles, and energy breakdown:
+
+#### 1. Baseline Run (Fault-Free)
+```powershell
+.venv\Scripts\python.exe src/simulation/runner_single.py --epw CAN_ON_Toronto.716240_CWEC.epw
+```
+
+#### 2. System-Level Fault Run
+```powershell
+# Economizer Damper Stuck Open at 50%
+.venv\Scripts\python.exe src/simulation/runner_single.py --fault stuck_damper --severity 0.50
+
+# Cooling Coil Valve Stuck Open
+.venv\Scripts\python.exe src/simulation/runner_single.py --fault clg_valve_stuck_open --severity 1.0
+```
+
+#### 3. Single Zone-Level Fault Run
+```powershell
+# VAV Damper Stuck at 50% in Core Zone
+.venv\Scripts\python.exe src/simulation/runner_single.py --zone-fault stuck_vav_damper --faulty-zone CORE --severity 0.50
+
+# Perimeter Radiant Panel Stuck Open at 80% in South Zone
+.venv\Scripts\python.exe src/simulation/runner_single.py --zone-fault stuck_open_radiant --faulty-zone SOUTH --severity 0.80
+
+# Perimeter Radiant Panel Stuck Closed in North Zone
+.venv\Scripts\python.exe src/simulation/runner_single.py --zone-fault stuck_closed_radiant --faulty-zone NORTH --severity 1.0
+```
+
+#### 4. Programmatic Invocations in Python
+```python
+from src.core.hvac_controller import HVACController
+
+# A. Baseline Configuration
+baseline_cfg = {'sat_reset': True, 'economizer': True, 'fan_flow_reset': True, 'occ_hours': 12.0}
+
+# B. Central System-Level Fault
+system_fault_cfg = {'stuck_damper': 0.50}
+
+# C. Multi-Zone Terminal Faults (List of Canonical Zone Dicts)
+zone_fault_cfg = [
+    {'fault_type': 'stuck_vav_damper', 'faulty_zone': 'CORE', 'severity': 0.60},
+    {'fault_type': 'stuck_open_radiant', 'faulty_zone': 'SOUTH', 'severity': 0.80}
+]
+
+# Instantiate Controller with decoupled configurations
+controller = HVACController(
+    baseline_config=baseline_cfg,
+    fault_config=system_fault_cfg,
+    zone_fault_config=zone_fault_cfg
+)
+```
+
+---
+
+### Workflow 2: Verification Matrix Execution (`scripts/verify_zone_faults.py`)
+Executes the standardized 10-case isolated zone-level verification suite comparing baselines against VAV damper faults and radiant panel faults across multiple severities:
+```powershell
+.venv\Scripts\python.exe scripts/verify_zone_faults.py
+```
+*Outputs are saved to `Documentation/zone_level_fault_verification.md` with accompanying timeseries plots in `visualizations/`.*
+
+---
+
+### Workflow 3: Micro-Batch Verification Testing (`--test-mode`)
+Executes a rapid, lightweight verification batch across **exactly 2 archetypes** and **40 curated fault scenarios** (mixing baseline, system-only, zone-only, and combined system+zone faults) using the unified batch runner:
+```powershell
+.venv\Scripts\python.exe src/simulation/batch_runner_multi_archetype.py --test-mode -o test_micro_batch_zone.csv
+```
+*Outputs are saved to `data/test_micro_batch_zone.csv`.*
+
+---
+
+### Workflow 4: Full Multi-Archetype Batch Simulation
+
+#### Sub-Heading A: System-Level Dataset Generation (Legacy Batch)
+Executes the full 30-archetype system-level simulation matrix (30 archetypes $\times$ 238 scenarios = 7,150 simulations):
+```powershell
+# Using the unified batch runner
+.venv\Scripts\python.exe src/simulation/batch_runner_multi_archetype.py --system-only -a 30 -w 18 -o multi_archetype_outputs.csv
+
+# Or directly via generator_multi_archetype.py
+.venv\Scripts\python.exe src/simulation/generator_multi_archetype.py -a 30 -w 18 -o multi_archetype_outputs.csv
+```
+
+#### Sub-Heading B: Combined System & Zone Fault Dataset Generation (Decoupled Batch)
+Executes the parallel decoupled sampling pipeline incorporating both system-level faults and canonical zone-level faults across all 30 archetypes:
+```powershell
+# Using the unified batch runner
+.venv\Scripts\python.exe src/simulation/batch_runner_multi_archetype.py -a 30 -w 18 -o multi_archetype_zone_outputs.csv
+
+# Or directly via generator_multi_archetype.py
+.venv\Scripts\python.exe src/simulation/generator_multi_archetype.py --decoupled -a 30 -w 18 -o multi_archetype_zone_outputs.csv
+```
+
+#### Parameter Flags Reference
+| Flag | Short | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `--test-mode` | — | `False` | Run fast micro-batch test mode (2 archetypes, 40 scenarios). |
+| `--system-only` | — | `False` | Run central system faults only (bypassing zone faults). |
+| `--decoupled` | — | `False` | Run decoupled multi-domain batch (system + canonical zone faults). |
+| `--num-archetypes` | `-a` | `30` | Number of continuous building archetypes to sample. |
+| `--max-workers` | `-w` | `Total - 2` | Maximum CPU worker cores to allocate for parallel execution. |
+| `--output-csv` | `-o` | `multi_archetype_outputs.csv` | Output CSV filename written to `data/`. |
+| `--force-resize` | — | `False` | Force re-generating and autosizing all archetype IDF files. |
+| `--no-resume` | — | `False` | Start fresh without resuming from existing CSV checkpoint. |
+
+---
+
+### Workflow 5: Multi-Weather Baseline Verification (60 Runs)
 Executes the standardized 4-city verification suite (Calgary, Ottawa, Toronto, Vancouver across 15 control scenarios):
 ```powershell
 .venv\Scripts\python.exe -m src.simulation.runner_limited_test
 ```
 *Outputs are saved to `data/limited_batch_results.csv` and documented in [VERIFICATION_METHODS_AND_LOGIC.md](file:///d:/Projects/FIA/VERIFICATION_METHODS_AND_LOGIC.md).*
 
-### 2. Multi-Archetype Parallel Simulation Generator (7,150 Runs)
-Executes the full multi-archetype sampling matrix across 30 building archetypes, 4 climates, 38 single faults, and 598 pair-level stratified dual faults:
-```powershell
-.venv\Scripts\python.exe -m src.simulation.generator_multi_archetype --num-archetypes 30 --max-workers 18
-```
-*Outputs are incrementally checkpointed to `data/multi_archetype_outputs.csv`.*
+---
 
-### 3. Probabilistic Surrogate Training & Evaluation (80% Credibility)
+### Workflow 6: Probabilistic Surrogate Training & Evaluation (80% Credibility)
 Trains the quantile gradient boosted trees ($q_{10}, q_{50}, q_{90}$), evaluates PICP, MPIW, RMPIW, and NMPIW, generates calibration diagrams, and exports the fault-stratified report:
 ```powershell
 .venv\Scripts\python.exe -m src.ml.surrogate_trainer_probabilistic --data-path data/multi_archetype_outputs.csv
 ```
 *Model artifacts are saved to `models/surrogate_probabilistic/` and diagnostic figures in `visualizations/surrogate_probabilistic/`.*
 
-### 4. Dual-Fault Compounding Interaction Analysis
+---
+
+### Workflow 7: Dual-Fault Compounding Interaction Analysis
 Quantifies non-linear synergies and antagonisms across all $14 \times 14$ dual-fault combinations:
 ```powershell
 .venv\Scripts\python.exe -m src.analysis.compounding_analysis
 ```
 *Outputs are saved in `visualizations/multi_archetype/compounding_interactions/`.*
 
-### 5. Automated Test Suite Execution
+---
+
+### Workflow 8: Automated Test Suite Execution
 Runs the complete test suite verifying aspect ratio geometry, thermal envelope modifiers, quantile monotonicity, RMPIW/NMPIW calculations, dynamic climate matrix balance, and pair-level dual fault slicing:
 ```powershell
 .venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-### 6. Interactive Streamlit Decision-Support Dashboard
+---
+
+### Workflow 9: Interactive Streamlit Decision-Support Dashboard
 Launches the interactive portfolio exploration and fault risk management dashboard:
 ```powershell
-.venv\Scripts\streamlit.exe run app.py
-```
 *Access the application at `http://localhost:8501`.*
 
 ---

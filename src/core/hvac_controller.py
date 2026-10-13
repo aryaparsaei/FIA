@@ -61,6 +61,7 @@ class HVACController:
             'NORTHWEST', 'NORTH', 'NORTHEAST', 'WEST', 'CORE', 'EAST', 
             'SOUTHWEST', 'SOUTH', 'SOUTHEAST'
         ]
+        self.active_zone_faults = self._parse_zone_faults(self.zone_fault_conf)
         self.thrmst_names = { 
             'NORTHWEST': 'NW', 'NORTH': 'N', 'NORTHEAST': 'NE',
             'WEST': 'W', 'CORE': 'C', 'EAST': 'E',
@@ -80,6 +81,53 @@ class HVACController:
 
         self.var_handles = {"system": {}, "zones": {name: {} for name in self.zone_names}}
         self.act_handles = {"system": {}, "zones": {name: {} for name in self.zone_names}}
+
+    def _normalize_single_zone_fault(self, d):
+        f_type = str(d.get("fault_type", "")).strip().lower()
+        raw_zone = str(d.get("faulty_zone", "")).strip().upper()
+        if raw_zone in ["SPACE5-1", "SPACE 5-1", "SPACE-5-1"]:
+            raw_zone = "CORE"
+        if not f_type or not raw_zone:
+            return None
+        return {
+            "fault_type": f_type,
+            "faulty_zone": raw_zone,
+            "severity": float(d.get("severity", 1.0)),
+            "panel_capacity_w": d.get("panel_capacity_w")
+        }
+
+    def _parse_zone_faults(self, conf):
+        """Normalizes zone fault configuration into a list of zone fault dicts."""
+        if not conf:
+            return []
+        
+        results = []
+        if isinstance(conf, list):
+            for item in conf:
+                if isinstance(item, dict):
+                    parsed = self._normalize_single_zone_fault(item)
+                    if parsed:
+                        results.append(parsed)
+        elif isinstance(conf, dict):
+            if "fault_type" in conf or "faulty_zone" in conf:
+                parsed = self._normalize_single_zone_fault(conf)
+                if parsed:
+                    results.append(parsed)
+            else:
+                for k, v in conf.items():
+                    if isinstance(v, dict):
+                        item = dict(v)
+                        k_upper = str(k).strip().upper()
+                        if k_upper in ["SPACE5-1", "SPACE 5-1", "SPACE-5-1"]:
+                            k_upper = "CORE"
+                        if k_upper in self.zone_names:
+                            item.setdefault("faulty_zone", k_upper)
+                        else:
+                            item.setdefault("fault_type", str(k).strip().lower())
+                        parsed = self._normalize_single_zone_fault(item)
+                        if parsed:
+                            results.append(parsed)
+        return results
 
     def get_handles(self, state):
         """Obtains all required handles once simulation is ready."""
@@ -532,44 +580,43 @@ class HVACController:
         # =========================================================================
         # 6. Zone-Level Radiant Heating Faults (Stuck Closed / Stuck Open)
         # =========================================================================
-        zone_fault_type = self.zone_fault_conf.get("fault_type", "").strip().lower()
-        raw_faulty_zone = self.zone_fault_conf.get("faulty_zone", "").strip().upper()
-        if raw_faulty_zone in ["SPACE5-1", "SPACE 5-1", "SPACE-5-1"]:
-            raw_faulty_zone = "CORE"
-        faulty_zone = raw_faulty_zone
-        severity = float(self.zone_fault_conf.get("severity", 1.0))
+        fault_results["zone_radiant_gains"] = {zone: 0.0 for zone in self.zone_names}
 
-        if zone_fault_type == "stuck_closed_radiant":
-            for zone in self.zone_names:
-                curr_sch = fault_results["zone_heating_schedules"].get(zone, 1.0)
-                fault_results["zone_heating_schedules"][zone] = stuck_closed_radiant_fault(
-                    zone_name=zone,
-                    faulty_zone=faulty_zone,
-                    system_htg_sch=curr_sch
-                )
+        for zf in self.active_zone_faults:
+            zf_type = zf.get("fault_type", "")
+            faulty_zone = zf.get("faulty_zone", "")
+            severity = zf.get("severity", 1.0)
 
-        elif zone_fault_type == "stuck_open_radiant":
-            panel_cap = 2000.0
-            if faulty_zone in self.zone_names:
-                h_load = self.var_handles["zones"][faulty_zone].get("design_heating_load", -1)
-                if h_load != -1:
-                    v_load = self.api.exchange.get_internal_variable_value(state, h_load)
-                    if v_load is not None and v_load > 0:
-                        panel_cap = v_load * 2.0
-            panel_cap = float(self.zone_fault_conf.get("panel_capacity_w", panel_cap))
+            if zf_type == "stuck_closed_radiant":
+                for zone in self.zone_names:
+                    curr_sch = fault_results["zone_heating_schedules"].get(zone, 1.0)
+                    fault_results["zone_heating_schedules"][zone] = stuck_closed_radiant_fault(
+                        zone_name=zone,
+                        faulty_zone=faulty_zone,
+                        system_htg_sch=curr_sch
+                    )
 
-            for zone in self.zone_names:
-                z_sch, z_gain = stuck_open_radiant_fault(
-                    zone_name=zone,
-                    faulty_zone=faulty_zone,
-                    panel_capacity_w=panel_cap,
-                    fault_ratio=severity
-                )
-                if zone == faulty_zone:
-                    fault_results["zone_heating_schedules"][zone] = z_sch
-                    fault_results["zone_radiant_gains"][zone] = z_gain
-                else:
-                    fault_results["zone_radiant_gains"][zone] = 0.0
+            elif zf_type == "stuck_open_radiant":
+                panel_cap = 2000.0
+                if faulty_zone in self.zone_names:
+                    h_load = self.var_handles["zones"][faulty_zone].get("design_heating_load", -1)
+                    if h_load != -1:
+                        v_load = self.api.exchange.get_internal_variable_value(state, h_load)
+                        if v_load is not None and v_load > 0:
+                            panel_cap = v_load * 2.0
+                if zf.get("panel_capacity_w") is not None:
+                    panel_cap = float(zf["panel_capacity_w"])
+
+                for zone in self.zone_names:
+                    if zone == faulty_zone:
+                        z_sch, z_gain = stuck_open_radiant_fault(
+                            zone_name=zone,
+                            faulty_zone=faulty_zone,
+                            panel_capacity_w=panel_cap,
+                            fault_ratio=severity
+                        )
+                        fault_results["zone_heating_schedules"][zone] = z_sch
+                        fault_results["zone_radiant_gains"][zone] = z_gain
 
         return fault_results
     
@@ -678,20 +725,22 @@ class HVACController:
             if not self.handles_done or self.api.exchange.warmup_flag(state):
                 return
 
-            zone_fault_type = self.zone_fault_conf.get("fault_type", "").strip().lower()
-            if zone_fault_type not in ["stuck_vav_damper", "leaky_vav_damper"]:
+            vav_faults = [
+                zf for zf in self.active_zone_faults 
+                if zf.get("fault_type") in ["stuck_vav_damper", "leaky_vav_damper"]
+            ]
+            if not vav_faults:
                 return
 
-            raw_faulty_zone = self.zone_fault_conf.get("faulty_zone", "").strip().upper()
-            if raw_faulty_zone in ["SPACE5-1", "SPACE 5-1", "SPACE-5-1"]:
-                raw_faulty_zone = "CORE"
-            faulty_zone = raw_faulty_zone
-            severity = float(self.zone_fault_conf.get("severity", 1.0))
+            for zf in vav_faults:
+                zone_fault_type = zf.get("fault_type")
+                faulty_zone = zf.get("faulty_zone")
+                severity = zf.get("severity", 1.0)
 
-            for zone in self.zone_names:
-                if zone != faulty_zone:
+                if faulty_zone not in self.zone_names:
                     continue
 
+                zone = faulty_zone
                 h_max = self.var_handles["zones"][zone].get("design_cooling_mfr", -1)
                 max_flow = 0.5
                 if h_max != -1:
