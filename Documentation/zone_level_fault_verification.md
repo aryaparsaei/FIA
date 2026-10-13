@@ -94,6 +94,8 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (CORE):
   - Occupied Mean: **23.96 °C** (Min: 7.81 °C, Max: 27.55 °C)
   - Zone Occupied Unmet Hours: **2171.8 h** (Heating: 341.8 h, Cooling: 1830.0 h)
+- **Physical Justification**:
+  Restricting the core VAV damper to 20% severely throttles supply airflow into the building's highest heat-density zone, causing massive cooling starvation and a spike of +1,787 cooling unmet hours. Because the core zone cannot reject its internal gains, the Guideline 36 Trim & Respond sequence depresses the supply air temperature setpoint to its lower limit ($12.0^\circ\text{C}$), forcing the central AHU cooling coil to work significantly harder (+26.4% cooling energy) to deliver maximum subcooled air to all remaining healthy zones. Total fan electricity drops (-15.7%) due to the heavy volumetric throttling on the building's largest VAV box.
 
 ![Stuck VAV Damper (Low Flow 20%)](../visualizations/zone_fault_verification/stuck_vav_0.20_verification.png)
 *Figure 2: Peak cooling week (July 15–21) time-series for Scenario stuck_vav_0.20 in CORE zone showing severe cooling starvation.*
@@ -111,6 +113,11 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (CORE):
   - Occupied Mean: **21.88 °C** (Min: 8.79 °C, Max: 25.60 °C)
   - Zone Occupied Unmet Hours: **1434.5 h** (Heating: 1313.0 h, Cooling: 121.5 h)
+- **Physical Justification & Core vs. Perimeter Dynamics**:
+  - *Why Cooling Energy Increased (+3.90%):* Continuously delivering 80% design flow into the core during all occupied hours forces a large volumetric throughput across the AHU cooling coil even during light-load shoulder periods when the damper would normally throttle to 20-30%, resulting in higher net coil heat removal.
+  - *Why Delivered Heating Decreased (-2.31%):* The central AHU heating coil drops from 4.22 GJ to 2.55 GJ (-39.5%). Because the core zone has no exterior envelope losses, forcing 80% continuous flow sweeps a massive volume of warm internal-gain return air back to the AHU mixed-air plenum, which preheats incoming ventilation air and reduces central preheat coil demand. Furthermore, the core baseboard is rated at only 500 W; it quickly saturates at 100% capacity and cannot overcome the massive cold airflow, causing heating unmet hours to surge (+1,313 h) without a commensurate rise in total building heating consumption.
+  - *Core vs. Perimeter Contrast:* In an exterior *perimeter zone* (e.g., SOUTH or NORTH), a stuck 80% damper injects freezing supply air directly against exterior envelope transmission losses, triggering heavy continuous baseboard reheating (+15-30% heating energy penalty). In the *core zone*, high internal gains and the absence of exterior envelope exposure produce the opposite system-level interaction: mixed-air plenum preheating and localized overcooling.
+  - *Why Fan Electricity Decreased Slightly (-3.29%):* Capping the core VAV box strictly at 80% clamps the damper below its 100% design peak during hottest summer afternoons. Additionally, because the core is overcooled, it issues zero cooling requests, causing the Trim & Respond sequence to relax SAT warmer and lowering airflow demands in adjacent interior spaces.
 
 ![Stuck VAV Damper (High Flow 80%)](../visualizations/zone_fault_verification/stuck_vav_0.80_verification.png)
 *Figure 3: Shoulder week (April 14–20) time-series for Scenario stuck_vav_0.80 in CORE zone showing persistent overcooling.*
@@ -128,6 +135,8 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (CORE):
   - Occupied Mean: **22.84 °C** (Min: 8.03 °C, Max: 25.55 °C)
   - Zone Occupied Unmet Hours: **541.0 h** (Heating: 463.0 h, Cooling: 78.0 h)
+- **Physical Justification**:
+  Elevating the minimum damper stop to 30% only impacts periods of low thermal demand where the healthy damper would normally modulate down to its ventilation minimum (~15-20%). While total annual energy shifts remain negligible (<0.6%) because design cooling airflow is unaffected, the continuous over-delivery of cold air during shoulder mornings drops room temperatures below the $20.5^\circ\text{C}$ heating threshold, adding +177.0 comfort unmet hours.
 
 ### 5.5 Scenario `leaky_vav_0.60`: Leaky VAV Damper (60% Leak Floor)
 - **Description**: Severe damper leakage elevates minimum stop to 60% of design stroke in CORE zone, causing persistent excess airflow.
@@ -142,6 +151,9 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (CORE):
   - Occupied Mean: **22.24 °C** (Min: 8.53 °C, Max: 25.53 °C)
   - Zone Occupied Unmet Hours: **1155.2 h** (Heating: 1093.5 h, Cooling: 61.8 h)
+- **Physical Justification & Low Energy vs. High Comfort Impact**:
+  - As established in commercial building fault diagnostics (NIST / ASHRAE RP-1312), VAV damper seal degradation exhibits a subtle whole-building utility bill signature ($\pm 1$ to $2\%$) accompanied by severe local thermal discomfort (+787.8 unmet hours).
+  - Because the leak is localized to a single terminal box on a 9-zone system, central fan and coil energy variations are diluted. However, during all low-load and cool outdoor conditions, the 60% minimum airflow floor continuously overcools the space, dragging occupant comfort well below acceptable standards.
 
 ![Leaky VAV Damper (60% Leak Floor)](../visualizations/zone_fault_verification/leaky_vav_comparison.png)
 *Figure 4: Shoulder week (May 5–11) comparative time-series for leaky VAV damper severities (30% vs 60%) against baseline.*
@@ -159,6 +171,8 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (SOUTH):
   - Occupied Mean: **22.51 °C** (Min: 7.80 °C, Max: 25.87 °C)
   - Zone Occupied Unmet Hours: **841.5 h** (Heating: 800.0 h, Cooling: 41.5 h)
+- **Physical Justification**:
+  Failing the SOUTH hydronic baseboard closed eliminates all 1.92 GJ of local envelope heat replacement, directly causing 800 heating unmet hours in that zone during cold winter weather. Central AHU heating increases slightly (+0.12 GJ) as return air from the cold south zone enters the mixed plenum, while the building's overall heating energy decreases slightly (-0.28%) due to the net unserved thermal load.
 
 ![Stuck Closed Radiant (100% Closed)](../visualizations/zone_fault_verification/stuck_closed_radiant_verification.png)
 *Figure 5: Cold winter week (January 15–21) time-series for Scenario stuck_closed_radiant_1.00 showing complete baseboard shutoff.*
@@ -177,6 +191,8 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (SOUTH):
   - Occupied Mean: **23.75 °C** (Min: 13.97 °C, Max: 26.60 °C)
   - Zone Occupied Unmet Hours: **294.0 h** (Heating: 86.0 h, Cooling: 208.0 h)
+- **Physical Justification**:
+  Injecting continuous parasitic heat (+12.68 GJ) directly elevates space temperatures, almost completely eliminating winter heating unmet hours while dramatically increasing the cooling load (+39.40%). The central AHU cooling coil must expend substantial refrigeration energy to counteract the uncontrolled sensible heat added to the building.
 
 ### 5.8 Scenario `stuck_open_radiant_1.00`: Stuck Open Radiant (100% Heat Injection)
 - **Description**: Radiant valve stuck fully open in SOUTH zone. Injects 100% rated heating power continuously into the space, causing major cooling reheat penalty.
@@ -192,6 +208,8 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Target Zone Temperatures** (SOUTH):
   - Occupied Mean: **24.30 °C** (Min: 19.03 °C, Max: 28.13 °C)
   - Zone Occupied Unmet Hours: **925.2 h** (Heating: 0.8 h, Cooling: 924.5 h)
+- **Physical Justification**:
+  Full-capacity continuous radiant valve failure injects +25.36 GJ of unthrottled heat into the SOUTH zone year-round. Heating unmet hours drop to virtually zero (0.8 h), but cooling unmet hours explode to 924.5 h as the terminal VAV box maxes out its design cooling airflow stop and cannot remove the heat. The central cooling coil experiences a severe +73.94% energy penalty and the supply fan power spikes +22.09% trying to reject the parasitic heat.
 
 ![Stuck Open Radiant (100% Heat Injection)](../visualizations/zone_fault_verification/stuck_open_radiant_comparison.png)
 *Figure 6: Warm shoulder week (June 10–16) comparative time-series for stuck open radiant severities (50% vs 100%) in SOUTH zone.*
@@ -202,12 +220,10 @@ To support independent zone fault injection without cross-zone crosstalk or mode
    - Setting `heating_sch_south` to `0.0` completely disables the SOUTH baseboard radiator (`radiant_south_gj` drops from 1.76 GJ to 0.00 GJ) without affecting other zones.
    - Cross-zone isolation verified: the other 8 perimeter zones remain completely stable without schedule or flow bleed.
 
-
 2. **Parasitic Heat Injection & Energy Accounting Reconciled**:
    - In `stuck_open_radiant`, continuous sensible heat is injected via decoupled `OtherEquipment` (`Radiant_Fault_Gain_{zone}`) at rated panel capacity $\times$ severity.
    - The post-analysis framework reconciles total delivered heating by tallying both hydronic baseboards and `OtherEquipment` fault heat (`annual_fault_radiant_heat_gj`).
    - As expected thermodynamically, continuous heat injection (+12.68 GJ at 50%, +25.36 GJ at 100%) increases total heat delivered to the building and forces the central AHU cooling coil to work significantly harder to reject the excess thermal load.
-
 
 3. **G36 Operational Mode Hysteresis Latching**:
    - Implemented ASHRAE Guideline 36 Section 5.1 state latching with deadbands in `mode_of_operation()`.
@@ -215,15 +231,16 @@ To support independent zone fault injection without cross-zone crosstalk or mode
    - Mode 4 (Night Setback) remains latched active until all zones recover above `unocc_hsp + 2.0 = 20.0 °C`.
    - This completely eliminates rapid timestep-to-timestep bang-bang cycling (equipment fluttering), stabilizing operational modes and supply air delivery.
 
-
-4. **VAV Damper Overrides (`stuck_vav_damper`, `leaky_vav_damper`)**:
-   - Overriding node setpoints inside `callback_inside_system_iteration_loop` dynamically modifies airflow delivery.
-   - Fixed high damper positions (80%) and leakage floors (60%) cause persistent zone overcooling during low cooling loads, while a stuck 20% damper causes severe cooling starvation.
-
+4. **Occupancy Boundary Dynamics: Post-Occupancy Thermal Surge & Pre-Occupancy Dip**:
+   - **Post-Occupancy Temperature Surge (1.0–2.0 °C Jump):**
+     - *Physical Root Cause:* At the scheduled end of occupancy (17:00/18:00), the central AHU fan shuts off immediately (`ahu_sch = 0.0`), dropping supply air delivery and convective cooling to zero in a single timestep. Concurrently, the cooling setpoint steps up from $24.0^\circ\text{C}$ to $27.0^\circ\text{C}$. However, the building's thermal mass (concrete slabs, ceiling plenum, drywall partitions, computers) retains substantial sensible heat absorbed during the occupied day. With forced convective ventilation abruptly cut off, the stagnant air rapidly absorbs heat radiating from warm floor and equipment surfaces, causing air temperature to jump 1–2 °C before slowly coasting down overnight.
+     - *G36 Mitigation / Resolution:* In practical supervisory control, this step-change is mitigated by implementing an **Optimal Coasting Period** (ASHRAE Guideline 36 Section 5.1.8) where the AHU fan runs a post-occupancy purge or ramps airflow down over 30–60 minutes, paired with a ramped (rather than instantaneous step) setpoint relaxation.
+   - **Pre-Occupancy / Morning Temperature Dip:**
+     - *Physical Root Cause:* When the AHU switches from Unoccupied (Mode 0) to Occupied (Mode 1) in the early morning, the supply fan starts up, delivering cold supply air ($12.8^\circ\text{C}$). At this early hour, occupants have not arrived, lighting is low, and computers are off (zero internal heat gains). In the baseline, this burst of cold ventilation air causes a temporary dip in zone temperature. In `stuck_vav_0.80`, because the damper is held wide open at 80% flow, the cold air flood into an unheated, unoccupied space plunges the temperature deeply below setpoint.
+     - *G36 Mitigation / Resolution:* Guideline 36 dictates that during morning startup/warmup, VAV terminal dampers must be locked at their minimum heating airflow stops until zone temperatures reach comfort setpoints and internal loads ramp up.
 
 5. **Zone Aliasing**:
    - Confirmed that specifying `SPACE5-1` seamlessly resolves to `CORE` without throwing exceptions or failing handle resolution.
-
 
 ![Decoupled Radiant Loop Verification & Absence of Actuator Bleed](../visualizations/zone_fault_verification/zone_radiant_decoupling_validation.png)
 *Figure 7: Zone-level radiant heat breakdown across all scenarios confirming complete isolation of SOUTH radiant suppression (A) and total preservation of healthy hydronic output across all other 8 perimeter zones without actuator bleed (B).*

@@ -9,6 +9,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import gc
 
 # ----------------------------------------------------------------------
 # 1. ANNUAL METRICS EXTRACTION FOR SURROGATE TRAINING DATASET
@@ -185,6 +186,9 @@ def extract_yearly_metrics(output_dir):
         # 3. Map the output keys directly into your surrogate dataset structure
         results["total_unmet_hours"] = manual_comfort["manual_total_unmet_hours"]
         results["total_occupied_unmet_hours"] = manual_comfort["manual_total_occupied_unmet_hours"]
+
+        del df
+        gc.collect()
 
     except Exception as e:
         print(f"Error parsing yearly metrics in {output_dir}: {e}")

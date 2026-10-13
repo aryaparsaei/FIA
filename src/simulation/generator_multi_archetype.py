@@ -17,6 +17,7 @@ import pandas as pd
 import numpy as np
 from scipy.stats import qmc
 import multiprocessing as mp
+import gc
 
 # Link EnergyPlus API path
 if os.path.exists(r'C:\EnergyPlusV26-1-0'):
@@ -1284,6 +1285,8 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
     error_msg = ""
 
     orig_cwd = os.getcwd()
+    simController = None
+    state = None
 
     try:
         os.chdir(worker_dir_abs)
@@ -1328,12 +1331,18 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
             status = "FAILED"
             error_msg = f"EnergyPlus exited with status code: {rc}"
 
-        simController.api.state_manager.delete_state(state)
-
     except Exception as e:
         status = "ERROR"
         error_msg = f"{str(e)}\nTraceback:\n{traceback.format_exc()}"
     finally:
+        if simController is not None and state is not None:
+            try:
+                simController.api.state_manager.delete_state(state)
+            except Exception:
+                pass
+        del state
+        del simController
+        gc.collect()
         os.chdir(orig_cwd)
         safe_rmtree(worker_dir_abs)
 
@@ -1694,7 +1703,8 @@ def run_decoupled_batch_simulation(
 
     total_cpus = os.cpu_count() or 4
     if max_workers is None or max_workers <= 0:
-        max_workers = max(1, total_cpus - 2)
+        # Regulate default worker count to prevent EnergyPlus from exhausting RAM on high core-count systems
+        max_workers = min(12, max(1, total_cpus - 2))
     else:
         max_workers = min(max_workers, total_cpus)
 
@@ -1823,12 +1833,12 @@ def run_decoupled_batch_simulation(
     new_completed = 0
     new_success = 0
     last_save_time = time.perf_counter()
-    save_interval_sec = 15.0
-    save_batch_size = 5
+    save_interval_sec = 60.0
+    save_batch_size = 25
     new_runs_since_last_save = 0
 
     try:
-        with mp.Pool(processes=max_workers) as pool:
+        with mp.Pool(processes=max_workers, maxtasksperchild=10) as pool:
             for res in pool.imap_unordered(worker_run_archetype_simulation, tasks_to_run):
                 completed_count += 1
                 new_completed += 1
@@ -1872,6 +1882,8 @@ def run_decoupled_batch_simulation(
                         extra_cols = [c for c in df_to_save.columns if c not in all_ordered_cols]
                         df_to_save = df_to_save[avail_cols + extra_cols]
                         df_to_save.to_csv(output_csv_path, index=False)
+                        del df_to_save
+                        gc.collect()
                     last_save_time = now
                     new_runs_since_last_save = 0
 
