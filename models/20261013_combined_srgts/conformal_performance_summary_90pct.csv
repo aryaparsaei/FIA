@@ -1,0 +1,13 @@
+Target_Metric,Label,Method,Confidence_Level,Test_R2,Test_MAE,Test_RMSE,Test_CV_RMSE_%,Test_NMBE_%,PICP_%,Coverage_Deficit_%,MPIW,Median_Width,RMPIW_%,NMPIW_%
+pct_delta_cooling,Cooling Energy Change [%],Deterministic_Base,0.9,0.9902,6.746,23.489,29.26,-0.32,,,0.0,0.0,0.0,0.0
+pct_delta_cooling,Cooling Energy Change [%],Magnitude_Adaptive,0.9,0.9902,6.746,23.489,29.26,-0.32,89.23,-0.77,139.959,27.851,271.28,5.52
+pct_delta_cooling,Cooling Energy Change [%],Dispersion_Adaptive,0.9,0.9902,6.746,23.489,29.26,-0.32,90.2,0.2,20.8,14.138,364.76,0.82
+pct_delta_heating,Heating Energy Change [%],Deterministic_Base,0.9,0.9681,3.975,12.155,47.24,0.22,,,0.0,0.0,0.0,0.0
+pct_delta_heating,Heating Energy Change [%],Magnitude_Adaptive,0.9,0.9681,3.975,12.155,47.24,0.22,89.48,-0.52,38.5,6.499,220.05,3.96
+pct_delta_heating,Heating Energy Change [%],Dispersion_Adaptive,0.9,0.9681,3.975,12.155,47.24,0.22,89.27,-0.73,11.684,7.946,326.83,1.2
+pct_delta_fan,Fan Energy Use Change [%],Deterministic_Base,0.9,0.9759,2.089,3.915,29.89,-0.12,,,0.0,0.0,0.0,0.0
+pct_delta_fan,Fan Energy Use Change [%],Magnitude_Adaptive,0.9,0.9759,2.089,3.915,29.89,-0.12,90.2,0.2,22.045,8.011,182.94,10.23
+pct_delta_fan,Fan Energy Use Change [%],Dispersion_Adaptive,0.9,0.9759,2.089,3.915,29.89,-0.12,89.91,-0.09,7.669,5.993,206.58,3.56
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],Deterministic_Base,0.9,0.9005,97.15,230.025,75.55,-2.53,,,0.0,0.0,0.0,0.0
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],Magnitude_Adaptive,0.9,0.9005,97.15,230.025,75.55,-2.53,89.48,-0.52,1064.346,185.957,1983.91,18.26
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],Dispersion_Adaptive,0.9,0.9005,97.15,230.025,75.55,-2.53,90.5,0.5,321.512,246.216,3202.11,5.52

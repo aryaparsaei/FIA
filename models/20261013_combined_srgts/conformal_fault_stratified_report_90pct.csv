@@ -1,0 +1,65 @@
+Target_Metric,Method,Fault_Category,Sample_Count,PICP_%,MPIW,RMPIW_%,MAE,Passed_Floor_72%
+pct_delta_cooling,Magnitude_Adaptive,Mixing Box,42,85.71,39.475,164.07,5.248,True
+pct_delta_cooling,Magnitude_Adaptive,Cooling Coil,6,100.0,531.875,175.91,10.94,True
+pct_delta_cooling,Magnitude_Adaptive,Heating Coil,6,100.0,25.517,408.92,4.198,True
+pct_delta_cooling,Magnitude_Adaptive,State of Operation,24,87.5,19.517,609.16,3.3,True
+pct_delta_cooling,Magnitude_Adaptive,SAT Reset,24,100.0,57.913,189.25,3.398,True
+pct_delta_cooling,Magnitude_Adaptive,Mode of Operation,48,85.42,17.884,213.04,3.261,True
+pct_delta_cooling,Magnitude_Adaptive,VAV Damper,54,62.96,10.181,382.09,4.329,False
+pct_delta_cooling,Magnitude_Adaptive,Radiant Panel,36,75.0,13.428,845.86,5.183,True
+pct_delta_cooling,Dispersion_Adaptive,Mixing Box,42,92.86,24.107,204.29,5.248,True
+pct_delta_cooling,Dispersion_Adaptive,Cooling Coil,6,100.0,50.517,16.81,10.94,True
+pct_delta_cooling,Dispersion_Adaptive,Heating Coil,6,100.0,19.892,711.54,4.198,True
+pct_delta_cooling,Dispersion_Adaptive,State of Operation,24,100.0,17.999,1366.25,3.3,True
+pct_delta_cooling,Dispersion_Adaptive,SAT Reset,24,100.0,17.88,74.82,3.398,True
+pct_delta_cooling,Dispersion_Adaptive,Mode of Operation,48,97.92,15.981,380.62,3.261,True
+pct_delta_cooling,Dispersion_Adaptive,VAV Damper,54,96.3,17.573,769.82,4.329,True
+pct_delta_cooling,Dispersion_Adaptive,Radiant Panel,36,94.44,16.49,1516.66,5.183,True
+pct_delta_heating,Magnitude_Adaptive,Mixing Box,42,92.86,48.906,154.1,6.359,True
+pct_delta_heating,Magnitude_Adaptive,Cooling Coil,6,83.33,128.246,222.04,4.376,True
+pct_delta_heating,Magnitude_Adaptive,Heating Coil,6,100.0,14.581,227.98,2.898,True
+pct_delta_heating,Magnitude_Adaptive,State of Operation,24,95.83,3.288,290.94,1.159,True
+pct_delta_heating,Magnitude_Adaptive,SAT Reset,24,91.67,16.412,203.48,2.343,True
+pct_delta_heating,Magnitude_Adaptive,Mode of Operation,48,81.25,4.45,377.89,1.931,True
+pct_delta_heating,Magnitude_Adaptive,VAV Damper,54,90.74,5.922,257.12,1.851,True
+pct_delta_heating,Magnitude_Adaptive,Radiant Panel,36,80.56,6.434,382.98,2.341,True
+pct_delta_heating,Dispersion_Adaptive,Mixing Box,42,76.19,16.803,111.75,6.359,True
+pct_delta_heating,Dispersion_Adaptive,Cooling Coil,6,100.0,21.693,288.56,4.376,True
+pct_delta_heating,Dispersion_Adaptive,Heating Coil,6,100.0,12.076,287.84,2.898,True
+pct_delta_heating,Dispersion_Adaptive,State of Operation,24,100.0,8.269,748.89,1.159,True
+pct_delta_heating,Dispersion_Adaptive,SAT Reset,24,100.0,11.121,250.14,2.343,True
+pct_delta_heating,Dispersion_Adaptive,Mode of Operation,48,97.92,7.499,671.81,1.931,True
+pct_delta_heating,Dispersion_Adaptive,VAV Damper,54,100.0,8.737,491.09,1.851,True
+pct_delta_heating,Dispersion_Adaptive,Radiant Panel,36,91.67,7.479,683.0,2.341,True
+pct_delta_fan,Magnitude_Adaptive,Mixing Box,42,73.81,5.436,174.4,1.529,True
+pct_delta_fan,Magnitude_Adaptive,Cooling Coil,6,100.0,59.806,163.44,3.842,True
+pct_delta_fan,Magnitude_Adaptive,Heating Coil,6,83.33,6.233,341.98,1.855,True
+pct_delta_fan,Magnitude_Adaptive,State of Operation,24,91.67,2.558,221.29,0.643,True
+pct_delta_fan,Magnitude_Adaptive,SAT Reset,24,100.0,20.532,149.03,2.182,True
+pct_delta_fan,Magnitude_Adaptive,Mode of Operation,48,91.67,11.216,199.3,1.269,True
+pct_delta_fan,Magnitude_Adaptive,VAV Damper,54,90.74,6.911,173.84,1.408,True
+pct_delta_fan,Magnitude_Adaptive,Radiant Panel,36,97.22,4.066,297.03,1.484,True
+pct_delta_fan,Dispersion_Adaptive,Mixing Box,42,92.86,6.996,331.24,1.529,True
+pct_delta_fan,Dispersion_Adaptive,Cooling Coil,6,100.0,14.808,42.42,3.842,True
+pct_delta_fan,Dispersion_Adaptive,Heating Coil,6,100.0,8.065,505.21,1.855,True
+pct_delta_fan,Dispersion_Adaptive,State of Operation,24,100.0,6.79,582.48,0.643,True
+pct_delta_fan,Dispersion_Adaptive,SAT Reset,24,91.67,8.791,66.61,2.182,True
+pct_delta_fan,Dispersion_Adaptive,Mode of Operation,48,95.83,6.261,310.95,1.269,True
+pct_delta_fan,Dispersion_Adaptive,VAV Damper,54,94.44,6.654,236.19,1.408,True
+pct_delta_fan,Dispersion_Adaptive,Radiant Panel,36,97.22,6.961,590.81,1.484,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Mixing Box,42,88.1,508.924,890.54,76.017,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Cooling Coil,6,100.0,4950.531,345.39,45.318,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Heating Coil,6,83.33,374.188,4333.52,122.655,True
+pct_delta_unmet_hours,Magnitude_Adaptive,State of Operation,24,95.83,94.319,5873.08,28.258,True
+pct_delta_unmet_hours,Magnitude_Adaptive,SAT Reset,24,83.33,348.468,1295.7,66.095,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Mode of Operation,48,91.67,131.12,4136.99,34.372,True
+pct_delta_unmet_hours,Magnitude_Adaptive,VAV Damper,54,88.89,469.104,1827.53,83.46,True
+pct_delta_unmet_hours,Magnitude_Adaptive,Radiant Panel,36,100.0,120.879,8673.03,36.954,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Mixing Box,42,92.86,359.674,1347.08,76.017,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Cooling Coil,6,100.0,424.07,45.37,45.318,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Heating Coil,6,100.0,387.311,4556.88,122.655,True
+pct_delta_unmet_hours,Dispersion_Adaptive,State of Operation,24,100.0,201.978,11905.06,28.258,True
+pct_delta_unmet_hours,Dispersion_Adaptive,SAT Reset,24,95.83,359.156,2415.49,66.095,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Mode of Operation,48,100.0,210.683,6547.48,34.372,True
+pct_delta_unmet_hours,Dispersion_Adaptive,VAV Damper,54,90.74,319.792,2238.32,83.46,True
+pct_delta_unmet_hours,Dispersion_Adaptive,Radiant Panel,36,97.22,200.006,18111.58,36.954,True
