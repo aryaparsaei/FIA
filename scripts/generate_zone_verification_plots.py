@@ -406,7 +406,7 @@ def plot_radiant_decoupling_validation(summary_data: list[dict]):
     other_zones_rad = []
     for r in summary_data:
         bk = r['metrics']['zone_radiant_breakdown_gj']
-        total_other = sum(v for k, v in bk.items() if k != 'radiant_south_gj')
+        total_other = sum(v for k, v in bk.items() if k.startswith('radiant_') and k != 'radiant_south_gj')
         other_zones_rad.append(total_other)
 
     bars2 = ax2.bar(sc_labels, other_zones_rad, color='#2ca02c', alpha=0.8, edgecolor='black', linewidth=0.8)

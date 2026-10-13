@@ -238,10 +238,23 @@ The baseline AHU controller strictly implements high-performance G36 advanced co
    - **Region 3 ($\text{SAT}_{\text{sp}} \le T_{\text{oat}} \le T_{\text{rat}}$)**: Free cooling / integrated economizer mode; damper driven 100% open to supply airflow.
    - **Region 4 ($T_{\text{oat}} > T_{\text{rat}}$)**: High-limit shutoff mode; outdoor damper returned to minimum position when outdoor air exceeds return air.
 
-3. **State Machine & Environmental Lockouts**:
-   - **Mechanical Cooling Lockout**: When $T_{\text{oat}} \le \text{SAT}_{\text{sp}}$, mechanical DX/chilled water cooling is locked out (`clg_sch = 0.0`), forcing 100% free outdoor air economizing.
-   - **Seasonal Heating Lockout**: When $T_{\text{oat}} > 15.0^\circ\text{C}$, central heating and zone baseboards are disabled (`htg_sch = 0.0`).
-   - **Modes of Operation**: Full support for Occupied (Mode 1), Warm-Up (Mode 2), Cool-Down (Mode 3), Night Setback Heating (Mode 4), Night Setup Cooling (Mode 5), and Unoccupied (Mode 0).
+3. **State Machine & Environmental Lockouts (ASHRAE Guideline 36 Section 5.1)**:
+   - **Operational Mode Definitions**:
+     - **Mode 0: Unoccupied**: AHU supply fan is locked OFF (`ahu_sch = 0.0`), outdoor air damper is fully closed, and perimeter hydronic baseboards remain on standby for freeze protection.
+     - **Mode 1: Occupied**: AHU supply fan is ON (`ahu_sch = 1.0`), outdoor air economizer and minimum ventilation active, target zone setpoints: $T_{\text{occ,hsp}} = 21.0^\circ\text{C}$, $T_{\text{occ,csp}} = 24.0^\circ\text{C}$.
+     - **Mode 2: Warm-up (Pre-occupancy Heating)**: Initiated during the 2-hour pre-occupancy window when zones require morning heating. AHU fan is ON, outdoor air damper closed to conserve heat, mechanical cooling locked OFF (`clg_sch = 0.0`), central heating coil setpoint raised to $21.0^\circ\text{C}$.
+     - **Mode 3: Cool-down (Pre-occupancy Cooling)**: Initiated during the 2-hour pre-occupancy window when zones require morning cooling. AHU fan is ON, outdoor air damper closed, central heating locked OFF (`htg_sch = 0.0`), mechanical cooling coil enabled with economizer free cooling.
+     - **Mode 4: Night Setback Heating Override**: Unoccupied heating recovery mode. AHU fan remains OFF while perimeter hydronic radiant baseboards fire to restore zone temperatures.
+     - **Mode 5: Night Setup Cooling Override**: Unoccupied cooling recovery mode. AHU supply fan is energized (`ahu_sch = 1.0`), outdoor air closed, and mechanical cooling active to protect interior equipment from severe thermal buildup.
+   - **Deadband Hysteresis & State Latching (Anti-Flutter Protection)**:
+     - *Physical Problem*: Instantaneous static threshold evaluation without memory creates rapid bang-bang chatter across adjacent timesteps (e.g., if a zone reaches $27.01^\circ\text{C}$, cooling turns on, the zone cools by a fraction of a degree to $26.99^\circ\text{C}$, turning the AHU off immediately, only to heat back up in the next timestep).
+     - *G36 Latching Implementation*: Memory-backed state latching with $2.0^\circ\text{C}$ hysteresis deadbands is enforced in `mode_of_operation()`:
+       - **Mode 5 (Night Setup)**: Triggered when $\max(T_{\text{zone}}) > T_{\text{unocc,csp}}$ ($27.0^\circ\text{C}$). Once entered, Mode 5 remains **latched active** until all zones cool down below $T_{\text{unocc,csp}} - 2.0^\circ\text{C} = 25.0^\circ\text{C}$, at which point the system cleanly transitions back to coasting in Mode 0.
+       - **Mode 4 (Night Setback)**: Triggered when $\min(T_{\text{zone}}) < T_{\text{unocc,hsp}}$ ($18.0^\circ\text{C}$). Once entered, Mode 4 remains **latched active** until all zones recover above $T_{\text{unocc,hsp}} + 2.0^\circ\text{C} = 20.0^\circ\text{C}$, before returning to Mode 0.
+       - **Pre-Occupancy Warm-up / Cool-down (Modes 2 & 3)**: Latching persists until average and edge zone temperatures satisfy comfort criteria ($T_{\text{avg}} \ge 21.0^\circ\text{C}$ and $T_{\text{min}} \ge 20.8^\circ\text{C}$ for Mode 2; $T_{\text{avg}} \le 24.0^\circ\text{C}$ and $T_{\text{max}} \le 24.2^\circ\text{C}$ for Mode 3) before coasting until occupancy start.
+   - **Environmental Lockouts**:
+     - **Mechanical Cooling Lockout**: When $T_{\text{oat}} \le \text{SAT}_{\text{sp}}$, mechanical DX/chilled water cooling is locked out (`clg_sch = 0.0`), forcing 100% free outdoor air economizing and preventing simultaneous cooling coil and economizer waste.
+     - **Seasonal Heating Lockout**: When $T_{\text{oat}} > 15.0^\circ\text{C}$, central heating and zone baseboards are disabled (`htg_sch = 0.0`).
 
 ---
 

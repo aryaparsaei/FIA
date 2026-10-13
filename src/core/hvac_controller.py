@@ -52,6 +52,9 @@ class HVACController:
         self.unocc_hsp = self.baseline_conf.get('unocc_hsp', 18.0)
         self.unocc_csp = self.baseline_conf.get('unocc_csp', 27.0)
 
+        # Track G36 AHU operational mode for state latching with hysteresis
+        self.current_ahu_mode = 0
+
         self.zone_names = [
             'NORTHWEST', 'NORTH', 'NORTHEAST', 'WEST', 'CORE', 'EAST', 
             'SOUTHWEST', 'SOUTH', 'SOUTHEAST'
@@ -259,7 +262,7 @@ class HVACController:
             self.api.exchange.get_variable_value(state, self.var_handles["zones"][z]["temp"])
             for z in self.zone_names
         ]
-        # Call the standalone G36 mode selector function
+        # Call the standalone G36 mode selector function with state latching
         ahu_mode = mode_of_operation(
             hour=hour, 
             day=day, 
@@ -271,8 +274,10 @@ class HVACController:
             occ_csp=self.occ_csp,
             unocc_hsp=self.unocc_hsp,
             unocc_csp=self.unocc_csp,
-            zone_temperatures=zone_temps
+            zone_temperatures=zone_temps,
+            current_mode=self.current_ahu_mode
         )
+        self.current_ahu_mode = ahu_mode
         control_actions['ahu_mode'] = ahu_mode
 
         ############################### SAT_SP Reset ###############################
@@ -488,8 +493,10 @@ class HVACController:
                 occ_csp=self.occ_csp,
                 unocc_hsp=self.unocc_hsp,
                 unocc_csp=faulty_unocc_csp,
-                zone_temperatures=zone_temps
+                zone_temperatures=zone_temps,
+                current_mode=self.current_ahu_mode
             )
+            self.current_ahu_mode = faulty_mode
             fault_results["ahu_mode"] = faulty_mode
 
             oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])

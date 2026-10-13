@@ -94,6 +94,7 @@ def extract_yearly_metrics(output_dir):
         "annual_heating_total_energy_gj": 0.0,
         "annual_heating_coil_only_gj": 0.0,
         "annual_radiant_panels_only_gj": 0.0,
+        "annual_fault_radiant_heat_gj": 0.0,
         "annual_fan_electricity_gj": 0.0,
         "total_unmet_hours": 0.0,
         "total_occupied_unmet_hours": 0.0,
@@ -134,7 +135,34 @@ def extract_yearly_metrics(output_dir):
             total_radiant_j += zone_energy_j
 
         results["annual_radiant_panels_only_gj"] = total_radiant_j / 1e9
-        results["annual_heating_total_energy_gj"] = results["annual_heating_coil_only_gj"] + results["annual_radiant_panels_only_gj"]
+
+        # --- 3b. Parasitic Fault Heating Gains (OtherEquipment / Radiant Fault Injection) ---
+        oe_energy_cols = [c for c in df.columns if "Zone Other Equipment Total Heating Energy" in c or "Other Equipment Total Heating Energy" in c]
+        total_fault_heat_j = 0.0
+        for col in oe_energy_cols:
+            zone_key = col.split(":")[0].strip()
+            col_energy_j = df[col].sum()
+            if col_energy_j > 0:
+                results["zone_radiant_breakdown_gj"][f"fault_gain_{zone_key.lower()}_gj"] = col_energy_j / 1e9
+                total_fault_heat_j += col_energy_j
+
+        if not oe_energy_cols:
+            oe_rate_cols = [c for c in df.columns if "Zone Other Equipment Total Heating Rate" in c]
+            if oe_rate_cols:
+                # 15-minute timestep = 900 seconds
+                for col in oe_rate_cols:
+                    zone_key = col.split(":")[0].strip()
+                    col_energy_j = (df[col] * 900.0).sum()
+                    if col_energy_j > 0:
+                        results["zone_radiant_breakdown_gj"][f"fault_gain_{zone_key.lower()}_gj"] = col_energy_j / 1e9
+                        total_fault_heat_j += col_energy_j
+
+        results["annual_fault_radiant_heat_gj"] = total_fault_heat_j / 1e9
+        results["annual_heating_total_energy_gj"] = (
+            results["annual_heating_coil_only_gj"] + 
+            results["annual_radiant_panels_only_gj"] + 
+            results["annual_fault_radiant_heat_gj"]
+        )
 
         # --- 4. Fan Electricity Consumption ---
         fan_cols = [c for c in df.columns if "Fan Electricity Energy" in c]

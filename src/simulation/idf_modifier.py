@@ -857,6 +857,15 @@ def ensure_zone_equipment_schedules_and_gains(idf_text: str) -> str:
     if oe_to_add:
         idf_text += "\n" + "\n".join(oe_to_add)
 
+    # 3. Ensure Output:Variable for Zone Other Equipment Total Heating Energy exists
+    if "zone other equipment total heating energy" not in idf_text.lower():
+        idf_text += (
+            "\nOutput:Variable,\n"
+            "    *,                       !- Key Value\n"
+            "    Zone Other Equipment Total Heating Energy,  !- Variable Name\n"
+            "    Timestep;                !- Reporting Frequency\n"
+        )
+
     return idf_text
 
 

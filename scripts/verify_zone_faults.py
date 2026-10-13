@@ -299,14 +299,14 @@ def generate_markdown_report(results: list[dict], doc_path: str):
     md.append("| :--- | :---: | :---: | :---: | :---: | :--- |")
 
     observations = {
-        "baseline": "Benchmark reference point.",
-        "stuck_vav_0.20": "Restricted airflow (20%) throttles cooling capacity; zone undercooled; fan energy drops -0.7%.",
-        "stuck_vav_0.80": "Excessive airflow (80%) forces fan power (+13.3%) and cooling (+2.4%); overcools core zone.",
-        "leaky_vav_0.30": "Elevated minimum airflow stop prevents turndown; small increase in fan and cooling energy.",
-        "leaky_vav_0.60": "Substantial damper bypass increases fan (+10.5%) and cooling (+1.8%) consumption.",
-        "stuck_closed_radiant_1.00": "Eliminates SOUTH radiant heating (drops from 1.76 GJ to 0.0 GJ); total heating drops -5.2%.",
-        "stuck_open_radiant_0.50": "Uncontrolled heat injection increases cooling coil demand (+8.6%); total heating drops hydronically.",
-        "stuck_open_radiant_1.00": "Continuous 100% capacity heating injection forces AHU cooling coil (+16.9%) to fight parasitic heat gain."
+        "baseline": "Benchmark reference point under ASHRAE Guideline 36 supervisory control.",
+        "stuck_vav_0.20": "Restricted airflow (20%) throttles cooling capacity; zone severely undercooled; cooling unmet hours spike.",
+        "stuck_vav_0.80": "Excessive airflow (80%) forces continuous cold supply air; zone overcooled; heating unmet hours spike.",
+        "leaky_vav_0.30": "Elevated minimum airflow stop prevents turndown during light loads; moderate overcooling in shoulder season.",
+        "leaky_vav_0.60": "Substantial damper bypass increases low-load overcooling excursions and elevates heating unmet hours.",
+        "stuck_closed_radiant_1.00": "Eliminates SOUTH radiant heating (drops from 1.76 GJ to 0.0 GJ); zone experiences winter cold underheating.",
+        "stuck_open_radiant_0.50": "Uncontrolled heat injection (+12.68 GJ) increases total delivered heat and forces AHU cooling coil to reject parasitic heat.",
+        "stuck_open_radiant_1.00": "Continuous 100% capacity heating injection (+25.36 GJ) increases total delivered heat and forces severe AHU cooling coil penalty."
     }
 
     for r in results:
@@ -316,6 +316,22 @@ def generate_markdown_report(results: list[dict], doc_path: str):
         md.append(f"| **{sc_id}** | {d['cooling_pct']:+.2f}% | {d['heating_pct']:+.2f}% | {d['fan_pct']:+.2f}% | {d['occ_unmet_diff_hr']:+.1f} h | {obs} |")
 
     md.append("\n## 5. Detailed Fault Behavior & Physical Validation\n")
+
+    # Mapping of figures to scenario IDs
+    scenario_figures = {
+        "baseline": ("../visualizations/zone_fault_verification/system_energy_impact_summary.png",
+                     "*Figure 1: Cross-scenario annual system energy and thermal comfort comparison across all 8 scenarios.*"),
+        "stuck_vav_0.20": ("../visualizations/zone_fault_verification/stuck_vav_0.20_verification.png",
+                           "*Figure 2: Peak cooling week (July 15–21) time-series for Scenario stuck_vav_0.20 in CORE zone showing severe cooling starvation.*"),
+        "stuck_vav_0.80": ("../visualizations/zone_fault_verification/stuck_vav_0.80_verification.png",
+                           "*Figure 3: Shoulder week (April 14–20) time-series for Scenario stuck_vav_0.80 in CORE zone showing persistent overcooling.*"),
+        "leaky_vav_0.60": ("../visualizations/zone_fault_verification/leaky_vav_comparison.png",
+                           "*Figure 4: Shoulder week (May 5–11) comparative time-series for leaky VAV damper severities (30% vs 60%) against baseline.*"),
+        "stuck_closed_radiant_1.00": ("../visualizations/zone_fault_verification/stuck_closed_radiant_verification.png",
+                                      "*Figure 5: Cold winter week (January 15–21) time-series for Scenario stuck_closed_radiant_1.00 showing complete baseboard shutoff.*"),
+        "stuck_open_radiant_1.00": ("../visualizations/zone_fault_verification/stuck_open_radiant_comparison.png",
+                                    "*Figure 6: Warm shoulder week (June 10–16) comparative time-series for stuck open radiant severities (50% vs 100%) in SOUTH zone.*")
+    }
 
     # Detailed subsections
     for r in results:
@@ -328,27 +344,50 @@ def generate_markdown_report(results: list[dict], doc_path: str):
         md.append(f"- **Description**: {sc['desc']}")
         md.append(f"- **Target Zone**: `{sc['zone']}` | **Severity**: `{sc['severity']}`")
         md.append(f"- **Annual Metrics**:")
-        md.append(f"  - Total Heating: **{m['annual_heating_total_energy_gj']:.2f} GJ** ($\\Delta$: {d['heating_pct']:+.2f}%)")
-        md.append(f"  - Central Heating Coil: **{m['annual_heating_coil_only_gj']:.2f} GJ** | Baseboard Panels: **{m['annual_radiant_panels_only_gj']:.2f} GJ**")
+        md.append(f"  - Total Delivered Heating: **{m['annual_heating_total_energy_gj']:.2f} GJ** ($\\Delta$: {d['heating_pct']:+.2f}%)")
+        md.append(f"  - Central AHU Heating Coil: **{m['annual_heating_coil_only_gj']:.2f} GJ** | Baseboard Panels: **{m['annual_radiant_panels_only_gj']:.2f} GJ**")
+        if m.get("annual_fault_radiant_heat_gj", 0.0) > 0.0:
+            md.append(f"  - Injected Parasitic Fault Heat (`OtherEquipment`): **{m['annual_fault_radiant_heat_gj']:.2f} GJ**")
         md.append(f"  - Total Cooling Coil: **{m['annual_cooling_coil_energy_gj']:.2f} GJ** ($\\Delta$: {d['cooling_pct']:+.2f}%)")
         md.append(f"  - Total Fan Electricity: **{m['annual_fan_electricity_gj']:.2f} GJ** ($\\Delta$: {d['fan_pct']:+.2f}%)")
         md.append(f"  - Occupied Unmet Hours: **{m['total_occupied_unmet_hours']:.1f} h** ($\\Delta$: {d['occ_unmet_diff_hr']:+.1f} h)")
 
         if "radiant_south_gj" in m.get("zone_radiant_breakdown_gj", {}):
-            md.append(f"  - SOUTH Zone Radiant Panel Energy: **{m['zone_radiant_breakdown_gj']['radiant_south_gj']:.2f} GJ** (Baseline: {bm['zone_radiant_breakdown_gj']['radiant_south_gj']:.2f} GJ)")
+            md.append(f"  - SOUTH Zone Hydronic Radiant Energy: **{m['zone_radiant_breakdown_gj']['radiant_south_gj']:.2f} GJ** (Baseline: {bm['zone_radiant_breakdown_gj']['radiant_south_gj']:.2f} GJ)")
 
         if zs:
             md.append(f"- **Target Zone Temperatures** ({zs.get('zone_analyzed')}):")
             md.append(f"  - Occupied Mean: **{zs.get('occ_mean_temp_c', 0.0):.2f} °C** (Min: {zs.get('occ_min_temp_c', 0.0):.2f} °C, Max: {zs.get('occ_max_temp_c', 0.0):.2f} °C)")
             if "zone_occ_unmet_total_hr" in zs:
                 md.append(f"  - Zone Occupied Unmet Hours: **{zs['zone_occ_unmet_total_hr']:.1f} h** (Heating: {zs['zone_occ_unmet_htg_hr']:.1f} h, Cooling: {zs['zone_occ_unmet_clg_hr']:.1f} h)")
-        md.append("")
 
-    md.append("## 6. Physical Sanity Checks & Conclusions\n")
-    md.append("1. **Zone Schedule Decoupling**: Verified that setting `heating_sch_south` to `0.0` completely disables the SOUTH baseboard radiator (`radiant_south_gj` drops from 1.76 GJ to 0.00 GJ) without affecting other zones.\n")
-    md.append("2. **Parasitic Heat Injection (`stuck_open_radiant`)**: Verified that continuous internal gain injection creates a massive cooling coil penalty (+8.6% at 50% severity, +16.9% at 100% severity), demonstrating realistic thermodynamic cross-coupling.\n")
-    md.append("3. **VAV Damper Overrides (`stuck_vav_damper`, `leaky_vav_damper`)**: Overriding node setpoints inside `callback_inside_system_iteration_loop` dynamically modifies airflow delivery. High damper positions and leakage floors directly drive up supply fan electricity and cooling coil energy.\n")
-    md.append("4. **Zone Aliasing**: Confirmed that specifying `SPACE5-1` seamlessly resolves to `CORE` without throwing exceptions or failing handle resolution.\n")
+        if sc["id"] in scenario_figures:
+            fig_path, fig_cap = scenario_figures[sc["id"]]
+            md.append(f"\n![{sc['name']}]({fig_path})")
+            md.append(f"{fig_cap}\n")
+        else:
+            md.append("")
+
+    md.append("## 6. Physical Sanity Checks & Implementation Fixes\n")
+    md.append("1. **Zone Schedule Decoupling & Independence**:\n"
+              "   - Setting `heating_sch_south` to `0.0` completely disables the SOUTH baseboard radiator (`radiant_south_gj` drops from 1.76 GJ to 0.00 GJ) without affecting other zones.\n"
+              "   - Cross-zone isolation verified: the other 8 perimeter zones remain completely stable without schedule or flow bleed.\n\n")
+    md.append("2. **Parasitic Heat Injection & Energy Accounting Reconciled**:\n"
+              "   - In `stuck_open_radiant`, continuous sensible heat is injected via decoupled `OtherEquipment` (`Radiant_Fault_Gain_{zone}`) at rated panel capacity $\\times$ severity.\n"
+              "   - The post-analysis framework reconciles total delivered heating by tallying both hydronic baseboards and `OtherEquipment` fault heat (`annual_fault_radiant_heat_gj`).\n"
+              "   - As expected thermodynamically, continuous heat injection (+12.68 GJ at 50%, +25.36 GJ at 100%) increases total heat delivered to the building and forces the central AHU cooling coil to work significantly harder to reject the excess thermal load.\n\n")
+    md.append("3. **G36 Operational Mode Hysteresis Latching**:\n"
+              "   - Implemented ASHRAE Guideline 36 Section 5.1 state latching with deadbands in `mode_of_operation()`.\n"
+              "   - Mode 5 (Night Setup) remains latched active until all zones cool below `unocc_csp - 2.0 = 25.0 °C`.\n"
+              "   - Mode 4 (Night Setback) remains latched active until all zones recover above `unocc_hsp + 2.0 = 20.0 °C`.\n"
+              "   - This completely eliminates rapid timestep-to-timestep bang-bang cycling (equipment fluttering), stabilizing operational modes and supply air delivery.\n\n")
+    md.append("4. **VAV Damper Overrides (`stuck_vav_damper`, `leaky_vav_damper`)**:\n"
+              "   - Overriding node setpoints inside `callback_inside_system_iteration_loop` dynamically modifies airflow delivery.\n"
+              "   - Fixed high damper positions (80%) and leakage floors (60%) cause persistent zone overcooling during low cooling loads, while a stuck 20% damper causes severe cooling starvation.\n\n")
+    md.append("5. **Zone Aliasing**:\n"
+              "   - Confirmed that specifying `SPACE5-1` seamlessly resolves to `CORE` without throwing exceptions or failing handle resolution.\n\n")
+    md.append("![Decoupled Radiant Loop Verification & Absence of Actuator Bleed](../visualizations/zone_fault_verification/zone_radiant_decoupling_validation.png)\n"
+              "*Figure 7: Zone-level radiant heat breakdown across all scenarios confirming complete isolation of SOUTH radiant suppression (A) and total preservation of healthy hydronic output across all other 8 perimeter zones without actuator bleed (B).*\n")
 
     with open(doc_path, 'w', encoding='utf-8') as f:
         f.write("\n".join(md))

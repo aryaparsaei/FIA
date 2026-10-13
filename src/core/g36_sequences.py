@@ -94,10 +94,12 @@ def mode_of_operation(
     wk_start, wk_end, wn_start, wn_end, 
     occ_hsp=21.0, occ_csp=24.0, 
     unocc_hsp=18.0, unocc_csp=27.0, 
-    zone_temperatures=None
+    zone_temperatures=None,
+    current_mode=0
 ):
     """
-    Determines the AHU operational mode based on ASHRAE Guideline 36.
+    Determines the AHU operational mode based on ASHRAE Guideline 36 Section 5.1.
+    Incorporates state latching with deadband hysteresis to prevent short-cycling.
     Returns:
         0: Unoccupied mode (AHU off, OA closed)
         1: Occupied mode (AHU on, OA active/economizing)
@@ -121,33 +123,63 @@ def mode_of_operation(
     if start_time <= hour < end_time:
         mode = 1  # Occupied
     elif warmup_start <= hour < start_time:
-        # Evaluate whether Warm-Up (heating) or Cool-Down (cooling) is needed
+        # Pre-occupancy conditioning with state latching
         if zone_temperatures and len(zone_temperatures) > 0:
             min_temp = min(zone_temperatures)
             max_temp = max(zone_temperatures)
             avg_temp = sum(zone_temperatures) / len(zone_temperatures)
 
-            # If average/minimum zone temp is below occupied heating setpoint -> Warm-up
-            if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.5):
-                mode = 2  # Warm-Up (Heating required)
-            # If average/maximum zone temp is above occupied cooling setpoint -> Cool-Down
-            elif avg_temp > occ_csp or max_temp > (occ_csp + 0.5):
-                mode = 3  # Cool-Down (Cooling required)
+            if current_mode == 2:
+                # Mode 2 (Warm-Up) Latch: Remain active until heating setpoint satisfied
+                if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.2):
+                    mode = 2
+                else:
+                    mode = 0  # Targets satisfied, coast until occupancy
+            elif current_mode == 3:
+                # Mode 3 (Cool-Down) Latch: Remain active until cooling setpoint satisfied
+                if avg_temp > occ_csp or max_temp > (occ_csp + 0.2):
+                    mode = 3
+                else:
+                    mode = 0  # Targets satisfied, coast until occupancy
             else:
-                # Within comfort deadband, coast until occupancy starts
-                mode = 0  # Unoccupied
+                # Initial entry triggers
+                if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.5):
+                    mode = 2  # Warm-Up (Heating required)
+                elif avg_temp > occ_csp or max_temp > (occ_csp + 0.5):
+                    mode = 3  # Cool-Down (Cooling required)
+                else:
+                    # Within comfort deadband, coast until occupancy starts
+                    mode = 0
         else:
             mode = 2  # Default to Warm-Up
     else:
-        # 2. Evaluate Unoccupied Setback / Setup Violations
+        # 2. Evaluate Unoccupied Setback / Setup with Deadband Hysteresis Latching
         if zone_temperatures and len(zone_temperatures) > 0:
             min_zone_temp = min(zone_temperatures)
             max_zone_temp = max(zone_temperatures)
 
-            if min_zone_temp < unocc_hsp:
-                mode = 4  # Night Setback Heating Override
-            elif max_zone_temp > unocc_csp:
-                mode = 5  # Night Setup Cooling Override
+            if current_mode == 4:
+                # Mode 4 (Night Setback Heating) Latch:
+                # Remain active until zones recover to setback target + 2.0 °C deadband
+                if min_zone_temp < (unocc_hsp + 2.0):
+                    mode = 4
+                else:
+                    mode = 0  # Setback recovery satisfied
+            elif current_mode == 5:
+                # Mode 5 (Night Setup Cooling) Latch:
+                # Remain active until zones cool down to setup target - 2.0 °C deadband
+                if max_zone_temp > (unocc_csp - 2.0):
+                    mode = 5
+                else:
+                    mode = 0  # Setup recovery satisfied
+            else:
+                # Entry triggers
+                if min_zone_temp < unocc_hsp:
+                    mode = 4  # Trigger Night Setback Heating Override
+                elif max_zone_temp > unocc_csp:
+                    mode = 5  # Trigger Night Setup Cooling Override
+                else:
+                    mode = 0
 
     return mode
 

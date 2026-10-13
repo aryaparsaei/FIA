@@ -3601,3 +3601,8 @@ OutputControl:Files,
 Output:SQLite,
     SimpleAndTabular;        !- Option Type
 
+Output:Variable,
+    *,                       !- Key Value
+    Zone Other Equipment Total Heating Energy,  !- Variable Name
+    Timestep;                !- Reporting Frequency
+
