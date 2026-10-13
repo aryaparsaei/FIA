@@ -54,6 +54,8 @@ class HVACController:
 
         # Track G36 AHU operational mode for state latching with hysteresis
         self.current_ahu_mode = 0
+        # Track G36 environmental mechanical cooling lockout state with hysteresis
+        self.current_clg_available = 1.0
 
         self.zone_names = [
             'NORTHWEST', 'NORTH', 'NORTHEAST', 'WEST', 'CORE', 'EAST', 
@@ -298,7 +300,7 @@ class HVACController:
         else:
             temp_sat_sp = self.api.exchange.get_variable_value(state, self.var_handles["system"]["sat_sp"])
 
-        # Systematic mode mapping using G36 helper with OAT and SAT_SP lockouts
+        # Systematic mode mapping using G36 helper with OAT and SAT_SP lockouts (with hysteresis)
         mode_actions = get_mode_setpoints_and_schedules(
             ahu_mode=ahu_mode,
             occ_hsp=self.occ_hsp,
@@ -307,8 +309,11 @@ class HVACController:
             unocc_csp=self.unocc_csp,
             oat=oat,
             sat_sp=temp_sat_sp,
-            htg_lockout_oat=15.0
+            htg_lockout_oat=15.0,
+            prev_clg_available=self.current_clg_available,
+            lockout_deadband=0.5
         )
+        self.current_clg_available = mode_actions.get('clg_available', 1.0)
         control_actions['ahu_sch'] = mode_actions['ahu_sch']
         control_actions['htg_sch'] = mode_actions['htg_sch']
         control_actions['clg_sch'] = mode_actions['clg_sch']
@@ -509,8 +514,11 @@ class HVACController:
                 unocc_csp=faulty_unocc_csp,
                 oat=oat,
                 sat_sp=fault_results["sat_sp"]["clg_sp"],
-                htg_lockout_oat=15.0
+                htg_lockout_oat=15.0,
+                prev_clg_available=self.current_clg_available,
+                lockout_deadband=0.5
             )
+            self.current_clg_available = faulty_mode_actions.get('clg_available', 1.0)
             fault_results["ahu_sch"] = faulty_mode_actions["ahu_sch"]
             fault_results["htg_sch"] = faulty_mode_actions["htg_sch"]
             fault_results["clg_sch"] = faulty_mode_actions["clg_sch"]

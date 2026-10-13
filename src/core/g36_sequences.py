@@ -191,12 +191,14 @@ def get_mode_setpoints_and_schedules(
     unocc_csp=27.0,
     oat=None,
     sat_sp=None,
-    htg_lockout_oat=15.0
+    htg_lockout_oat=15.0,
+    prev_clg_available=1.0,
+    lockout_deadband=0.5
 ):
     """
     Translates ASHRAE Guideline 36 operational mode into system availability schedules,
     central heating setpoint logic, and zone temperature setpoints, incorporating
-    Guideline 36 mechanical cooling lockout (when OAT <= sat_sp) and seasonal heating lockout (when OAT > htg_lockout_oat).
+    Guideline 36 mechanical cooling lockout with hysteresis (deadband 0.5°C) and seasonal heating lockout (when OAT > htg_lockout_oat).
     
     Returns:
         dict: {
@@ -205,14 +207,24 @@ def get_mode_setpoints_and_schedules(
             'clg_sch': float,      # 1.0 (Cooling Available) or 0.0 (Cooling Locked OFF)
             'target_hsp': float,   # Zone heating thermostat setpoint (°C)
             'target_csp': float,   # Zone cooling thermostat setpoint (°C)
-            'htg_sat_sp': float    # Central AHU heating coil SAT setpoint (°C)
+            'htg_sat_sp': float,   # Central AHU heating coil SAT setpoint (°C)
+            'clg_available': float,# Environmental cooling availability flag
+            'htg_available': float # Environmental heating availability flag
         }
     """
     # Base seasonal heating lockout (OAT > 15.0°C)
     htg_available = 0.0 if (oat is not None and oat > htg_lockout_oat) else 1.0
 
-    # Base mechanical cooling lockout (OAT <= sat_sp: economizer free cooling only)
-    clg_available = 0.0 if (oat is not None and sat_sp is not None and oat <= sat_sp) else 1.0
+    # Base mechanical cooling lockout with 0.5°C hysteresis deadband:
+    # Lock out mechanical cooling when OAT <= (sat_sp - 0.5°C)
+    # Re-enable mechanical cooling only when OAT > (sat_sp + 0.5°C)
+    if oat is not None and sat_sp is not None:
+        if prev_clg_available == 0.0:
+            clg_available = 1.0 if oat > (sat_sp + lockout_deadband) else 0.0
+        else:
+            clg_available = 0.0 if oat <= (sat_sp - lockout_deadband) else 1.0
+    else:
+        clg_available = 1.0
 
     if ahu_mode == 1:  # Occupied Mode
         ahu_sch = 1.0
@@ -268,5 +280,7 @@ def get_mode_setpoints_and_schedules(
         'clg_sch': clg_sch,
         'target_hsp': target_hsp,
         'target_csp': target_csp,
-        'htg_sat_sp': htg_sat_sp
+        'htg_sat_sp': htg_sat_sp,
+        'clg_available': clg_available,
+        'htg_available': htg_available
     }

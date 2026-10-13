@@ -1,7 +1,7 @@
 # Zone-Level Fault Implementation and Physical Verification Report
 
 **Repository**: `FIA` | **Branch**: `feature/zone-level-addition`  
-**Generated**: 2026-10-12 19:55:25  
+**Generated**: 2026-10-12 20:21:32  
 **Engine**: EnergyPlus v26.1.0 API Runtime  
 **Weather**: `CAN_ON_Ottawa.716280_CWEC.epw` (ASHRAE Climate Zone 6A, Cold/Humid)
 
@@ -40,27 +40,27 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 
 | Scenario ID | Fault Type | Target Zone | Severity | Cooling Energy (GJ) | Heating Energy (GJ) | Fan Electr (GJ) | Occ Unmet Hours (h) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **baseline** | `none` | None | 0.00 | 26.77 | 34.50 | 4.69 | 401.0 |
-| **stuck_vav_0.20** | `stuck_vav_damper` | SPACE5-1 (CORE) | 0.20 | 34.00 | 34.47 | 3.95 | 2189.0 |
-| **stuck_vav_0.80** | `stuck_vav_damper` | CORE | 0.80 | 27.80 | 33.70 | 4.54 | 1465.2 |
-| **leaky_vav_0.30** | `leaky_vav_damper` | CORE | 0.30 | 26.78 | 34.29 | 4.69 | 574.5 |
-| **leaky_vav_0.60** | `leaky_vav_damper` | CORE | 0.60 | 26.53 | 33.86 | 4.77 | 1193.5 |
-| **stuck_closed_radiant_1.00** | `stuck_closed_radiant` | SOUTH | 1.00 | 26.72 | 34.40 | 4.73 | 934.0 |
-| **stuck_open_radiant_0.50** | `stuck_open_radiant` | SOUTH | 0.50 | 37.43 | 42.88 | 4.80 | 422.0 |
-| **stuck_open_radiant_1.00** | `stuck_open_radiant` | SOUTH | 1.00 | 46.77 | 51.92 | 5.73 | 1107.0 |
+| **baseline** | `none` | None | 0.00 | 26.88 | 34.49 | 4.69 | 400.5 |
+| **stuck_vav_0.20** | `stuck_vav_damper` | SPACE5-1 (CORE) | 0.20 | 33.98 | 34.46 | 3.96 | 2188.2 |
+| **stuck_vav_0.80** | `stuck_vav_damper` | CORE | 0.80 | 27.93 | 33.70 | 4.54 | 1459.5 |
+| **leaky_vav_0.30** | `leaky_vav_damper` | CORE | 0.30 | 26.92 | 34.30 | 4.68 | 577.5 |
+| **leaky_vav_0.60** | `leaky_vav_damper` | CORE | 0.60 | 26.54 | 33.90 | 4.75 | 1188.2 |
+| **stuck_closed_radiant_1.00** | `stuck_closed_radiant` | SOUTH | 1.00 | 26.88 | 34.40 | 4.71 | 934.8 |
+| **stuck_open_radiant_0.50** | `stuck_open_radiant` | SOUTH | 0.50 | 37.47 | 42.83 | 4.82 | 422.8 |
+| **stuck_open_radiant_1.00** | `stuck_open_radiant` | SOUTH | 1.00 | 46.76 | 51.93 | 5.73 | 1108.5 |
 
 ## 4. Percentage Impact Relative to Baseline
 
 | Scenario ID | $\Delta$ Cooling (%) | $\Delta$ Heating (%) | $\Delta$ Fan Electr (%) | $\Delta$ Occ Unmet (h) | Key Physical Observation |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **baseline** | +0.00% | +0.00% | +0.00% | +0.0 h | Benchmark reference point under ASHRAE Guideline 36 supervisory control. |
-| **stuck_vav_0.20** | +27.01% | -0.09% | -15.70% | +1788.0 h | Restricted airflow (20%) throttles cooling capacity; zone severely undercooled; cooling unmet hours spike. |
-| **stuck_vav_0.80** | +3.85% | -2.31% | -3.12% | +1064.2 h | Excessive airflow (80%) forces continuous cold supply air; zone overcooled; heating unmet hours spike. |
-| **leaky_vav_0.30** | +0.06% | -0.60% | -0.03% | +173.5 h | Elevated minimum airflow stop prevents turndown during light loads; moderate overcooling in shoulder season. |
-| **leaky_vav_0.60** | -0.90% | -1.86% | +1.67% | +792.5 h | Substantial damper bypass increases low-load overcooling excursions and elevates heating unmet hours. |
-| **stuck_closed_radiant_1.00** | -0.17% | -0.27% | +0.84% | +533.0 h | Eliminates SOUTH radiant heating (drops from 1.76 GJ to 0.0 GJ); zone experiences winter cold underheating. |
-| **stuck_open_radiant_0.50** | +39.84% | +24.30% | +2.45% | +21.0 h | Uncontrolled heat injection (+12.68 GJ) increases total delivered heat and forces AHU cooling coil to reject parasitic heat. |
-| **stuck_open_radiant_1.00** | +74.72% | +50.49% | +22.19% | +706.0 h | Continuous 100% capacity heating injection (+25.36 GJ) increases total delivered heat and forces severe AHU cooling coil penalty. |
+| **stuck_vav_0.20** | +26.40% | -0.10% | -15.68% | +1787.8 h | Restricted airflow (20%) throttles cooling capacity; zone severely undercooled; cooling unmet hours spike. |
+| **stuck_vav_0.80** | +3.90% | -2.31% | -3.29% | +1059.0 h | Excessive airflow (80%) forces continuous cold supply air; zone overcooled; heating unmet hours spike. |
+| **leaky_vav_0.30** | +0.14% | -0.57% | -0.30% | +177.0 h | Elevated minimum airflow stop prevents turndown during light loads; moderate overcooling in shoulder season. |
+| **leaky_vav_0.60** | -1.28% | -1.72% | +1.32% | +787.8 h | Substantial damper bypass increases low-load overcooling excursions and elevates heating unmet hours. |
+| **stuck_closed_radiant_1.00** | -0.01% | -0.28% | +0.38% | +534.2 h | Eliminates SOUTH radiant heating (drops from 1.76 GJ to 0.0 GJ); zone experiences winter cold underheating. |
+| **stuck_open_radiant_0.50** | +39.40% | +24.16% | +2.81% | +22.2 h | Uncontrolled heat injection (+12.68 GJ) increases total delivered heat and forces AHU cooling coil to reject parasitic heat. |
+| **stuck_open_radiant_1.00** | +73.94% | +50.54% | +22.09% | +708.0 h | Continuous 100% capacity heating injection (+25.36 GJ) increases total delivered heat and forces severe AHU cooling coil penalty. |
 
 ## 5. Detailed Fault Behavior & Physical Validation
 
@@ -68,15 +68,15 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Description**: Baseline sequence with ASHRAE Guideline 36 SAT reset, economizer, and healthy decoupled zone loops.
 - **Target Zone**: `None` | **Severity**: `0.0`
 - **Annual Metrics**:
-  - Total Delivered Heating: **34.50 GJ** ($\Delta$: +0.00%)
+  - Total Delivered Heating: **34.49 GJ** ($\Delta$: +0.00%)
   - Central AHU Heating Coil: **4.22 GJ** | Baseboard Panels: **30.28 GJ**
-  - Total Cooling Coil: **26.77 GJ** ($\Delta$: +0.00%)
+  - Total Cooling Coil: **26.88 GJ** ($\Delta$: +0.00%)
   - Total Fan Electricity: **4.69 GJ** ($\Delta$: +0.00%)
-  - Occupied Unmet Hours: **401.0 h** ($\Delta$: +0.0 h)
-  - SOUTH Zone Hydronic Radiant Energy: **1.93 GJ** (Baseline: 1.93 GJ)
+  - Occupied Unmet Hours: **400.5 h** ($\Delta$: +0.0 h)
+  - SOUTH Zone Hydronic Radiant Energy: **1.92 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (CORE):
-  - Occupied Mean: **23.23 °C** (Min: 7.61 °C, Max: 25.53 °C)
-  - Zone Occupied Unmet Hours: **317.8 h** (Heating: 240.2 h, Cooling: 77.5 h)
+  - Occupied Mean: **23.23 °C** (Min: 7.61 °C, Max: 25.50 °C)
+  - Zone Occupied Unmet Hours: **317.8 h** (Heating: 242.5 h, Cooling: 75.2 h)
 
 ![Baseline (Fault-Free)](../visualizations/zone_fault_verification/system_energy_impact_summary.png)
 *Figure 1: Cross-scenario annual system energy and thermal comfort comparison across all 8 scenarios.*
@@ -85,15 +85,15 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Description**: VAV terminal damper stuck at 20% stroke in CORE zone (testing SPACE5-1 alias). Restricts cooling airflow during thermal load peaks.
 - **Target Zone**: `SPACE5-1 (CORE)` | **Severity**: `0.2`
 - **Annual Metrics**:
-  - Total Delivered Heating: **34.47 GJ** ($\Delta$: -0.09%)
+  - Total Delivered Heating: **34.46 GJ** ($\Delta$: -0.10%)
   - Central AHU Heating Coil: **4.05 GJ** | Baseboard Panels: **30.42 GJ**
-  - Total Cooling Coil: **34.00 GJ** ($\Delta$: +27.01%)
-  - Total Fan Electricity: **3.95 GJ** ($\Delta$: -15.70%)
-  - Occupied Unmet Hours: **2189.0 h** ($\Delta$: +1788.0 h)
-  - SOUTH Zone Hydronic Radiant Energy: **1.96 GJ** (Baseline: 1.93 GJ)
+  - Total Cooling Coil: **33.98 GJ** ($\Delta$: +26.40%)
+  - Total Fan Electricity: **3.96 GJ** ($\Delta$: -15.68%)
+  - Occupied Unmet Hours: **2188.2 h** ($\Delta$: +1787.8 h)
+  - SOUTH Zone Hydronic Radiant Energy: **1.96 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (CORE):
-  - Occupied Mean: **23.96 °C** (Min: 7.81 °C, Max: 27.66 °C)
-  - Zone Occupied Unmet Hours: **2172.0 h** (Heating: 339.0 h, Cooling: 1833.0 h)
+  - Occupied Mean: **23.96 °C** (Min: 7.81 °C, Max: 27.55 °C)
+  - Zone Occupied Unmet Hours: **2171.8 h** (Heating: 341.8 h, Cooling: 1830.0 h)
 
 ![Stuck VAV Damper (Low Flow 20%)](../visualizations/zone_fault_verification/stuck_vav_0.20_verification.png)
 *Figure 2: Peak cooling week (July 15–21) time-series for Scenario stuck_vav_0.20 in CORE zone showing severe cooling starvation.*
@@ -104,13 +104,13 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Annual Metrics**:
   - Total Delivered Heating: **33.70 GJ** ($\Delta$: -2.31%)
   - Central AHU Heating Coil: **2.55 GJ** | Baseboard Panels: **31.15 GJ**
-  - Total Cooling Coil: **27.80 GJ** ($\Delta$: +3.85%)
-  - Total Fan Electricity: **4.54 GJ** ($\Delta$: -3.12%)
-  - Occupied Unmet Hours: **1465.2 h** ($\Delta$: +1064.2 h)
-  - SOUTH Zone Hydronic Radiant Energy: **2.15 GJ** (Baseline: 1.93 GJ)
+  - Total Cooling Coil: **27.93 GJ** ($\Delta$: +3.90%)
+  - Total Fan Electricity: **4.54 GJ** ($\Delta$: -3.29%)
+  - Occupied Unmet Hours: **1459.5 h** ($\Delta$: +1059.0 h)
+  - SOUTH Zone Hydronic Radiant Energy: **2.14 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (CORE):
-  - Occupied Mean: **21.88 °C** (Min: 8.79 °C, Max: 25.58 °C)
-  - Zone Occupied Unmet Hours: **1440.2 h** (Heating: 1312.2 h, Cooling: 128.0 h)
+  - Occupied Mean: **21.88 °C** (Min: 8.79 °C, Max: 25.60 °C)
+  - Zone Occupied Unmet Hours: **1434.5 h** (Heating: 1313.0 h, Cooling: 121.5 h)
 
 ![Stuck VAV Damper (High Flow 80%)](../visualizations/zone_fault_verification/stuck_vav_0.80_verification.png)
 *Figure 3: Shoulder week (April 14–20) time-series for Scenario stuck_vav_0.80 in CORE zone showing persistent overcooling.*
@@ -119,29 +119,29 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Description**: VAV damper seal leakage elevates minimum stop to 30% of design stroke in CORE zone, preventing turndown during light loads.
 - **Target Zone**: `CORE` | **Severity**: `0.3`
 - **Annual Metrics**:
-  - Total Delivered Heating: **34.29 GJ** ($\Delta$: -0.60%)
-  - Central AHU Heating Coil: **3.68 GJ** | Baseboard Panels: **30.61 GJ**
-  - Total Cooling Coil: **26.78 GJ** ($\Delta$: +0.06%)
-  - Total Fan Electricity: **4.69 GJ** ($\Delta$: -0.03%)
-  - Occupied Unmet Hours: **574.5 h** ($\Delta$: +173.5 h)
-  - SOUTH Zone Hydronic Radiant Energy: **2.00 GJ** (Baseline: 1.93 GJ)
+  - Total Delivered Heating: **34.30 GJ** ($\Delta$: -0.57%)
+  - Central AHU Heating Coil: **3.69 GJ** | Baseboard Panels: **30.61 GJ**
+  - Total Cooling Coil: **26.92 GJ** ($\Delta$: +0.14%)
+  - Total Fan Electricity: **4.68 GJ** ($\Delta$: -0.30%)
+  - Occupied Unmet Hours: **577.5 h** ($\Delta$: +177.0 h)
+  - SOUTH Zone Hydronic Radiant Energy: **2.00 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (CORE):
-  - Occupied Mean: **22.85 °C** (Min: 8.03 °C, Max: 25.51 °C)
-  - Zone Occupied Unmet Hours: **539.8 h** (Heating: 462.5 h, Cooling: 77.2 h)
+  - Occupied Mean: **22.84 °C** (Min: 8.03 °C, Max: 25.55 °C)
+  - Zone Occupied Unmet Hours: **541.0 h** (Heating: 463.0 h, Cooling: 78.0 h)
 
 ### 5.5 Scenario `leaky_vav_0.60`: Leaky VAV Damper (60% Leak Floor)
 - **Description**: Severe damper leakage elevates minimum stop to 60% of design stroke in CORE zone, causing persistent excess airflow.
 - **Target Zone**: `CORE` | **Severity**: `0.6`
 - **Annual Metrics**:
-  - Total Delivered Heating: **33.86 GJ** ($\Delta$: -1.86%)
-  - Central AHU Heating Coil: **2.92 GJ** | Baseboard Panels: **30.93 GJ**
-  - Total Cooling Coil: **26.53 GJ** ($\Delta$: -0.90%)
-  - Total Fan Electricity: **4.77 GJ** ($\Delta$: +1.67%)
-  - Occupied Unmet Hours: **1193.5 h** ($\Delta$: +792.5 h)
-  - SOUTH Zone Hydronic Radiant Energy: **2.09 GJ** (Baseline: 1.93 GJ)
+  - Total Delivered Heating: **33.90 GJ** ($\Delta$: -1.72%)
+  - Central AHU Heating Coil: **2.93 GJ** | Baseboard Panels: **30.98 GJ**
+  - Total Cooling Coil: **26.54 GJ** ($\Delta$: -1.28%)
+  - Total Fan Electricity: **4.75 GJ** ($\Delta$: +1.32%)
+  - Occupied Unmet Hours: **1188.2 h** ($\Delta$: +787.8 h)
+  - SOUTH Zone Hydronic Radiant Energy: **2.10 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (CORE):
-  - Occupied Mean: **22.24 °C** (Min: 8.53 °C, Max: 25.52 °C)
-  - Zone Occupied Unmet Hours: **1158.0 h** (Heating: 1093.5 h, Cooling: 64.5 h)
+  - Occupied Mean: **22.24 °C** (Min: 8.53 °C, Max: 25.53 °C)
+  - Zone Occupied Unmet Hours: **1155.2 h** (Heating: 1093.5 h, Cooling: 61.8 h)
 
 ![Leaky VAV Damper (60% Leak Floor)](../visualizations/zone_fault_verification/leaky_vav_comparison.png)
 *Figure 4: Shoulder week (May 5–11) comparative time-series for leaky VAV damper severities (30% vs 60%) against baseline.*
@@ -150,15 +150,15 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Description**: Radiant panel control valve fails closed in SOUTH zone. Zone heating schedule forced to 0.0, eliminating hydronic baseboard output.
 - **Target Zone**: `SOUTH` | **Severity**: `1.0`
 - **Annual Metrics**:
-  - Total Delivered Heating: **34.40 GJ** ($\Delta$: -0.27%)
+  - Total Delivered Heating: **34.40 GJ** ($\Delta$: -0.28%)
   - Central AHU Heating Coil: **4.34 GJ** | Baseboard Panels: **30.06 GJ**
-  - Total Cooling Coil: **26.72 GJ** ($\Delta$: -0.17%)
-  - Total Fan Electricity: **4.73 GJ** ($\Delta$: +0.84%)
-  - Occupied Unmet Hours: **934.0 h** ($\Delta$: +533.0 h)
-  - SOUTH Zone Hydronic Radiant Energy: **0.00 GJ** (Baseline: 1.93 GJ)
+  - Total Cooling Coil: **26.88 GJ** ($\Delta$: -0.01%)
+  - Total Fan Electricity: **4.71 GJ** ($\Delta$: +0.38%)
+  - Occupied Unmet Hours: **934.8 h** ($\Delta$: +534.2 h)
+  - SOUTH Zone Hydronic Radiant Energy: **0.00 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (SOUTH):
-  - Occupied Mean: **22.51 °C** (Min: 7.80 °C, Max: 25.32 °C)
-  - Zone Occupied Unmet Hours: **840.5 h** (Heating: 803.0 h, Cooling: 37.5 h)
+  - Occupied Mean: **22.51 °C** (Min: 7.80 °C, Max: 25.87 °C)
+  - Zone Occupied Unmet Hours: **841.5 h** (Heating: 800.0 h, Cooling: 41.5 h)
 
 ![Stuck Closed Radiant (100% Closed)](../visualizations/zone_fault_verification/stuck_closed_radiant_verification.png)
 *Figure 5: Cold winter week (January 15–21) time-series for Scenario stuck_closed_radiant_1.00 showing complete baseboard shutoff.*
@@ -167,31 +167,31 @@ To support independent zone fault injection without cross-zone crosstalk or mode
 - **Description**: Radiant valve stuck partially open in SOUTH zone. Hydronic loop decoupled and dummy OtherEquipment injects 50% rated heating power continuously.
 - **Target Zone**: `SOUTH` | **Severity**: `0.5`
 - **Annual Metrics**:
-  - Total Delivered Heating: **42.88 GJ** ($\Delta$: +24.30%)
-  - Central AHU Heating Coil: **3.95 GJ** | Baseboard Panels: **26.25 GJ**
+  - Total Delivered Heating: **42.83 GJ** ($\Delta$: +24.16%)
+  - Central AHU Heating Coil: **3.94 GJ** | Baseboard Panels: **26.20 GJ**
   - Injected Parasitic Fault Heat (`OtherEquipment`): **12.68 GJ**
-  - Total Cooling Coil: **37.43 GJ** ($\Delta$: +39.84%)
-  - Total Fan Electricity: **4.80 GJ** ($\Delta$: +2.45%)
-  - Occupied Unmet Hours: **422.0 h** ($\Delta$: +21.0 h)
-  - SOUTH Zone Hydronic Radiant Energy: **0.00 GJ** (Baseline: 1.93 GJ)
+  - Total Cooling Coil: **37.47 GJ** ($\Delta$: +39.40%)
+  - Total Fan Electricity: **4.82 GJ** ($\Delta$: +2.81%)
+  - Occupied Unmet Hours: **422.8 h** ($\Delta$: +22.2 h)
+  - SOUTH Zone Hydronic Radiant Energy: **0.00 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (SOUTH):
-  - Occupied Mean: **23.75 °C** (Min: 13.67 °C, Max: 26.60 °C)
-  - Zone Occupied Unmet Hours: **293.2 h** (Heating: 86.5 h, Cooling: 206.8 h)
+  - Occupied Mean: **23.75 °C** (Min: 13.97 °C, Max: 26.60 °C)
+  - Zone Occupied Unmet Hours: **294.0 h** (Heating: 86.0 h, Cooling: 208.0 h)
 
 ### 5.8 Scenario `stuck_open_radiant_1.00`: Stuck Open Radiant (100% Heat Injection)
 - **Description**: Radiant valve stuck fully open in SOUTH zone. Injects 100% rated heating power continuously into the space, causing major cooling reheat penalty.
 - **Target Zone**: `SOUTH` | **Severity**: `1.0`
 - **Annual Metrics**:
-  - Total Delivered Heating: **51.92 GJ** ($\Delta$: +50.49%)
-  - Central AHU Heating Coil: **3.47 GJ** | Baseboard Panels: **23.09 GJ**
+  - Total Delivered Heating: **51.93 GJ** ($\Delta$: +50.54%)
+  - Central AHU Heating Coil: **3.47 GJ** | Baseboard Panels: **23.10 GJ**
   - Injected Parasitic Fault Heat (`OtherEquipment`): **25.36 GJ**
-  - Total Cooling Coil: **46.77 GJ** ($\Delta$: +74.72%)
-  - Total Fan Electricity: **5.73 GJ** ($\Delta$: +22.19%)
-  - Occupied Unmet Hours: **1107.0 h** ($\Delta$: +706.0 h)
-  - SOUTH Zone Hydronic Radiant Energy: **0.00 GJ** (Baseline: 1.93 GJ)
+  - Total Cooling Coil: **46.76 GJ** ($\Delta$: +73.94%)
+  - Total Fan Electricity: **5.73 GJ** ($\Delta$: +22.09%)
+  - Occupied Unmet Hours: **1108.5 h** ($\Delta$: +708.0 h)
+  - SOUTH Zone Hydronic Radiant Energy: **0.00 GJ** (Baseline: 1.92 GJ)
 - **Target Zone Temperatures** (SOUTH):
   - Occupied Mean: **24.30 °C** (Min: 19.03 °C, Max: 28.13 °C)
-  - Zone Occupied Unmet Hours: **923.2 h** (Heating: 0.8 h, Cooling: 922.5 h)
+  - Zone Occupied Unmet Hours: **925.2 h** (Heating: 0.8 h, Cooling: 924.5 h)
 
 ![Stuck Open Radiant (100% Heat Injection)](../visualizations/zone_fault_verification/stuck_open_radiant_comparison.png)
 *Figure 6: Warm shoulder week (June 10–16) comparative time-series for stuck open radiant severities (50% vs 100%) in SOUTH zone.*
