@@ -10,6 +10,7 @@ __pycache__/
 output/
 idf_editor_sims/
 temp_files/
+scratch/
 **/Output/
 *.audit
 *.bnd
