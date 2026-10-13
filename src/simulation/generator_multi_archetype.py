@@ -8,6 +8,7 @@ and stratified category-safe LHS fault scenarios with 1:1 baseline matching.
 import os
 import sys
 import time
+import json
 import shutil
 import argparse
 import traceback
@@ -378,7 +379,7 @@ def generate_archetype_fault_scenarios(fault_types_csv=FAULT_CSV_PATH, seed=42) 
     return single_scenarios, dual_slices, fault_names
 
 
-def make_decoupled_scenario(desc: str, system_config: dict = None, zone_config = None) -> dict:
+def make_decoupled_scenario(desc: str, system_config: dict = None, zone_config = None, tier: str = "", slice_id: str = "") -> dict:
     """
     Constructs a decoupled scenario dictionary with discrete system_config and zone_config
     and a unified 30-feature vector across system and canonical zone fault features.
@@ -409,6 +410,8 @@ def make_decoupled_scenario(desc: str, system_config: dict = None, zone_config =
 
     return {
         "desc": desc,
+        "tier": tier,
+        "slice_id": slice_id,
         "system_config": sys_cfg,
         "zone_config": z_list,
         "config": sys_cfg,  # backward compatibility
@@ -506,46 +509,736 @@ def generate_decoupled_fault_scenarios(test_mode: bool = False, seed: int = 42):
         ]
         return {0: arch0_scenarios, 1: arch1_scenarios}
 
-    # Full combined generation logic
-    scenarios = []
-    # 1. System singles
-    single_sys, dual_slices_sys, _ = generate_archetype_fault_scenarios()
-    for s in single_sys:
-        scenarios.append(make_decoupled_scenario(s["desc"], system_config=s["config"]))
+    # Full production generation logic: delegates to decoupled tier generation functions
+    t1_a, t1_b = generate_tier1_single_system_scenarios(seed=seed)
+    t2_a, t2_b = generate_tier2_single_zone_scenarios(seed=seed)
+    t3_a, t3_b, t3_c = generate_tier3_dual_system_scenarios(seed=seed)
+    t4_a, t4_b, t4_c = generate_tier4_dual_zone_scenarios(seed=seed)
+    t5_a, t5_b, t5_c = generate_tier5_system_zone_scenarios(seed=seed)
 
-    # 2. Zone singles across 4 canonical zones
-    severities_map = {
-        'stuck_vav_damper': [0.25, 0.50, 0.75],
-        'leaky_vav_damper': [0.20, 0.40, 0.60],
-        'stuck_closed_radiant': [1.0],
-        'stuck_open_radiant': [0.30, 0.60, 0.90]
+    return {
+        "tier1_single_system": {"slice_a": t1_a, "slice_b": t1_b},
+        "tier2_single_zone": {"slice_a": t2_a, "slice_b": t2_b},
+        "tier3_dual_system": {"slice_a": t3_a, "slice_b": t3_b, "slice_c": t3_c},
+        "tier4_dual_zone": {"slice_a": t4_a, "slice_b": t4_b, "slice_c": t4_c},
+        "tier5_system_zone": {"slice_a": t5_a, "slice_b": t5_b, "slice_c": t5_c}
     }
-    for ft, sevs in severities_map.items():
-        for z in CANONICAL_ZONES:
-            for sev in sevs:
-                desc = f"zone_{ft}_{z.lower()}_sev{int(sev*100):02d}"
-                scenarios.append(make_decoupled_scenario(desc, zone_config=[{"fault_type": ft, "faulty_zone": z, "severity": sev}]))
 
-    # 3. Canonical Dual-Zone Pairings
-    for pair_idx, (z1, z2) in enumerate(CANONICAL_ZONE_PAIRS):
-        # Compatible pair 1: VAV on z1 + Radiant on z2
-        scenarios.append(make_decoupled_scenario(
-            f"zone_pair_{z1.lower()}_{z2.lower()}_vav_rad",
-            zone_config=[
-                {"fault_type": "stuck_vav_damper", "faulty_zone": z1, "severity": 0.50},
-                {"fault_type": "stuck_open_radiant", "faulty_zone": z2, "severity": 0.70}
-            ]
-        ))
-        # Compatible pair 2: Leaky VAV on z1 + Stuck Closed Radiant on z2
-        scenarios.append(make_decoupled_scenario(
-            f"zone_pair_{z1.lower()}_{z2.lower()}_leak_stuckclosed",
-            zone_config=[
-                {"fault_type": "leaky_vav_damper", "faulty_zone": z1, "severity": 0.40},
-                {"fault_type": "stuck_closed_radiant", "faulty_zone": z2, "severity": 1.0}
-            ]
-        ))
 
-    return scenarios
+# =============================================================================
+# DECOUPLED SAMPLING MATRIX: TIERS 1 TO 5 GENERATION FUNCTIONS
+# =============================================================================
+
+FAULT_OPERATIONAL_BOUNDS = {
+    # System continuous operational bounds
+    "leaky_damper": (0.10, 0.60),
+    "stuck_damper": (0.10, 0.90),
+    "high_htg_limit_tmp": (0.10, 0.90),
+    "fixed_sat": (0.10, 0.90),
+    "unocc_clg_sp_too_low": (0.10, 0.90),
+    "unocc_clg_sp_too_high": (0.10, 0.90),
+    # Zone continuous operational bounds
+    "stuck_vav_damper": (0.10, 0.95),
+    "leaky_vav_damper": (0.10, 0.60),
+    "stuck_open_radiant": (0.20, 1.00),
+}
+
+
+def _lhs_1d(n: int, low: float, high: float, seed: int = 42) -> np.ndarray:
+    """
+    1D Latin Hypercube Sampling across [low, high] using numpy.random.default_rng.
+    Guarantees exactly one sample per equiprobable interval and reproducible draws.
+    """
+    rng = np.random.default_rng(seed)
+    intervals = np.arange(n)
+    offsets = rng.uniform(0.0, 1.0, size=n)
+    samples = (intervals + offsets) / n
+    rng.shuffle(samples)
+    values = low + samples * (high - low)
+    return np.round(values, 4)
+
+
+def _lhs_2d(n: int, bounds1: tuple[float, float], bounds2: tuple[float, float], seed: int = 42) -> np.ndarray:
+    """
+    2D Latin Hypercube Sampling across bounds1 x bounds2 using numpy.random.default_rng.
+    Guarantees stratified marginals in both dimensions and reproducible draws.
+    Returns array of shape (n, 2).
+    """
+    rng = np.random.default_rng(seed)
+    intervals = np.arange(n)
+
+    offsets1 = rng.uniform(0.0, 1.0, size=n)
+    pts1 = (intervals + offsets1) / n
+    rng.shuffle(pts1)
+    v1 = bounds1[0] + pts1 * (bounds1[1] - bounds1[0])
+
+    offsets2 = rng.uniform(0.0, 1.0, size=n)
+    pts2 = (intervals + offsets2) / n
+    rng.shuffle(pts2)
+    v2 = bounds2[0] + pts2 * (bounds2[1] - bounds2[0])
+
+    return np.column_stack([np.round(v1, 4), np.round(v2, 4)])
+
+
+def generate_tier1_single_system_scenarios(seed: int = 42) -> tuple[list[dict], list[dict]]:
+    """
+    Tier 1: Single System Faults (50 scenarios).
+      - 8 discrete faults * 1 sample = 8 scenarios
+      - 6 continuous faults * 7 LHS severity levels (0.10, 0.25, 0.40, 0.50, 0.65, 0.80, 0.95) = 42 scenarios
+      - Split evenly into Slice A (25) and Slice B (25).
+    """
+    disc_faults = [
+        'clg_valve_stuck_open', 'clg_valve_stuck_closed',
+        'htg_valve_stuck_open', 'htg_valve_stuck_closed',
+        'no_eco_clg', 'manual_sat_reset',
+        'always_on', 'no_setup'
+    ]
+    cont_faults = [
+        'leaky_damper', 'stuck_damper',
+        'high_htg_limit_tmp', 'fixed_sat',
+        'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high'
+    ]
+    severity_levels = [0.10, 0.25, 0.40, 0.50, 0.65, 0.80, 0.95]
+
+    slice_a = []
+    slice_b = []
+
+    # 8 discrete: 4 to Slice A, 4 to Slice B
+    for i, dfault in enumerate(disc_faults):
+        slice_id = "Slice A" if (i % 2 == 0) else "Slice B"
+        sc = make_decoupled_scenario(
+            desc=f"tier1_single_{dfault}",
+            system_config={dfault: 1.0},
+            tier="Tier 1: Single System",
+            slice_id=slice_id
+        )
+        if i % 2 == 0:
+            slice_a.append(sc)
+        else:
+            slice_b.append(sc)
+
+    # 42 continuous: 21 to Slice A, 21 to Slice B
+    for f_idx, cfault in enumerate(cont_faults):
+        even_first = (f_idx < 3)
+        for s_idx, sev in enumerate(severity_levels):
+            if even_first:
+                slice_id = "Slice A" if (s_idx in [0, 2, 4, 6]) else "Slice B"
+            else:
+                slice_id = "Slice A" if (s_idx in [1, 3, 5]) else "Slice B"
+
+            sc = make_decoupled_scenario(
+                desc=f"tier1_single_{cfault}_sev{int(sev*100):02d}",
+                system_config={cfault: sev},
+                tier="Tier 1: Single System",
+                slice_id=slice_id
+            )
+            if slice_id == "Slice A":
+                slice_a.append(sc)
+            else:
+                slice_b.append(sc)
+
+    assert len(slice_a) == 25 and len(slice_b) == 25
+    return slice_a, slice_b
+
+
+def generate_tier2_single_zone_scenarios(seed: int = 42) -> tuple[list[dict], list[dict]]:
+    """
+    Tier 2: Single Zone Faults (30 scenarios).
+      - 1 discrete fault (stuck_closed_radiant) * 4 canonical zones = 4 scenarios (2 to Slice A, 2 to Slice B)
+      - 3 continuous faults sampled via 1D LHS:
+          stuck_vav_damper: 10 LHS draws across [0.10, 0.95] distributed across canonical zones (5 to Slice A, 5 to Slice B)
+          leaky_vav_damper: 8 LHS draws across [0.10, 0.60] distributed across canonical zones (4 to Slice A, 4 to Slice B)
+          stuck_open_radiant: 8 LHS draws across [0.20, 1.00] distributed across perimeter zones (4 to Slice A, 4 to Slice B)
+      - Split evenly into Slice A (15) and Slice B (15).
+    """
+    slice_a = []
+    slice_b = []
+
+    # 1. Discrete: stuck_closed_radiant (4 canonical zones) -> 2 to Slice A, 2 to Slice B
+    for z_idx, z in enumerate(CANONICAL_ZONES):
+        slice_id = "Slice A" if (z_idx in [0, 2]) else "Slice B"
+        sc = make_decoupled_scenario(
+            desc=f"tier2_zone_stuck_closed_radiant_{z.lower()}",
+            zone_config=[{"fault_type": "stuck_closed_radiant", "faulty_zone": z, "severity": 1.0}],
+            tier="Tier 2: Single Zone",
+            slice_id=slice_id
+        )
+        if slice_id == "Slice A":
+            slice_a.append(sc)
+        else:
+            slice_b.append(sc)
+
+    # 2. Continuous: stuck_vav_damper (10 LHS draws across [0.10, 0.95]) -> 5 to Slice A, 5 to Slice B
+    vav_draws = _lhs_1d(10, low=0.10, high=0.95, seed=seed + 101)
+    vav_zones = ['CORE', 'SOUTH', 'NORTH', 'EAST', 'EAST', 'NORTH', 'SOUTH', 'CORE', 'CORE', 'SOUTH']
+    for i in range(10):
+        slice_id = "Slice A" if (i % 2 == 0) else "Slice B"
+        sev = float(vav_draws[i])
+        z = vav_zones[i]
+        sc = make_decoupled_scenario(
+            desc=f"tier2_zone_stuck_vav_damper_{z.lower()}_sev{int(round(sev*100)):02d}",
+            zone_config=[{"fault_type": "stuck_vav_damper", "faulty_zone": z, "severity": sev}],
+            tier="Tier 2: Single Zone",
+            slice_id=slice_id
+        )
+        if slice_id == "Slice A":
+            slice_a.append(sc)
+        else:
+            slice_b.append(sc)
+
+    # 3. Continuous: leaky_vav_damper (8 LHS draws across [0.10, 0.60]) -> 4 to Slice A, 4 to Slice B
+    leak_draws = _lhs_1d(8, low=0.10, high=0.60, seed=seed + 102)
+    leak_zones = ['CORE', 'SOUTH', 'NORTH', 'EAST', 'EAST', 'NORTH', 'SOUTH', 'CORE']
+    for i in range(8):
+        slice_id = "Slice A" if (i % 2 == 0) else "Slice B"
+        sev = float(leak_draws[i])
+        z = leak_zones[i]
+        sc = make_decoupled_scenario(
+            desc=f"tier2_zone_leaky_vav_damper_{z.lower()}_sev{int(round(sev*100)):02d}",
+            zone_config=[{"fault_type": "leaky_vav_damper", "faulty_zone": z, "severity": sev}],
+            tier="Tier 2: Single Zone",
+            slice_id=slice_id
+        )
+        if slice_id == "Slice A":
+            slice_a.append(sc)
+        else:
+            slice_b.append(sc)
+
+    # 4. Continuous: stuck_open_radiant (8 LHS draws across [0.20, 1.00] across perimeter zones) -> 4 to Slice A, 4 to Slice B
+    rad_draws = _lhs_1d(8, low=0.20, high=1.00, seed=seed + 103)
+    rad_zones = ['SOUTH', 'NORTH', 'EAST', 'SOUTH', 'NORTH', 'EAST', 'SOUTH', 'NORTH']
+    for i in range(8):
+        slice_id = "Slice A" if (i % 2 == 0) else "Slice B"
+        sev = float(rad_draws[i])
+        z = rad_zones[i]
+        sc = make_decoupled_scenario(
+            desc=f"tier2_zone_stuck_open_radiant_{z.lower()}_sev{int(round(sev*100)):02d}",
+            zone_config=[{"fault_type": "stuck_open_radiant", "faulty_zone": z, "severity": sev}],
+            tier="Tier 2: Single Zone",
+            slice_id=slice_id
+        )
+        if slice_id == "Slice A":
+            slice_a.append(sc)
+        else:
+            slice_b.append(sc)
+
+    assert len(slice_a) == 15 and len(slice_b) == 15
+    return slice_a, slice_b
+
+
+def generate_tier3_dual_system_scenarios(fault_types_csv=FAULT_CSV_PATH, seed: int = 42) -> tuple[list[dict], list[dict], list[dict]]:
+    """
+    Tier 3: Dual System Faults (216 scenarios across 80 category-safe pairs).
+      - 13 Continuous-Continuous pairs * 6 LHS samples = 78 (26 to A, 26 to B, 26 to C)
+      - 42 Discrete-Continuous pairs: 21 pairs * 3 samples + 21 pairs * 2 samples = 105 (35 to A, 35 to B, 35 to C)
+      - 25 Discrete-Discrete pairs: 8 pairs * 2 samples + 17 pairs * 1 sample = 33 (11 to A, 11 to B, 11 to C)
+      Total: 78 + 105 + 33 = 216 scenarios (72 to A, 72 to B, 72 to C).
+    """
+    df = pd.read_csv(fault_types_csv)
+    df.columns = [c.strip() for c in df.columns]
+    if 'scope' in df.columns:
+        df = df[df['scope'].astype(str).str.strip().str.lower() == 'system'].copy()
+    df['is_continuous'] = df['is_continuous'].astype(str).str.lower().isin(['true', '1', 't', 'y'])
+    faults = df.to_dict('records')
+
+    slice_a = []
+    slice_b = []
+    slice_c = []
+
+    cont_cont_pairs = []
+    disc_cont_pairs = []
+    disc_disc_pairs = []
+
+    for pair in itertools.combinations(faults, 2):
+        f1, f2 = pair
+        if f1['category'] == f2['category']:
+            continue
+        is_c1, is_c2 = f1['is_continuous'], f2['is_continuous']
+        if is_c1 and is_c2:
+            cont_cont_pairs.append((f1, f2))
+        elif not is_c1 and not is_c2:
+            disc_disc_pairs.append((f1, f2))
+        else:
+            disc_cont_pairs.append((f1, f2))
+
+    # 1. Cont-Cont pairs (13 pairs * 6 samples = 78: 26 to each slice)
+    for p_idx, (f1, f2) in enumerate(cont_cont_pairs):
+        n1, n2 = f1['fault_name'], f2['fault_name']
+        sampler = qmc.LatinHypercube(d=2, seed=seed + p_idx * 17)
+        samples = sampler.random(n=6)
+        for s_idx, s in enumerate(samples):
+            v1 = float(np.round(0.10 + s[0] * 0.85, 4))
+            v2 = float(np.round(0.10 + s[1] * 0.85, 4))
+            slice_id = "Slice A" if s_idx < 2 else ("Slice B" if s_idx < 4 else "Slice C")
+            sc = make_decoupled_scenario(
+                desc=f"tier3_dual_{n1}_{n2}_s{s_idx}",
+                system_config={n1: v1, n2: v2},
+                tier="Tier 3: Dual System",
+                slice_id=slice_id
+            )
+            if slice_id == "Slice A":
+                slice_a.append(sc)
+            elif slice_id == "Slice B":
+                slice_b.append(sc)
+            else:
+                slice_c.append(sc)
+
+    # 2. Disc-Cont pairs (42 pairs -> 21 get 3 samples, 21 get 2 samples = 105: 35 to each slice)
+    for p_idx, (f1, f2) in enumerate(disc_cont_pairs):
+        cont_f = f1 if f1['is_continuous'] else f2
+        disc_f = f2 if f1['is_continuous'] else f1
+        nc, nd = cont_f['fault_name'], disc_f['fault_name']
+
+        if p_idx < 21:
+            sampler = qmc.LatinHypercube(d=1, seed=seed + p_idx * 23)
+            samples = sampler.random(n=3).flatten()
+            for s_idx, s in enumerate(samples):
+                vc = float(np.round(0.10 + s * 0.85, 4))
+                slice_id = "Slice A" if s_idx == 0 else ("Slice B" if s_idx == 1 else "Slice C")
+                sc = make_decoupled_scenario(
+                    desc=f"tier3_dual_{nd}_{nc}_s{s_idx}",
+                    system_config={nd: 1.0, nc: vc},
+                    tier="Tier 3: Dual System",
+                    slice_id=slice_id
+                )
+                if slice_id == "Slice A":
+                    slice_a.append(sc)
+                elif slice_id == "Slice B":
+                    slice_b.append(sc)
+                else:
+                    slice_c.append(sc)
+        else:
+            sub_idx = p_idx - 21
+            sampler = qmc.LatinHypercube(d=1, seed=seed + p_idx * 29)
+            samples = sampler.random(n=2).flatten()
+            s0_slice = "Slice A" if sub_idx < 7 else ("Slice B" if sub_idx < 14 else "Slice C")
+            s1_slice = "Slice B" if sub_idx < 7 else ("Slice C" if sub_idx < 14 else "Slice A")
+            sc0 = make_decoupled_scenario(
+                desc=f"tier3_dual_{nd}_{nc}_s0",
+                system_config={nd: 1.0, nc: float(np.round(0.10 + samples[0] * 0.85, 4))},
+                tier="Tier 3: Dual System",
+                slice_id=s0_slice
+            )
+            sc1 = make_decoupled_scenario(
+                desc=f"tier3_dual_{nd}_{nc}_s1",
+                system_config={nd: 1.0, nc: float(np.round(0.10 + samples[1] * 0.85, 4))},
+                tier="Tier 3: Dual System",
+                slice_id=s1_slice
+            )
+            if s0_slice == "Slice A":
+                slice_a.append(sc0)
+            elif s0_slice == "Slice B":
+                slice_b.append(sc0)
+            else:
+                slice_c.append(sc0)
+
+            if s1_slice == "Slice A":
+                slice_a.append(sc1)
+            elif s1_slice == "Slice B":
+                slice_b.append(sc1)
+            else:
+                slice_c.append(sc1)
+
+    # 3. Disc-Disc pairs (25 pairs -> 8 duplicate = 33: 11 to each slice)
+    disc_disc_scenarios = []
+    for p_idx, (f1, f2) in enumerate(disc_disc_pairs):
+        n1, n2 = f1['fault_name'], f2['fault_name']
+        disc_disc_scenarios.append(make_decoupled_scenario(
+            desc=f"tier3_dual_{n1}_{n2}",
+            system_config={n1: 1.0, n2: 1.0},
+            tier="Tier 3: Dual System"
+        ))
+        if p_idx < 8:
+            disc_disc_scenarios.append(make_decoupled_scenario(
+                desc=f"tier3_dual_{n1}_{n2}_rep",
+                system_config={n1: 1.0, n2: 1.0},
+                tier="Tier 3: Dual System"
+            ))
+
+    for i, sc in enumerate(disc_disc_scenarios):
+        slice_id = "Slice A" if (i % 3 == 0) else ("Slice B" if (i % 3 == 1) else "Slice C")
+        sc["slice_id"] = slice_id
+        if slice_id == "Slice A":
+            slice_a.append(sc)
+        elif slice_id == "Slice B":
+            slice_b.append(sc)
+        else:
+            slice_c.append(sc)
+
+    assert len(slice_a) == 72 and len(slice_b) == 72 and len(slice_c) == 72
+    return slice_a, slice_b, slice_c
+
+
+def generate_tier4_dual_zone_scenarios(seed: int = 42) -> tuple[list[dict], list[dict], list[dict]]:
+    """
+    Tier 4: Dual Zone Faults (120 scenarios).
+      - 10 cross-terminal interaction pairs across the 3 canonical zone pairs = 30 configurations.
+      - 4 joint LHS severity draws per configuration using 2D LHS (or 1D LHS / discrete 1.0) = 120 scenarios.
+      - Split evenly into Slice A (40), Slice B (40), and Slice C (40).
+    """
+    cross_terminal_pairs = [
+        ('stuck_vav_damper', 'stuck_vav_damper'),
+        ('stuck_vav_damper', 'leaky_vav_damper'),
+        ('stuck_vav_damper', 'stuck_closed_radiant'),
+        ('stuck_vav_damper', 'stuck_open_radiant'),
+        ('leaky_vav_damper', 'leaky_vav_damper'),
+        ('leaky_vav_damper', 'stuck_closed_radiant'),
+        ('leaky_vav_damper', 'stuck_open_radiant'),
+        ('stuck_closed_radiant', 'stuck_closed_radiant'),
+        ('stuck_closed_radiant', 'stuck_open_radiant'),
+        ('stuck_open_radiant', 'stuck_open_radiant')
+    ]
+
+    all_configurations = []
+    for (t1, t2) in cross_terminal_pairs:
+        for (z1, z2) in CANONICAL_ZONE_PAIRS:
+            all_configurations.append((t1, t2, z1, z2))
+
+    slice_a = []
+    slice_b = []
+    slice_c = []
+
+    for cfg_idx, (t1, t2, z1, z2) in enumerate(all_configurations):
+        is_c1 = t1 in FAULT_OPERATIONAL_BOUNDS
+        is_c2 = t2 in FAULT_OPERATIONAL_BOUNDS
+        cfg_seed = seed + cfg_idx * 43
+
+        if is_c1 and is_c2:
+            draws = _lhs_2d(4, FAULT_OPERATIONAL_BOUNDS[t1], FAULT_OPERATIONAL_BOUNDS[t2], seed=cfg_seed)
+            v1_list = draws[:, 0]
+            v2_list = draws[:, 1]
+        elif is_c1 and not is_c2:
+            v1_list = _lhs_1d(4, FAULT_OPERATIONAL_BOUNDS[t1][0], FAULT_OPERATIONAL_BOUNDS[t1][1], seed=cfg_seed)
+            v2_list = [1.0] * 4
+        elif not is_c1 and is_c2:
+            v1_list = [1.0] * 4
+            v2_list = _lhs_1d(4, FAULT_OPERATIONAL_BOUNDS[t2][0], FAULT_OPERATIONAL_BOUNDS[t2][1], seed=cfg_seed)
+        else:
+            v1_list = [1.0] * 4
+            v2_list = [1.0] * 4
+
+        for draw_idx in range(4):
+            v1 = float(v1_list[draw_idx])
+            v2 = float(v2_list[draw_idx])
+            desc = f"tier4_zone_{t1}_{z1.lower()}_{t2}_{z2.lower()}_d{draw_idx}"
+
+            slice_num = (cfg_idx + draw_idx) % 3
+            slice_id = ["Slice A", "Slice B", "Slice C"][slice_num]
+
+            sc = make_decoupled_scenario(
+                desc=desc,
+                zone_config=[
+                    {"fault_type": t1, "faulty_zone": z1, "severity": v1},
+                    {"fault_type": t2, "faulty_zone": z2, "severity": v2}
+                ],
+                tier="Tier 4: Dual Zone",
+                slice_id=slice_id
+            )
+            if slice_id == "Slice A":
+                slice_a.append(sc)
+            elif slice_id == "Slice B":
+                slice_b.append(sc)
+            else:
+                slice_c.append(sc)
+
+    assert len(slice_a) == 40 and len(slice_b) == 40 and len(slice_c) == 40
+    return slice_a, slice_b, slice_c
+
+
+def generate_tier5_system_zone_scenarios(seed: int = 42) -> tuple[list[dict], list[dict], list[dict]]:
+    """
+    Tier 5: System-Zone Cross-Domain Interactions (720 scenarios).
+      - Airflow coupling (Central Damper/SAT * Zone VAV): 240 scenarios (80 per slice).
+      - Thermal coupling (Coil valves * Radiant panels): 288 scenarios (96 per slice).
+      - Supervisory/Schedule coupling (Unoccupied/Always-On * VAV/Radiant leaks): 192 scenarios (64 per slice).
+      Continuous fault severities sampled via 1D/2D LHS across physical operational ranges.
+      Total: 720 scenarios (240 to Slice A, 240 to Slice B, 240 to Slice C).
+    """
+    slice_a = []
+    slice_b = []
+    slice_c = []
+
+    # 5A. Airflow Coupling (240 scenarios: 80 per slice)
+    airflow_central = ['leaky_damper', 'stuck_damper', 'no_eco_clg', 'manual_sat_reset', 'fixed_sat']
+    airflow_zone_types = ['stuck_vav_damper', 'leaky_vav_damper']
+    airflow_pairs = [
+        (cf, zf, z)
+        for cf in airflow_central
+        for zf in airflow_zone_types
+        for z in CANONICAL_ZONES
+    ]
+    for p_idx, (cf, zf, z) in enumerate(airflow_pairs):
+        is_cf_cont = cf in FAULT_OPERATIONAL_BOUNDS
+        is_zf_cont = zf in FAULT_OPERATIONAL_BOUNDS
+        pair_seed = seed + 5000 + p_idx * 17
+
+        if is_cf_cont and is_zf_cont:
+            draws = _lhs_2d(6, FAULT_OPERATIONAL_BOUNDS[cf], FAULT_OPERATIONAL_BOUNDS[zf], seed=pair_seed)
+            v_sys_list = draws[:, 0]
+            v_zone_list = draws[:, 1]
+        elif is_cf_cont and not is_zf_cont:
+            v_sys_list = _lhs_1d(6, FAULT_OPERATIONAL_BOUNDS[cf][0], FAULT_OPERATIONAL_BOUNDS[cf][1], seed=pair_seed)
+            v_zone_list = [1.0] * 6
+        elif not is_cf_cont and is_zf_cont:
+            v_sys_list = [1.0] * 6
+            v_zone_list = _lhs_1d(6, FAULT_OPERATIONAL_BOUNDS[zf][0], FAULT_OPERATIONAL_BOUNDS[zf][1], seed=pair_seed)
+        else:
+            v_sys_list = [1.0] * 6
+            v_zone_list = [1.0] * 6
+
+        for draw in range(6):
+            v_sys = float(v_sys_list[draw])
+            v_zone = float(v_zone_list[draw])
+            slice_id = "Slice A" if draw < 2 else ("Slice B" if draw < 4 else "Slice C")
+            desc = f"tier5_airflow_{cf}_{zf}_{z.lower()}_d{draw}"
+            sc = make_decoupled_scenario(
+                desc=desc,
+                system_config={cf: v_sys},
+                zone_config=[{"fault_type": zf, "faulty_zone": z, "severity": v_zone}],
+                tier="Tier 5: System-Zone Interaction",
+                slice_id=slice_id
+            )
+            if slice_id == "Slice A":
+                slice_a.append(sc)
+            elif slice_id == "Slice B":
+                slice_b.append(sc)
+            else:
+                slice_c.append(sc)
+
+    # 5B. Thermal Coupling (288 scenarios: 96 per slice)
+    thermal_central = [
+        'clg_valve_stuck_open', 'clg_valve_stuck_closed',
+        'htg_valve_stuck_open', 'htg_valve_stuck_closed',
+        'high_htg_limit_tmp', 'fixed_sat'
+    ]
+    thermal_zone_types = ['stuck_closed_radiant', 'stuck_open_radiant']
+    thermal_pairs = [
+        (cf, zf, z)
+        for cf in thermal_central
+        for zf in thermal_zone_types
+        for z in CANONICAL_ZONES
+    ]
+    for p_idx, (cf, zf, z) in enumerate(thermal_pairs):
+        is_cf_cont = cf in FAULT_OPERATIONAL_BOUNDS
+        is_zf_cont = zf in FAULT_OPERATIONAL_BOUNDS
+        pair_seed = seed + 6000 + p_idx * 17
+
+        if is_cf_cont and is_zf_cont:
+            draws = _lhs_2d(6, FAULT_OPERATIONAL_BOUNDS[cf], FAULT_OPERATIONAL_BOUNDS[zf], seed=pair_seed)
+            v_sys_list = draws[:, 0]
+            v_zone_list = draws[:, 1]
+        elif is_cf_cont and not is_zf_cont:
+            v_sys_list = _lhs_1d(6, FAULT_OPERATIONAL_BOUNDS[cf][0], FAULT_OPERATIONAL_BOUNDS[cf][1], seed=pair_seed)
+            v_zone_list = [1.0] * 6
+        elif not is_cf_cont and is_zf_cont:
+            v_sys_list = [1.0] * 6
+            v_zone_list = _lhs_1d(6, FAULT_OPERATIONAL_BOUNDS[zf][0], FAULT_OPERATIONAL_BOUNDS[zf][1], seed=pair_seed)
+        else:
+            v_sys_list = [1.0] * 6
+            v_zone_list = [1.0] * 6
+
+        for draw in range(6):
+            v_sys = float(v_sys_list[draw])
+            v_zone = float(v_zone_list[draw])
+            slice_id = "Slice A" if draw < 2 else ("Slice B" if draw < 4 else "Slice C")
+            desc = f"tier5_thermal_{cf}_{zf}_{z.lower()}_d{draw}"
+            sc = make_decoupled_scenario(
+                desc=desc,
+                system_config={cf: v_sys},
+                zone_config=[{"fault_type": zf, "faulty_zone": z, "severity": v_zone}],
+                tier="Tier 5: System-Zone Interaction",
+                slice_id=slice_id
+            )
+            if slice_id == "Slice A":
+                slice_a.append(sc)
+            elif slice_id == "Slice B":
+                slice_b.append(sc)
+            else:
+                slice_c.append(sc)
+
+    # 5C. Supervisory/Schedule Coupling (192 scenarios: 64 per slice)
+    sched_central = ['always_on', 'no_setup', 'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high']
+    sched_zone_types = ['leaky_vav_damper', 'stuck_open_radiant']
+    sched_pairs = [
+        (cf, zf, z)
+        for cf in sched_central
+        for zf in sched_zone_types
+        for z in CANONICAL_ZONES
+    ]
+    for p_idx, (cf, zf, z) in enumerate(sched_pairs):
+        is_cf_cont = cf in FAULT_OPERATIONAL_BOUNDS
+        is_zf_cont = zf in FAULT_OPERATIONAL_BOUNDS
+        pair_seed = seed + 7000 + p_idx * 17
+
+        if is_cf_cont and is_zf_cont:
+            draws = _lhs_2d(6, FAULT_OPERATIONAL_BOUNDS[cf], FAULT_OPERATIONAL_BOUNDS[zf], seed=pair_seed)
+            v_sys_list = draws[:, 0]
+            v_zone_list = draws[:, 1]
+        elif is_cf_cont and not is_zf_cont:
+            v_sys_list = _lhs_1d(6, FAULT_OPERATIONAL_BOUNDS[cf][0], FAULT_OPERATIONAL_BOUNDS[cf][1], seed=pair_seed)
+            v_zone_list = [1.0] * 6
+        elif not is_cf_cont and is_zf_cont:
+            v_sys_list = [1.0] * 6
+            v_zone_list = _lhs_1d(6, FAULT_OPERATIONAL_BOUNDS[zf][0], FAULT_OPERATIONAL_BOUNDS[zf][1], seed=pair_seed)
+        else:
+            v_sys_list = [1.0] * 6
+            v_zone_list = [1.0] * 6
+
+        for draw in range(6):
+            v_sys = float(v_sys_list[draw])
+            v_zone = float(v_zone_list[draw])
+            slice_id = "Slice A" if draw < 2 else ("Slice B" if draw < 4 else "Slice C")
+            desc = f"tier5_sched_{cf}_{zf}_{z.lower()}_d{draw}"
+            sc = make_decoupled_scenario(
+                desc=desc,
+                system_config={cf: v_sys},
+                zone_config=[{"fault_type": zf, "faulty_zone": z, "severity": v_zone}],
+                tier="Tier 5: System-Zone Interaction",
+                slice_id=slice_id
+            )
+            if slice_id == "Slice A":
+                slice_a.append(sc)
+            elif slice_id == "Slice B":
+                slice_b.append(sc)
+            else:
+                slice_c.append(sc)
+
+    assert len(slice_a) == 240 and len(slice_b) == 240 and len(slice_c) == 240
+    return slice_a, slice_b, slice_c
+
+
+def generate_12k_simulation_matrix(archetypes=None, base_idf_path=BASE_IDF_PATH, output_root=OUTPUT_ROOT, seed: int = 42) -> tuple[list[tuple], list[dict]]:
+    """
+    Constructs the finalized 12,180 multi-tier decoupled simulation matrix across 30 archetypes.
+    Returns:
+      (tasks, manifest_records)
+      - tasks: list of 12,180 process-isolated worker tuples for multiprocessing execution
+      - manifest_records: list of 12,180 comprehensive scenario records for CSV/JSON manifest export
+    """
+    if archetypes is None:
+        archetypes = generate_archetype_manifest(num_archetypes=30, seed=seed)
+
+    t1_a, t1_b = generate_tier1_single_system_scenarios(seed=seed)
+    t2_a, t2_b = generate_tier2_single_zone_scenarios(seed=seed)
+    t3_slices = list(generate_tier3_dual_system_scenarios(seed=seed))
+    t4_slices = list(generate_tier4_dual_zone_scenarios(seed=seed))
+    t5_slices = list(generate_tier5_system_zone_scenarios(seed=seed))
+
+    tasks = []
+    manifest_records = []
+
+    for arch_idx, arch in enumerate(archetypes):
+        arch_id = arch["archetype_id"]
+        arch_scenarios = []
+
+        # Tier 0: Matched Baseline (1 scenario)
+        b_sc = make_decoupled_scenario("baseline", tier="Tier 0: Baseline", slice_id="Baseline")
+        arch_scenarios.append(("Tier 0: Baseline", "Baseline", b_sc))
+
+        # Tier 1: Single System (2-slice: A for 0..14, B for 15..29)
+        t1_slice_name = "Slice A" if arch_idx < 15 else "Slice B"
+        t1_scs = t1_a if arch_idx < 15 else t1_b
+        for sc in t1_scs:
+            arch_scenarios.append(("Tier 1: Single System", t1_slice_name, sc))
+
+        # Tier 2: Single Zone (2-slice: A for 0..14, B for 15..29)
+        t2_slice_name = "Slice A" if arch_idx < 15 else "Slice B"
+        t2_scs = t2_a if arch_idx < 15 else t2_b
+        for sc in t2_scs:
+            arch_scenarios.append(("Tier 2: Single Zone", t2_slice_name, sc))
+
+        # Tier 3: Dual System (3-slice round-robin: arch_idx % 3)
+        t3_slice_name = f"Slice {chr(65 + arch_idx % 3)}"
+        for sc in t3_slices[arch_idx % 3]:
+            arch_scenarios.append(("Tier 3: Dual System", t3_slice_name, sc))
+
+        # Tier 4: Dual Zone (3-slice round-robin: arch_idx % 3)
+        t4_slice_name = f"Slice {chr(65 + arch_idx % 3)}"
+        for sc in t4_slices[arch_idx % 3]:
+            arch_scenarios.append(("Tier 4: Dual Zone", t4_slice_name, sc))
+
+        # Tier 5: System-Zone Interaction (3-slice round-robin: arch_idx % 3)
+        t5_slice_name = f"Slice {chr(65 + arch_idx % 3)}"
+        for sc in t5_slices[arch_idx % 3]:
+            arch_scenarios.append(("Tier 5: System-Zone Interaction", t5_slice_name, sc))
+
+        for run_idx, (tier_name, slice_id, sc) in enumerate(arch_scenarios):
+            if sc["desc"] == "baseline":
+                run_id = f"{arch_id}_run_0000_baseline"
+            else:
+                run_id = f"{arch_id}_run_{run_idx:04d}_{sc['desc']}"
+
+            # Multiprocessing task tuple
+            tasks.append((run_id, arch, sc, base_idf_path, output_root))
+
+            # Manifest record
+            rec = {
+                "run_id": run_id,
+                "archetype_id": arch_id,
+                "tier": tier_name,
+                "slice_id": slice_id,
+                "scenario_type": sc["desc"],
+                "system_config": json.dumps(sc["system_config"]),
+                "zone_config": json.dumps(sc["zone_config"]),
+                "vintage_tier": arch.get("vintage_tier"),
+                "vintage_name": arch.get("vintage_name"),
+                "epw_filename": arch.get("epw_filename"),
+                "aspect_ratio_name": arch.get("aspect_ratio_name"),
+                "aspect_ratio": arch.get("aspect_ratio"),
+                "floor_area_m2": arch.get("floor_area_m2"),
+                "wwr": arch.get("wwr"),
+                "occ_hours": arch.get("occ_hours"),
+                "hdd18": arch.get("hdd18"),
+                "cdd10": arch.get("cdd10"),
+                **sc["features"]
+            }
+            manifest_records.append(rec)
+
+    return tasks, manifest_records
+
+
+def export_12k_manifest(output_csv: str = None, seed: int = 42) -> tuple[pd.DataFrame, dict]:
+    """
+    Exports the finalized 12,180 simulation matrix to data/manifests/manifest_system_zone_12k.csv (and .json).
+    Returns (DataFrame, summary_dict).
+    """
+    if output_csv is None:
+        manifest_dir = os.path.join(DATA_DIR, "manifests")
+        os.makedirs(manifest_dir, exist_ok=True)
+        output_csv = os.path.join(manifest_dir, "manifest_system_zone_12k.csv")
+    else:
+        os.makedirs(os.path.dirname(os.path.abspath(output_csv)), exist_ok=True)
+
+    _, records = generate_12k_simulation_matrix(seed=seed)
+    df = pd.DataFrame(records)
+    df.to_csv(output_csv, index=False)
+
+    json_path = output_csv.replace(".csv", ".json")
+    df.to_json(json_path, orient="records", indent=2)
+
+    tier_summary = df["tier"].value_counts().to_dict()
+    summary = {
+        "total_simulations": len(df),
+        "total_archetypes": df["archetype_id"].nunique(),
+        "runs_per_archetype": int(len(df) / df["archetype_id"].nunique()),
+        "output_csv": output_csv,
+        "output_json": json_path,
+        "tier_breakdown": tier_summary
+    }
+
+    print("=" * 70)
+    print("FIA DECOUPLED MATRIX MANIFEST EXPORT COMPLETED")
+    print("=" * 70)
+    print(f"Target File (CSV) : {output_csv}")
+    print(f"Target File (JSON): {json_path}")
+    print(f"Total Rows        : {len(df)}")
+    print(f"Runs Per Baseline : {summary['runs_per_archetype']}")
+    print("\nPer-Category Simulation Breakdown:")
+    for tier_name, cnt in tier_summary.items():
+        print(f"  {tier_name:32s}: {cnt:6d} runs ({cnt/30:5.1f} runs/baseline)")
+    print("=" * 70)
+
+    return df, summary
 
 
 def worker_run_archetype_simulation(task_tuple) -> dict:
@@ -648,6 +1341,8 @@ def worker_run_archetype_simulation(task_tuple) -> dict:
         "run_id": run_id,
         "archetype_id": archetype["archetype_id"],
         "vintage_tier": archetype.get("vintage_tier"),
+        "tier": scenario.get("tier", ""),
+        "slice_id": scenario.get("slice_id", ""),
         "scenario_type": scenario["desc"],
         "epw_filename": archetype["epw_filename"],
         "aspect_ratio_name": archetype.get("aspect_ratio_name", "base_15x15"),
@@ -1085,21 +1780,24 @@ def run_decoupled_batch_simulation(
                     run_id = f"{arch['archetype_id']}_run_{idx:04d}_{sc['desc']}"
                 tasks.append((run_id, arch, sc, BASE_IDF_PATH, OUTPUT_ROOT))
     else:
-        sc_list = generate_decoupled_fault_scenarios(test_mode=False)
-        for arch_idx, arch in enumerate(archetypes):
-            b_sc = make_decoupled_scenario("baseline")
-            b_run_id = f"{arch['archetype_id']}_run_0000_baseline"
-            tasks.append((b_run_id, arch, b_sc, BASE_IDF_PATH, OUTPUT_ROOT))
-            for idx, sc in enumerate(sc_list):
-                run_id = f"{arch['archetype_id']}_run_{idx+1:04d}_{sc['desc']}"
-                tasks.append((run_id, arch, sc, BASE_IDF_PATH, OUTPUT_ROOT))
+        print("  -> Generating full 12,180-run decoupled matrix (Tiers 0-5 across 30 archetypes)...")
+        tasks, manifest_records = generate_12k_simulation_matrix(
+            archetypes=archetypes, base_idf_path=BASE_IDF_PATH, output_root=OUTPUT_ROOT, seed=42
+        )
+        manifest_path = os.path.join(DATA_DIR, "manifests", "manifest_system_zone_12k.csv")
+        if not os.path.exists(manifest_path):
+            os.makedirs(os.path.join(DATA_DIR, "manifests"), exist_ok=True)
+            man_df = pd.DataFrame(manifest_records)
+            man_df.to_csv(manifest_path, index=False)
+            man_df.to_json(manifest_path.replace(".csv", ".json"), orient="records", indent=2)
+            print(f"  -> Exported master manifest checkpoint: {manifest_path}")
 
     total_sims = len(tasks)
     print(f"\nTotal simulations queued: {total_sims} across {len(archetypes)} archetypes.\n")
 
     # Column ordering specification
     meta_cols = [
-        "run_id", "archetype_id", "vintage_tier", "scenario_type", "epw_filename",
+        "run_id", "archetype_id", "vintage_tier", "tier", "slice_id", "scenario_type", "epw_filename",
         "aspect_ratio_name", "aspect_ratio_h", "aspect_ratio_v", "aspect_ratio", "floor_area_m2",
         "r_val_wall", "r_val_roof", "u_val_win", "shgc_win",
         "wwr", "occ_hours", "hdd18", "cdd10"

@@ -34,6 +34,18 @@ DEFAULT_PLOTS_DIR = os.path.join('visualizations', f"{TODAY_STR}_prob_srgts")
 # -----------------------------------------------------------------------------
 # Transferable feature matrix X (Facility Manager Information Gap)
 # Dimensionless and macro-scale features that transfer across diverse buildings
+# 16 Canonical zone-level fault features explicitly encoding zone type and orientation
+ZONE_FAULT_COLS = [
+    # Interior Core zone terminal faults
+    'stuck_vav_damper_core', 'leaky_vav_damper_core', 'stuck_closed_radiant_core', 'stuck_open_radiant_core',
+    # Perimeter South zone terminal faults
+    'stuck_vav_damper_south', 'leaky_vav_damper_south', 'stuck_closed_radiant_south', 'stuck_open_radiant_south',
+    # Perimeter North zone terminal faults
+    'stuck_vav_damper_north', 'leaky_vav_damper_north', 'stuck_closed_radiant_north', 'stuck_open_radiant_north',
+    # Perimeter East zone terminal faults
+    'stuck_vav_damper_east', 'leaky_vav_damper_east', 'stuck_closed_radiant_east', 'stuck_open_radiant_east'
+]
+
 TRANSFERABLE_FEATURE_COLS = [
     # Climate metrics
     'hdd18', 'cdd10',
@@ -45,7 +57,9 @@ TRANSFERABLE_FEATURE_COLS = [
     'leaky_damper', 'stuck_damper', 'clg_valve_stuck_open', 'clg_valve_stuck_closed',
     'htg_valve_stuck_open', 'htg_valve_stuck_closed', 'no_eco_clg', 'high_htg_limit_tmp',
     'manual_sat_reset', 'fixed_sat', 'always_on', 'no_setup',
-    'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high'
+    'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high',
+    # 16 Canonical zone-level fault features
+    *ZONE_FAULT_COLS
 ]
 
 # Omitted features Z (epistemic background variance; strictly withheld from X)
@@ -85,7 +99,7 @@ QUANTILES_90 = {
 }
 
 
-# Mapping of 14 faults to high-level fault diagnostic categories
+# Mapping of faults to high-level fault diagnostic categories
 FAULT_CATEGORY_MAP = {
     'leaky_damper': 'Damper Faults',
     'stuck_damper': 'Damper Faults',
@@ -100,7 +114,25 @@ FAULT_CATEGORY_MAP = {
     'always_on': 'Schedule Overrides',
     'no_setup': 'Schedule Overrides',
     'unocc_clg_sp_too_low': 'Schedule Overrides',
-    'unocc_clg_sp_too_high': 'Schedule Overrides'
+    'unocc_clg_sp_too_high': 'Schedule Overrides',
+    # Zone VAV damper faults
+    'stuck_vav_damper_core': 'VAV Damper Faults',
+    'stuck_vav_damper_south': 'VAV Damper Faults',
+    'stuck_vav_damper_north': 'VAV Damper Faults',
+    'stuck_vav_damper_east': 'VAV Damper Faults',
+    'leaky_vav_damper_core': 'VAV Damper Faults',
+    'leaky_vav_damper_south': 'VAV Damper Faults',
+    'leaky_vav_damper_north': 'VAV Damper Faults',
+    'leaky_vav_damper_east': 'VAV Damper Faults',
+    # Zone radiant panel faults
+    'stuck_closed_radiant_core': 'Radiant Panel Faults',
+    'stuck_closed_radiant_south': 'Radiant Panel Faults',
+    'stuck_closed_radiant_north': 'Radiant Panel Faults',
+    'stuck_closed_radiant_east': 'Radiant Panel Faults',
+    'stuck_open_radiant_core': 'Radiant Panel Faults',
+    'stuck_open_radiant_south': 'Radiant Panel Faults',
+    'stuck_open_radiant_north': 'Radiant Panel Faults',
+    'stuck_open_radiant_east': 'Radiant Panel Faults'
 }
 
 DIAGNOSTIC_FAULT_CATEGORIES = [
@@ -108,6 +140,8 @@ DIAGNOSTIC_FAULT_CATEGORIES = [
     'Valve Faults',
     'Sensor Biases',
     'Schedule Overrides',
+    'VAV Damper Faults',
+    'Radiant Panel Faults',
     'Dual Interacting Faults'
 ]
 

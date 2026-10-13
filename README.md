@@ -305,14 +305,36 @@ A full 9-zone floor plate introduces severe permutation redundancy due to geomet
   - $\mathbf{\text{SOUTH} + \text{EAST}}$: Diurnal solar progression (morning preheating vs. midday peak solar).
 - Trims dual-zone permutations from $\binom{9}{2} = 36$ down to strictly 3 pairs ($>91\%$ dimensional compression).
 
-### 2. Unified 30-Feature Input Representation
-The dataset master schema spans 30 fault feature columns:
-- **14 System-Level Columns**: `leaky_damper`, `stuck_damper`, `clg_valve_stuck_open`, `clg_valve_stuck_closed`, `htg_valve_stuck_open`, `htg_valve_stuck_closed`, `no_eco_clg`, `high_htg_limit_tmp`, `manual_sat_reset`, `fixed_sat`, `always_on`, `no_setup`, `unocc_clg_sp_too_low`, `unocc_clg_sp_too_high`.
-- **16 Canonical Zone Columns**: `<fault_name>_<zone_lower>`:
-  - `stuck_vav_damper_{core, south, north, east}`
-  - `leaky_vav_damper_{core, south, north, east}`
-  - `stuck_closed_radiant_{core, south, north, east}`
-  - `stuck_open_radiant_{core, south, north, east}`
+### 2. Unified 30-Fault Master Feature Representation
+The master simulation dataset spans 30 fault columns (14 system-level and 16 canonical zone-level features), preserving backwards compatibility while enabling fine-grained localized fault diagnosis:
+- **14 System-Level Features**: `leaky_damper`, `stuck_damper`, `clg_valve_stuck_open`, `clg_valve_stuck_closed`, `htg_valve_stuck_open`, `htg_valve_stuck_closed`, `no_eco_clg`, `high_htg_limit_tmp`, `manual_sat_reset`, `fixed_sat`, `always_on`, `no_setup`, `unocc_clg_sp_too_low`, `unocc_clg_sp_too_high`.
+- **16 Canonical Zone-Level Features** (`<fault_name>_<zone_lower>`):
+  - *Core Zone (Interior)*: `stuck_vav_damper_core`, `leaky_vav_damper_core`, `stuck_closed_radiant_core`, `stuck_open_radiant_core`.
+  - *South Perimeter Zone*: `stuck_vav_damper_south`, `leaky_vav_damper_south`, `stuck_closed_radiant_south`, `stuck_open_radiant_south`.
+  - *North Perimeter Zone*: `stuck_vav_damper_north`, `leaky_vav_damper_north`, `stuck_closed_radiant_north`, `stuck_open_radiant_north`.
+  - *East Perimeter Zone*: `stuck_vav_damper_east`, `leaky_vav_damper_east`, `stuck_closed_radiant_east`, `stuck_open_radiant_east`.
+
+### 3. Final Scale-Up Simulation Counts & 3-Slice Interleaved Partitioning ($< 10,000$ Budget)
+To preserve the rigorous 3-slice interleaved partitioning of dual-fault interactions while evaluating comprehensive localized terminal degradation across all 30 building archetypes, the final scale-up matrix is strictly bounded to **9,700 total simulations** (well under the 10,000 ceiling):
+
+| Scenario Category | Variations / Scope | Runs per Archetype | Evaluated Archetypes | Total Simulations |
+| :--- | :--- | :--- | :--- | :--- |
+| **Matched Baselines** | Zero-fault uncorrupted control reference | 1 | All 30 Archetypes | **30** |
+| **System Singles** | 6 continuous (5 LHS) + 8 discrete | 38 | All 30 Archetypes | **1,140** |
+| **System Dual Slices** | 598 pair-level dual faults split across 3 slices: Slice A (200), Slice B (199), Slice C (199) | 200 (Slice A)<br>199 (Slice B, C) | Sliced round-robin:<br>10 archs / slice | **5,980** |
+| **Canonical Zone Singles** | 4 canonical zones $\times$ 10 severity variations (VAV damper stuck/leaky, Radiant stuck open/closed) | 40 | All 30 Archetypes | **1,200** |
+| **Canonical Zone Pairings** | 3 canonical pairings (`CORE+SOUTH`, `SOUTH+NORTH`, `SOUTH+EAST`) $\times$ 5 cross-terminal combinations | 15 | All 30 Archetypes | **450** |
+| **Combined System + Zone** | Interleaved interactions between central supervisory faults (dampers, valves, resets) and terminal zone faults | 30 | All 30 Archetypes | **900** |
+| **TOTALS** | **Comprehensive Multi-Domain Matrix** | **324** (Slice A)<br>**323** (Slice B, C) | **30 Archetypes** | **9,700 Runs** |
+
+$$\text{Total Matrix} = (10 \times 324) + (10 \times 323) + (10 \times 323) = 3,240 + 3,230 + 3,230 = \mathbf{9,700 \text{ simulations}} < 10,000$$
+
+### 4. Surrogate Feature Space & Zone-Type Encoding
+Both the Inductive Conformal Prediction surrogate (`surrogate_trainer_adaptive_conformal.py`) and Probabilistic XGBoost surrogate (`surrogate_trainer_probabilistic.py`) accept a transferable input vector $\mathbf{X} \in \mathbb{R}^{36}$:
+- **6 Dimensionless Context Features**: `hdd18`, `cdd10`, `aspect_ratio`, `wwr`, `occ_hours`, `vintage_tier`.
+- **14 Central HVAC System Faults**: Continuous $[0.01, 1.00]$ intensities or discrete $\{0.0, 1.0\}$.
+- **16 Canonical Zone-Level Faults**: Explicitly encodes zone-type and orientation directly into the feature space (`core`, `south`, `north`, `east`), allowing tree split nodes to learn differential thermal sensitivities across internal core vs. perimeter orientations.
+- *Backward Compatibility*: Feature loaders dynamically filter `TRANSFERABLE_FEATURE_COLS` against dataset columns (`[f for f in TRANSFERABLE_FEATURE_COLS if f in df.columns]`), guaranteeing zero breakages when training on legacy 20-feature datasets or full 36-feature zone datasets.
 
 ---
 
@@ -459,14 +481,14 @@ Executes the full 30-archetype system-level simulation matrix (30 archetypes $\t
 .venv\Scripts\python.exe src/simulation/generator_multi_archetype.py -a 30 -w 18 -o multi_archetype_outputs.csv
 ```
 
-#### Sub-Heading B: Combined System & Zone Fault Dataset Generation (Decoupled Batch)
-Executes the parallel decoupled sampling pipeline incorporating both system-level faults and canonical zone-level faults across all 30 archetypes:
+#### Sub-Heading B: Combined System & Zone Fault Dataset Generation (Final Scale-Up Batch: 9,700 Runs)
+Executes the parallel decoupled sampling pipeline incorporating 14 system faults and 16 canonical zone faults across all 30 archetypes utilizing the 3-slice interleaved partitioning logic (9,700 total simulations, strictly under 10,000):
 ```powershell
-# Using the unified batch runner
-.venv\Scripts\python.exe src/simulation/batch_runner_multi_archetype.py -a 30 -w 18 -o multi_archetype_zone_outputs.csv
+# Using the unified batch runner (target: data/multi_archetype_outputs_final.csv)
+.venv\Scripts\python.exe src/simulation/batch_runner_multi_archetype.py -a 30 -o multi_archetype_outputs_final.csv
 
-# Or directly via generator_multi_archetype.py
-.venv\Scripts\python.exe src/simulation/generator_multi_archetype.py --decoupled -a 30 -w 18 -o multi_archetype_zone_outputs.csv
+# Optional: explicitly allocate worker cores (e.g. 18 cores)
+.venv\Scripts\python.exe src/simulation/batch_runner_multi_archetype.py -a 30 -w 18 -o multi_archetype_outputs_final.csv
 ```
 
 #### Parameter Flags Reference

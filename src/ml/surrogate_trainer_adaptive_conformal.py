@@ -36,6 +36,18 @@ DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs_3tier.csv')
 DEFAULT_OUTPUT_DIR = os.path.join('models', 'surrogate_adaptive_conformal')
 DEFAULT_PLOTS_DIR = os.path.join('visualizations', 'surrogate_adaptive_conformal')
 
+# 16 Canonical zone-level fault features explicitly encoding zone type and orientation
+ZONE_FAULT_COLS = [
+    # Interior Core zone terminal faults
+    'stuck_vav_damper_core', 'leaky_vav_damper_core', 'stuck_closed_radiant_core', 'stuck_open_radiant_core',
+    # Perimeter South zone terminal faults
+    'stuck_vav_damper_south', 'leaky_vav_damper_south', 'stuck_closed_radiant_south', 'stuck_open_radiant_south',
+    # Perimeter North zone terminal faults
+    'stuck_vav_damper_north', 'leaky_vav_damper_north', 'stuck_closed_radiant_north', 'stuck_open_radiant_north',
+    # Perimeter East zone terminal faults
+    'stuck_vav_damper_east', 'leaky_vav_damper_east', 'stuck_closed_radiant_east', 'stuck_open_radiant_east'
+]
+
 TRANSFERABLE_FEATURE_COLS = [
     # Climate metrics
     'hdd18', 'cdd10',
@@ -43,11 +55,13 @@ TRANSFERABLE_FEATURE_COLS = [
     'aspect_ratio', 'wwr', 'occ_hours',
     # Macro Vintage Archetype (categorical / ordinal integer: 1, 2, 3)
     'vintage_tier',
-    # 14 HVAC fault intensity variables
+    # 14 HVAC system fault intensity variables
     'leaky_damper', 'stuck_damper', 'clg_valve_stuck_open', 'clg_valve_stuck_closed',
     'htg_valve_stuck_open', 'htg_valve_stuck_closed', 'no_eco_clg', 'high_htg_limit_tmp',
     'manual_sat_reset', 'fixed_sat', 'always_on', 'no_setup',
-    'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high'
+    'unocc_clg_sp_too_low', 'unocc_clg_sp_too_high',
+    # 16 Canonical zone-level fault features
+    *ZONE_FAULT_COLS
 ]
 
 OMITTED_FEATURE_COLS = [
@@ -103,7 +117,25 @@ FAULT_CATEGORY_MAP = {
     'always_on': 'Mode of Operation',
     'no_setup': 'Mode of Operation',
     'unocc_clg_sp_too_low': 'Mode of Operation',
-    'unocc_clg_sp_too_high': 'Mode of Operation'
+    'unocc_clg_sp_too_high': 'Mode of Operation',
+    # Zone VAV damper faults
+    'stuck_vav_damper_core': 'VAV Damper',
+    'stuck_vav_damper_south': 'VAV Damper',
+    'stuck_vav_damper_north': 'VAV Damper',
+    'stuck_vav_damper_east': 'VAV Damper',
+    'leaky_vav_damper_core': 'VAV Damper',
+    'leaky_vav_damper_south': 'VAV Damper',
+    'leaky_vav_damper_north': 'VAV Damper',
+    'leaky_vav_damper_east': 'VAV Damper',
+    # Zone radiant panel faults
+    'stuck_closed_radiant_core': 'Radiant Panel',
+    'stuck_closed_radiant_south': 'Radiant Panel',
+    'stuck_closed_radiant_north': 'Radiant Panel',
+    'stuck_closed_radiant_east': 'Radiant Panel',
+    'stuck_open_radiant_core': 'Radiant Panel',
+    'stuck_open_radiant_south': 'Radiant Panel',
+    'stuck_open_radiant_north': 'Radiant Panel',
+    'stuck_open_radiant_east': 'Radiant Panel'
 }
 
 DIAGNOSTIC_FAULT_CATEGORIES = [
@@ -112,7 +144,9 @@ DIAGNOSTIC_FAULT_CATEGORIES = [
     'Heating Coil',
     'State of Operation',
     'SAT Reset',
-    'Mode of Operation'
+    'Mode of Operation',
+    'VAV Damper',
+    'Radiant Panel'
 ]
 
 
@@ -350,11 +384,19 @@ def evaluate_fault_stratified_conformal(
         cat = None
         if scenario_types is not None and i < len(scenario_types):
             scen = str(scenario_types.iloc[i])
-            if scen.startswith('dual_'):
+            if scen.startswith('dual_') or scen.startswith('zone_pair_') or scen.startswith('combined_'):
                 cat = 'Dual Interacting Faults'
             elif scen.startswith('single_'):
                 fault_name = scen.replace('single_', '')
                 cat = FAULT_CATEGORY_MAP.get(fault_name, 'Other')
+            elif scen.startswith('zone_'):
+                clean_scen = scen.replace('zone_', '')
+                matched = None
+                for k, v in FAULT_CATEGORY_MAP.items():
+                    if k in clean_scen:
+                        matched = v
+                        break
+                cat = matched or ('VAV Damper' if 'vav' in clean_scen else ('Radiant Panel' if 'radiant' in clean_scen else 'Other'))
             elif scen == 'baseline':
                 cat = 'Baseline'
 
