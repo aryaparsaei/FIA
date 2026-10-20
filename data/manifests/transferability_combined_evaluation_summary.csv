@@ -1,0 +1,9 @@
+Target,Label,Method,R2,MAE,RMSE,CV_RMSE_%,NMBE_%,PICP_%,Nominal_Conf_%,Deficit_%,MPIW,Median_Width,RMPIW_%
+pct_delta_cooling,Cooling Energy Change [%],Dispersion_Adaptive_90,0.7014,58.361,116.004,107.97,20.12,54.29,90.0,-35.71,22.58,17.984,362.56
+pct_delta_cooling,Cooling Energy Change [%],Magnitude_Adaptive_90,0.7014,58.361,116.004,107.97,20.12,62.29,90.0,-27.71,150.76,21.922,247.14
+pct_delta_heating,Heating Energy Change [%],Dispersion_Adaptive_90,0.2753,33.023,61.426,142.92,34.05,49.49,90.0,-40.51,12.533,9.127,311.54
+pct_delta_heating,Heating Energy Change [%],Magnitude_Adaptive_90,0.2753,33.023,61.426,142.92,34.05,54.04,90.0,-35.96,41.609,8.94,246.39
+pct_delta_fan,Fan Energy Change [%],Dispersion_Adaptive_90,0.2325,14.569,28.31,117.38,48.99,56.9,90.0,-33.1,8.502,7.331,139.54
+pct_delta_fan,Fan Energy Change [%],Magnitude_Adaptive_90,0.2325,14.569,28.31,117.38,48.99,60.1,90.0,-29.9,20.906,7.745,134.05
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],Dispersion_Adaptive_90,-0.0752,792.635,1233.939,130.31,61.84,45.54,90.0,-44.46,371.379,299.775,1492.5
+pct_delta_unmet_hours,Unmet Occupied Hours Change [%],Magnitude_Adaptive_90,-0.0752,792.635,1233.939,130.31,61.84,58.33,90.0,-31.67,1209.187,376.744,1535.67
