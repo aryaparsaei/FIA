@@ -1,0 +1,21 @@
+Fraction,Train_Fraction_%,Train_Samples,Equivalent_Total_Fleet,Target_Metric,Label,R2,MAE_%,RMSE_%
+0.1,10,707,1179,pct_delta_cooling,Cooling Energy Change [%],0.9313,18.22,62.181
+0.1,10,707,1179,pct_delta_heating,Heating Energy Change [%],0.7807,9.846,31.856
+0.1,10,707,1179,pct_delta_fan,Fan Energy Use Change [%],0.8885,3.649,8.412
+0.1,10,707,1179,pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.5391,188.275,495.122
+0.25,25,1768,2948,pct_delta_cooling,Cooling Energy Change [%],0.9614,11.802,46.617
+0.25,25,1768,2948,pct_delta_heating,Heating Energy Change [%],0.9307,6.784,17.906
+0.25,25,1768,2948,pct_delta_fan,Fan Energy Use Change [%],0.9335,2.838,6.496
+0.25,25,1768,2948,pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.826,129.924,304.19
+0.5,50,3537,5895,pct_delta_cooling,Cooling Energy Change [%],0.9862,8.544,27.916
+0.5,50,3537,5895,pct_delta_heating,Heating Energy Change [%],0.954,4.857,14.583
+0.5,50,3537,5895,pct_delta_fan,Fan Energy Use Change [%],0.9549,2.31,5.349
+0.5,50,3537,5895,pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.8837,108.783,248.669
+0.75,75,5306,8842,pct_delta_cooling,Cooling Energy Change [%],0.9897,6.952,24.022
+0.75,75,5306,8842,pct_delta_heating,Heating Energy Change [%],0.9677,4.243,12.219
+0.75,75,5306,8842,pct_delta_fan,Fan Energy Use Change [%],0.9727,2.183,4.161
+0.75,75,5306,8842,pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.896,101.967,235.174
+1.0,100,7074,11790,pct_delta_cooling,Cooling Energy Change [%],0.9902,6.746,23.489
+1.0,100,7074,11790,pct_delta_heating,Heating Energy Change [%],0.9681,3.975,12.155
+1.0,100,7074,11790,pct_delta_fan,Fan Energy Use Change [%],0.9759,2.089,3.915
+1.0,100,7074,11790,pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.9005,97.15,230.025

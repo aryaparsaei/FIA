@@ -108,7 +108,7 @@ def test_conformal_marginal_coverage_synthetic_guarantee():
 
 def test_three_way_partition_shapes_and_disjointness():
     """Verifies that 3-way partition produces mutually exclusive and collectively exhaustive splits."""
-    csv_path = 'data/multi_archetype_outputs_3tier.csv'
+    csv_path = 'data/multi_archetype_outputs_final.csv'
     (
         X_train, Y_train, Meta_train,
         X_cal, Y_cal, Meta_cal,
@@ -126,7 +126,7 @@ def test_three_way_partition_shapes_and_disjointness():
     n_test = len(X_test)
     total = n_train + n_cal + n_test
 
-    assert total == 4820
+    assert total == 11790
     assert abs(n_test / total - 0.20) < 0.01
     assert abs(n_cal / total - 0.20) < 0.01
     assert abs(n_train / total - 0.60) < 0.01
@@ -141,7 +141,7 @@ def test_three_way_partition_shapes_and_disjointness():
     assert len(cal_ids.intersection(test_ids)) == 0
 
     # Feature count and exclusion of omitted envelope variables
-    assert len(active_features) == 20
+    assert len(active_features) == 36
     assert 'vintage_tier' in active_features
     for omitted in OMITTED_FEATURE_COLS:
         assert omitted not in active_features

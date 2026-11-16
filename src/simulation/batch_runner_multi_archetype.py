@@ -50,7 +50,7 @@ def main():
     parser.add_argument(
         "-o", "--output-csv", type=str, default=None,
         help="Output CSV filename inside data/ directory (default: test_micro_batch_zone.csv in test-mode, "
-             "multi_archetype_outputs.csv in full mode)"
+             "multi_archetype_outputs_final.csv in full mode)"
     )
     parser.add_argument(
         "--system-only", action="store_true",

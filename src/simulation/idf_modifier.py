@@ -1411,7 +1411,7 @@ def create_archetype_idf(
 if __name__ == "__main__":
     base_idf = os.path.join("models", "building", "9_zones_API_fixed_V26-1.idf")
     out_idf = os.path.join("models", "building", "archetypes", "test_arch_01.idf")
-    epw = os.path.join("models", "building", "ON_OTTAWA-INTL-ONT_716280_19.epw")
+    epw = os.path.join("models", "building", "CAN_ON_Ottawa.716280_CWEC.epw")
     if os.path.exists(base_idf) and os.path.exists(epw):
         res = create_and_size_archetype_idf(
             base_idf_path=base_idf,

@@ -32,9 +32,9 @@ import xgboost as xgb
 # -----------------------------------------------------------------------------
 # 1. Configuration & Feature Partitioning Specifications
 # -----------------------------------------------------------------------------
-DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs_3tier.csv')
-DEFAULT_OUTPUT_DIR = os.path.join('models', 'surrogate_adaptive_conformal')
-DEFAULT_PLOTS_DIR = os.path.join('visualizations', 'surrogate_adaptive_conformal')
+DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs_final.csv')
+DEFAULT_OUTPUT_DIR = os.path.join('models', '20261013_combined_srgts')
+DEFAULT_PLOTS_DIR = os.path.join('visualizations', '20261013_combined_srgts')
 
 # 16 Canonical zone-level fault features explicitly encoding zone type and orientation
 ZONE_FAULT_COLS = [
@@ -277,8 +277,8 @@ def load_and_partition_3way(
     print(f"Proper Train (60%) : {len(X_train)} samples")
     print(f"Calibration  (20%) : {len(X_cal)} samples")
     print(f"Holdout Test (20%) : {len(X_test)} samples")
-    print(f"Active Features(20): {active_features}")
-    print(f"Target Metrics (4) : {active_targets}\n")
+    print(f"Active Features({len(active_features)}): {active_features}")
+    print(f"Target Metrics ({len(active_targets)}) : {active_targets}\n")
 
     return (
         X_train, Y_train, Meta_train,

@@ -1,0 +1,2546 @@
+Program Version:,EnergyPlus, Version 26.1.0-6f2e40d102, YMD=2026.10.13 15:41
+Tabular Output Report in Format: ,Comma
+
+Building:,Untitled
+Environment:,HEATINGSIZING ** Ottawa Int'l ON CAN WYEC2-B-04772 WMO#=716280
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Annual Building Utility Performance Summary
+FOR:,Entire Facility
+Values gathered over         0.00 hours
+WARNING: THE REPORT DOES NOT REPRESENT A FULL ANNUAL SIMULATION.
+
+Site and Source Energy
+
+,,Total Energy [GJ],Energy Per Total Building Area [MJ/m2],Energy Per Conditioned Building Area [MJ/m2]
+,Total Site Energy,0.00,0.00,0.00
+,Net Site Energy,0.00,0.00,0.00
+,Total Source Energy,0.00,0.00,0.00
+,Net Source Energy,0.00,0.00,0.00
+
+
+Site to Source Energy Conversion Factors
+
+,,Site=>Source Conversion Factor
+,Electricity,3.167
+,Natural Gas,1.084
+,District Cooling,1.056
+,District Heating Water,3.613
+,District Heating Steam,1.200
+,Gasoline,1.050
+,Diesel,1.050
+,Coal,1.050
+,Fuel Oil No 1,1.050
+,Fuel Oil No 2,1.050
+,Propane,1.050
+,Other Fuel 1,1.000
+,Other Fuel 2,1.000
+
+
+Building Area
+
+,,Area [m2]
+,Total Building Area,225.00
+,Net Conditioned Building Area,225.00
+,Unconditioned Building Area,0.00
+
+
+End Uses
+
+,,Electricity [GJ],Natural Gas [GJ],Gasoline [GJ],Diesel [GJ],Coal [GJ],Fuel Oil No 1 [GJ],Fuel Oil No 2 [GJ],Propane [GJ],Other Fuel 1 [GJ],Other Fuel 2 [GJ],District Cooling [GJ],District Heating Water [GJ],District Heating Steam [GJ],Water [m3]
+,Heating,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,,,,,,,,,,,,,,,
+,Total End Uses,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+End Uses By Subcategory
+
+,,Subcategory,Electricity [GJ],Natural Gas [GJ],Gasoline [GJ],Diesel [GJ],Coal [GJ],Fuel Oil No 1 [GJ],Fuel Oil No 2 [GJ],Propane [GJ],Other Fuel 1 [GJ],Other Fuel 2 [GJ],District Cooling [GJ],District Heating Water [GJ],District Heating Steam [GJ],Water [m3]
+,Heating,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+End Uses By Space Type
+
+,,Space Type,Electricity [GJ],Natural Gas [GJ],Gasoline [GJ],Diesel [GJ],Coal [GJ],Fuel Oil No 1 [GJ],Fuel Oil No 2 [GJ],Propane [GJ],Other Fuel 1 [GJ],Other Fuel 2 [GJ],District Cooling [GJ],District Heating Water [GJ],District Heating Steam [GJ],Water [m3]
+,Heating,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,GENERAL,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,GENERAL,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,Unassigned,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+Normalized Metrics
+Utility Use Per Conditioned Floor Area
+
+,,Electricity Intensity [MJ/m2],Natural Gas Intensity [MJ/m2],Gasoline Intensity [MJ/m2],Diesel Intensity [MJ/m2],Coal Intensity [MJ/m2],Fuel Oil No 1 Intensity [MJ/m2],Fuel Oil No 2 Intensity [MJ/m2],Propane Intensity [MJ/m2],Other Fuel 1 Intensity [MJ/m2],Other Fuel 2 Intensity [MJ/m2],District Cooling Intensity [MJ/m2],District Heating Water Intensity [MJ/m2],District Heating Steam Intensity [MJ/m2],Water Intensity [m3/m2]
+,Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,HVAC,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Other,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Total,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+Utility Use Per Total Floor Area
+
+,,Electricity Intensity [MJ/m2],Natural Gas Intensity [MJ/m2],Gasoline Intensity [MJ/m2],Diesel Intensity [MJ/m2],Coal Intensity [MJ/m2],Fuel Oil No 1 Intensity [MJ/m2],Fuel Oil No 2 Intensity [MJ/m2],Propane Intensity [MJ/m2],Other Fuel 1 Intensity [MJ/m2],Other Fuel 2 Intensity [MJ/m2],District Cooling Intensity [MJ/m2],District Heating Water Intensity [MJ/m2],District Heating Steam Intensity [MJ/m2],Water Intensity [m3/m2]
+,Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,
+,HVAC,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,
+,Other,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,
+,Total,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,
+
+
+Electric Loads Satisfied
+
+,,Electricity [GJ],Percent Electricity [%]
+,Fuel-Fired Power Generation,0.000,
+,High Temperature Geothermal*,0.000,
+,Photovoltaic Power,0.000,
+,Wind Power,0.000,
+,Power Conversion,0.000,
+,Net Decrease in On-Site Storage,0.000,
+,Total On-Site Electric Sources,0.000,
+,,,
+,Electricity Coming From Utility,0.000,
+,Surplus Electricity Going To Utility,0.000,
+,Net Electricity From Utility,0.000,
+,,,
+,Total On-Site and Utility Electric Sources,0.000,
+,Total Electricity End Uses,0.000,
+
+
+On-Site Thermal Sources
+
+,,Heat [GJ],Percent Heat [%]
+,Water-Side Heat Recovery,0.00,
+,Air to Air Heat Recovery for Cooling,0.00,
+,Air to Air Heat Recovery for Heating,0.00,
+,High-Temperature Geothermal*,0.00,
+,Solar Water Thermal,0.00,
+,Solar Air Thermal,0.00,
+,Total On-Site Thermal Sources,0.00,
+
+
+Water Source Summary
+
+,,Water [m3],Percent Water [%]
+,Rainwater Collection,0.00,-
+,Condensate Collection,0.00,-
+,Groundwater Well,0.00,-
+,Total On Site Water Sources,0.00,-
+,-,-,-
+,Initial Storage,0.00,-
+,Final Storage,0.00,-
+,Change in Storage,0.00,-
+,-,-,-
+,Water Supplied by Utility,0.00,-
+,-,-,-
+,Total On Site, Change in Storage, and Utility Water Sources,0.00,-
+,Total Water End Uses,0.00,-
+
+
+Setpoint Not Met Criteria
+
+,,Degrees [deltaC]
+,Tolerance for Zone Heating Setpoint Not Met Time,0.20
+,Tolerance for Zone Cooling Setpoint Not Met Time,0.20
+
+
+Comfort and Setpoint Not Met Summary
+
+,,Facility [Hours]
+,Time Setpoint Not Met During Occupied Heating,0.00
+,Time Setpoint Not Met During Occupied Cooling,0.00
+,Time Not Comfortable Based on Simple ASHRAE 55-2004,0.00
+
+
+Note 1: An asterisk (*) indicates that the feature is not yet implemented.
+----------------------------------------------------------------------------------------------------
+REPORT:,Input Verification and Results Summary
+FOR:,Entire Facility
+General
+
+,,Value
+,Program Version and Build,EnergyPlus, Version 26.1.0-6f2e40d102, YMD=2026.10.13 15:41
+,RunPeriod,HEATINGSIZING
+,Weather File,Ottawa Int'l ON CAN WYEC2-B-04772 WMO#=716280
+,Latitude [deg],45.32
+,Longitude [deg],-75.7
+,Elevation [m],114.00
+,Time Zone,-5.0
+,North Axis Angle [deg],0.00
+,Rotation for Appendix G [deg],0.00
+,Hours Simulated [hrs],0.00
+
+
+ENVELOPE
+Window-Wall Ratio
+
+,,Total,North (315 to 45 deg),East (45 to 135 deg),South (135 to 225 deg),West (225 to 315 deg)
+,Gross Wall Area [m2],210.00,52.50,52.50,52.50,52.50
+,Above Ground Wall Area [m2],210.00,52.50,52.50,52.50,52.50
+,Window Opening Area [m2],42.00,10.50,10.50,10.50,10.50
+,Gross Window-Wall Ratio [%],20.00,20.00,20.00,20.00,20.00
+,Above Ground Window-Wall Ratio [%],20.00,20.00,20.00,20.00,20.00
+
+
+Conditioned Window-Wall Ratio
+
+,,Total,North (315 to 45 deg),East (45 to 135 deg),South (135 to 225 deg),West (225 to 315 deg)
+,Gross Wall Area [m2],210.00,52.50,52.50,52.50,52.50
+,Above Ground Wall Area [m2],210.00,52.50,52.50,52.50,52.50
+,Window Opening Area [m2],42.00,10.50,10.50,10.50,10.50
+,Gross Window-Wall Ratio [%],20.00,20.00,20.00,20.00,20.00
+,Above Ground Window-Wall Ratio [%],20.00,20.00,20.00,20.00,20.00
+
+
+Skylight-Roof Ratio
+
+,,Total
+,Gross Roof Area [m2],0.00
+,Skylight Area [m2],0.00
+,Skylight-Roof Ratio [%],0.00
+
+
+PERFORMANCE
+Zone Summary
+
+,,Area [m2],Conditioned (Y/N),Part of Total Floor Area (Y/N),Volume [m3],Multipliers,Above Ground Gross Wall Area [m2],Underground Gross Wall Area [m2],Window Glass Area [m2],Opening Area [m2],Lighting [W/m2],People [m2 per person],Plug and Process [W/m2]
+,SOUTHWEST,16.00,Yes,Yes,56.00,1.00,28.00,0.00,6.00,6.00,8.5000,16.00,7.5000
+,SOUTH,28.00,Yes,Yes,98.00,1.00,24.50,0.00,4.50,4.50,8.5000,28.00,7.5000
+,SOUTHEAST,16.00,Yes,Yes,56.00,1.00,28.00,0.00,6.00,6.00,8.5000,16.00,7.5000
+,CORE,49.00,Yes,Yes,171.50,1.00,0.00,0.00,0.00,0.00,8.5000,49.00,7.5000
+,EAST,28.00,Yes,Yes,98.00,1.00,24.50,0.00,4.50,4.50,8.5000,28.00,7.5000
+,NORTHEAST,16.00,Yes,Yes,56.00,1.00,28.00,0.00,6.00,6.00,8.5000,16.00,7.5000
+,NORTH,28.00,Yes,Yes,98.00,1.00,24.50,0.00,4.50,4.50,8.5000,28.00,7.5000
+,WEST,28.00,Yes,Yes,98.00,1.00,24.50,0.00,4.50,4.50,8.5000,28.00,7.5000
+,NORTHWEST,16.00,Yes,Yes,56.00,1.00,28.00,0.00,6.00,6.00,8.5000,16.00,7.5000
+,Total,225.00,,,787.50,,210.00,0.00,42.00,42.00,8.5000,25.00,7.5000
+,Conditioned Total,225.00,,,787.50,,210.00,0.00,42.00,42.00,8.5000,25.00,7.5000
+,Unconditioned Total,0.00,,,0.00,,0.00,0.00,0.00,0.00,,,
+,Not Part of Total,0.00,,,0.00,,0.00,0.00,0.00,0.00,,,
+
+
+Space Summary
+
+,,Area [m2],Conditioned (Y/N),Part of Total Floor Area (Y/N),Multipliers,Zone Name,Space Type,Radiant/Solar Enclosure Name,Lighting [W/m2],People [m2 per person],Plug and Process [W/m2],Tags
+,SOUTHWEST,16.00,Yes,Yes,1.00,SOUTHWEST,GENERAL,SOUTHWEST,8.5000,16.00,7.5000,
+,SOUTH,28.00,Yes,Yes,1.00,SOUTH,GENERAL,SOUTH,8.5000,28.00,7.5000,
+,SOUTHEAST,16.00,Yes,Yes,1.00,SOUTHEAST,GENERAL,SOUTHEAST,8.5000,16.00,7.5000,
+,CORE,49.00,Yes,Yes,1.00,CORE,GENERAL,CORE,8.5000,49.00,7.5000,
+,EAST,28.00,Yes,Yes,1.00,EAST,GENERAL,EAST,8.5000,28.00,7.5000,
+,NORTHEAST,16.00,Yes,Yes,1.00,NORTHEAST,GENERAL,NORTHEAST,8.5000,16.00,7.5000,
+,NORTH,28.00,Yes,Yes,1.00,NORTH,GENERAL,NORTH,8.5000,28.00,7.5000,
+,WEST,28.00,Yes,Yes,1.00,WEST,GENERAL,WEST,8.5000,28.00,7.5000,
+,NORTHWEST,16.00,Yes,Yes,1.00,NORTHWEST,GENERAL,NORTHWEST,8.5000,16.00,7.5000,
+,Total,225.00,,,,,,,8.5000,25.00,7.5000,
+,Conditioned Total,225.00,,,,,,,8.5000,25.00,7.5000,
+,Unconditioned Total,0.00,,,,,,,0.0000,0.00,0.0000,
+,Not Part of Total,0.00,,,,,,,0.0000,0.00,0.0000,
+
+
+Space Type Summary
+
+,,Total Area [m2],Conditioned Area [m2],Unconditioned Area [m2],Not Part of Total Area [m2],Lighting [W/m2],People [m2 per person],Plug and Process [W/m2]
+,GENERAL,225.00,225.00,0.00,0.00,8.5000,25.00,7.5000
+,Total,225.00,225.00,0.00,0.00,,,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Demand End Use Components Summary
+FOR:,Entire Facility
+End Uses
+
+,,Electricity [W],Natural Gas [W],Gasoline [W],Diesel [W],Coal [W],Fuel Oil No 1 [W],Fuel Oil No 2 [W],Propane [W],Other Fuel 1 [W],Other Fuel 2 [W],District Cooling [W],District Heating Water [W],District Heating Steam [W],Water [m3/s]
+,Time of Peak,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+,Heating,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,,,,,,,,,,,,,,,
+,Total End Uses,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+End Uses By Subcategory
+
+,,Subcategory,Electricity [W],Natural Gas [W],Gasoline [W],Diesel [W],Coal [W],Fuel Oil No 1 [W],Fuel Oil No 2 [W],Propane [W],Other Fuel 1 [W],Other Fuel 2 [W],District Cooling [W],District Heating Water [W],District Heating Steam [W],Water [m3/s]
+,Heating,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Source Energy End Use Components Summary
+FOR:,Entire Facility
+Values gathered over         0.00 hours
+WARNING: THE REPORT DOES NOT REPRESENT A FULL ANNUAL SIMULATION.
+
+Source Energy End Use Components Summary
+
+,,Source Electricity [GJ],Source Natural Gas [GJ],Source Gasoline [GJ],Source Diesel [GJ],Source Coal [GJ],Source Fuel Oil No 1 [GJ],Source Fuel Oil No 2 [GJ],Source Propane [GJ],Source Other Fuel 1 [GJ],Source Other Fuel 2 [GJ],Source District Cooling [GJ],Source District Heating Water [GJ],Source District Heating Steam [GJ]
+,Heating,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,,,,,,,,,,,,,,
+,Total Source Energy End Use Components,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+Normalized Metrics
+Source Energy End Use Components Per Conditioned Floor Area
+
+,,Source Electricity [MJ/m2],Source Natural Gas [MJ/m2],Source Gasoline [MJ/m2],Source Diesel [MJ/m2],Source Coal [MJ/m2],Source Fuel Oil No 1 [MJ/m2],Source Fuel Oil No 2 [MJ/m2],Source Propane [MJ/m2],Source Other Fuel 1 [MJ/m2],Source Other Fuel 2 [MJ/m2],Source District Cooling [MJ/m2],Source District Heating Water [MJ/m2],Source District Heating Steam [MJ/m2]
+,Heating,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,,,,,,,,,,,,,,
+,Total Source Energy End Use Components,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+Source Energy End Use Components Per Total Floor Area
+
+,,Source Electricity [MJ/m2],Source Natural Gas [MJ/m2],Source Gasoline [MJ/m2],Source Diesel [MJ/m2],Source Coal [MJ/m2],Source Fuel Oil No 1 [MJ/m2],Source Fuel Oil No 2 [MJ/m2],Source Propane [MJ/m2],Source Other Fuel 1 [MJ/m2],Source Other Fuel 2 [MJ/m2],Source District Cooling [MJ/m2],Source District Heating Water [MJ/m2],Source District Heating Steam [MJ/m2]
+,Heating,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,,,,,,,,,,,,,,
+,Total Source Energy End Use Components,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Component Sizing Summary
+FOR:,Entire Facility
+AirTerminal:SingleDuct:VAV:NoReheat
+
+,,Design Size Maximum Air Flow Rate [m3/s],Design Size Constant Minimum Air Flow Fraction,User-Specified Constant Minimum Air Flow Fraction,Design Size Minimum Air Flow Rate [m3/s]
+,SOUTHWEST VAV,0.120564,0.101125,0.200000,0.024113
+,SOUTH VAV,0.109607,0.194660,0.200000,0.021921
+,SOUTHEAST VAV,0.105198,0.115896,0.200000,0.021040
+,CORE VAV,0.100103,0.372995,0.300000,0.030031
+,EAST VAV,0.133546,0.159766,0.200000,0.026709
+,NORTHEAST VAV,0.094205,0.129420,0.200000,0.018841
+,NORTH VAV,0.086419,0.246891,0.200000,0.017284
+,WEST VAV,0.150483,0.141783,0.200000,0.030097
+,NORTHWEST VAV,0.115748,0.105333,0.200000,0.023150
+User-Specified values were used. Design Size values were used if no User-Specified values were provided. Design Size values may be derived from alternate User-Specified values.
+
+
+ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC
+
+,,Design Size Heating Design Capacity [W]
+,SOUTHWEST BASEBOARD HEAT,1209.68
+,SOUTH BASEBOARD HEAT,402.09
+,SOUTHEAST BASEBOARD HEAT,1200.34
+,CORE BASEBOARD HEAT,0.000000
+,EAST BASEBOARD HEAT,511.73
+,NORTHEAST BASEBOARD HEAT,1332.46
+,NORTH BASEBOARD HEAT,579.03
+,WEST BASEBOARD HEAT,532.49
+,NORTHWEST BASEBOARD HEAT,1314.34
+User-Specified values were used. Design Size values were used if no User-Specified values were provided.
+
+
+AirLoopHVAC
+
+,,Sum of Air Terminal Maximum Heating Flow Rates [m3/s],Sum of Air Terminal Minimum Heating Flow Rates [m3/s],Sum of Air Terminal Maximum Flow Rates [m3/s],Adjusted Heating Design Air Flow Rate [m3/s],Adjusted Cooling Design Air Flow Rate [m3/s],Adjusted Main Design Air Flow Rate [m3/s],User Heating Air Flow Ratio [],Calculated Heating Air Flow Ratio [],Design Supply Air Flow Rate [m3/s]
+,AHU1,0.213185,0.213185,1.02,0.231999,1.02,1.02,0.300000,0.228374,1.02
+User-Specified values were used. Design Size values were used if no User-Specified values were provided.
+
+
+Fan:VariableVolume
+
+,,Design Size Maximum Flow Rate [m3/s],Design Electric Power Consumption [W]
+,AHU1 RETURN FAN,1.02,435.37
+,AHU1 SUPPLY FAN,1.02,435.37
+User-Specified values were used. Design Size values were used if no User-Specified values were provided.
+
+
+Controller:OutdoorAir
+
+,,Maximum Outdoor Air Flow Rate [m3/s],Minimum Outdoor Air Flow Rate [m3/s]
+,AHU1 OA CONTROLLER,1.02,0.112500
+User-Specified values were used. Design Size values were used if no User-Specified values were provided.
+
+
+Coil:Cooling:DX:TwoSpeed
+
+,,Design Size High Speed Rated Air Flow Rate [m3/s],Design Size High Speed Gross Rated Total Cooling Capacity [W],Design Size High Speed Rated Sensible Heat Ratio,Design Size Low Speed Rated Air Flow Rate [m3/s],Design Size Low Speed Gross Rated Total Cooling Capacity [W],Design Size Low Speed Gross Rated Sensible Heat Ratio
+,AHU1 COOLING COIL,1.02,19314.17,0.796768,0.338590,6437.41,0.796768
+User-Specified values were used. Design Size values were used if no User-Specified values were provided.
+
+
+Coil:Heating:Electric
+
+,,Design Size Nominal Capacity [W]
+,AHU1 HEATING COIL,1697.92
+User-Specified values were used. Design Size values were used if no User-Specified values were provided.
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Surface Shadowing Summary
+FOR:,Entire Facility
+Surfaces (Walls, Roofs, etc) that may be Shadowed by Other Surfaces
+
+,,None
+
+
+Subsurfaces (Windows and Doors) that may be Shadowed by Surfaces
+
+,,Possible Shadow Receivers
+,9EEC6C,87D9EC |
+,2CE9ED,B5D543 |
+,9C9C64,72F089 |
+,35B430,6E2437 |
+,DE5FCD,704EC2 |
+,812086,FF2C82 |
+,1F303D,9BDB24 |
+,51FD4C,8063A7 |
+,E9ABFB,143FF9 |
+,CC8CE4,77C5AD |
+,1243A9,E79456 |
+,39A078,1D9C77 |
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Adaptive Comfort Summary
+FOR:,Entire Facility
+Time Not Meeting the Adaptive Comfort Models during Occupied Hours
+
+,,ASHRAE55 90% Acceptability Limits [Hours],ASHRAE55 80% Acceptability Limits  [Hours],CEN15251 Category I Acceptability Limits [Hours],CEN15251 Category II Acceptability Limits [Hours],CEN15251 Category III Acceptability Limits [Hours]
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Initialization Summary
+FOR:,Entire Facility
+Version
+
+,,Version ID
+,1,26.1
+
+
+Timesteps per Hour
+
+,,#TimeSteps,Minutes per TimeStep {minutes}
+,1,4,15
+
+
+System Convergence Limits
+
+,,Minimum System TimeStep {minutes},Max HVAC Iterations,Minimum Plant Iterations,Maximum Plant Iterations
+,1,1,20,2,8
+
+
+Simulation Control
+
+,,Do Zone Sizing,Do System Sizing,Do Plant Sizing,Do Design Days,Do Weather Simulation,Do HVAC Sizing Simulation
+,1,Yes,Yes,No,Yes,Yes,No
+
+
+Performance Precision Tradeoffs
+
+,,Use Coil Direct Simulation,Zone Radiant Exchange Algorithm,Override Mode,Number of Timestep In Hour,Force Euler Method,Minimum Number of Warmup Days,Force Suppress All Begin Environment Resets,Minimum System Timestep,MaxZoneTempDiff,MaxAllowedDelTemp
+,1,No,ScriptF,Normal,4,No,1,No,1.0,0.300,2.0000E-003
+
+
+Output Reporting Tolerances
+
+,,Tolerance for Time Heating Setpoint Not Met,Tolerance for Zone Cooling Setpoint Not Met Time
+,1,0.200,0.200
+
+
+Site:GroundTemperature:BuildingSurface
+
+,,Jan{C},Feb{C},Mar{C},Apr{C},May{C},Jun{C},Jul{C},Aug{C},Sep{C},Oct{C},Nov{C},Dec{C}
+,1,18.00,18.00,18.00,18.00,18.00,18.00,18.00,18.00,18.00,18.00,18.00,18.00
+
+
+Site:GroundTemperature:FCfactorMethod
+
+,,Jan{C},Feb{C},Mar{C},Apr{C},May{C},Jun{C},Jul{C},Aug{C},Sep{C},Oct{C},Nov{C},Dec{C}
+,1,-7.40,-8.69,-6.41,-2.84,6.50,13.70,18.56,20.04,17.52,11.93,4.45,-2.48
+
+
+Site:GroundTemperature:Shallow
+
+,,Jan{C},Feb{C},Mar{C},Apr{C},May{C},Jun{C},Jul{C},Aug{C},Sep{C},Oct{C},Nov{C},Dec{C}
+,1,13.00,13.00,13.00,13.00,13.00,13.00,13.00,13.00,13.00,13.00,13.00,13.00
+
+
+Site:GroundTemperature:Deep
+
+,,Jan{C},Feb{C},Mar{C},Apr{C},May{C},Jun{C},Jul{C},Aug{C},Sep{C},Oct{C},Nov{C},Dec{C}
+,1,16.00,16.00,16.00,16.00,16.00,16.00,16.00,16.00,16.00,16.00,16.00,16.00
+
+
+Site:GroundReflectance
+
+,,Jan{dimensionless},Feb{dimensionless},Mar{dimensionless},Apr{dimensionless},May{dimensionless},Jun{dimensionless},Jul{dimensionless},Aug{dimensionless},Sep{dimensionless},Oct{dimensionless},Nov{dimensionless},Dec{dimensionless}
+,1,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20
+
+
+Site:GroundReflectance:SnowModifier
+
+,,Normal,Daylighting {dimensionless}
+,1,1.000,1.000
+
+
+Site:GroundReflectance:Snow
+
+,,Jan{dimensionless},Feb{dimensionless},Mar{dimensionless},Apr{dimensionless},May{dimensionless},Jun{dimensionless},Jul{dimensionless},Aug{dimensionless},Sep{dimensionless},Oct{dimensionless},Nov{dimensionless},Dec{dimensionless}
+,1,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20
+
+
+Site:GroundReflectance:Snow:Daylighting
+
+,,Jan{dimensionless},Feb{dimensionless},Mar{dimensionless},Apr{dimensionless},May{dimensionless},Jun{dimensionless},Jul{dimensionless},Aug{dimensionless},Sep{dimensionless},Oct{dimensionless},Nov{dimensionless},Dec{dimensionless}
+,1,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20
+
+
+Environment:Weather Station
+
+,,Wind Sensor Height Above Ground {m},Wind Speed Profile Exponent {},Wind Speed Profile Boundary Layer Thickness {m},Air Temperature Sensor Height Above Ground {m},Wind Speed Modifier Coefficient-Internal,Temperature Modifier Coefficient-Internal
+,1,10.000,0.140,270.000,1.500,1.586,9.750E-003
+
+
+Site:Location
+
+,,Location Name,Latitude {N+/S- Deg},Longitude {E+/W- Deg},Time Zone Number {GMT+/-},Elevation {m},Standard Pressure at Elevation {Pa},Standard RhoAir at Elevation
+,1,Ottawa Int'l ON CAN WYEC2-B-04772 WMO#=716280,45.32,-75.67,-5.00,114.00,99963,1.1881
+
+
+Site Water Mains Temperature Information
+
+,,Calculation Method{},Water Mains Temperature Schedule Name{},Annual Average Outdoor Air Temperature{C},Maximum Difference In Monthly Average Outdoor Air Temperatures{deltaC},Fixed Default Water Mains Temperature{C}
+,1,FixedDefault,NA,NA,NA,10.0
+
+
+Building Information
+
+,,Building Name,North Axis {deg},Terrain,Loads Convergence Tolerance Value,Temperature Convergence Tolerance Value,Solar Distribution,Maximum Number of Warmup Days,Minimum Number of Warmup Days
+,1,Untitled,0.000,City,4.00000E-002,0.40000,FullInteriorAndExterior,25,1
+
+
+Inside Convection Algorithm
+
+,,Algorithm {Simple
+,,TARP
+,,CeilingDiffuser
+,,AdaptiveConvectionAlgorithm}
+,1,TARP
+
+
+Outside Convection Algorithm
+
+,,Algorithm {SimpleCombined
+,,TARP
+,,MoWitt
+,,DOE-2
+,,AdaptiveConvectionAlgorithm}
+,1,DOE-2
+
+
+Sky Radiance Distribution
+
+,,Value {Anisotropic}
+,1,Anisotropic
+
+
+Zone Air Solution Algorithm
+
+,,Algorithm {ThirdOrderBackwardDifference,Space Heat Balance Sizing,Space Heat Balance Simulation
+,,AnalyticalSolution,,
+,,EulerMethod},,
+,1,ThirdOrderBackwardDifference,No,No
+
+
+Zone Air Carbon Dioxide Balance Simulation
+
+,,Simulation {Yes/No},Carbon Dioxide Concentration
+,1,No,N/A
+
+
+Zone Air Generic Contaminant Balance Simulation
+
+,,Simulation {Yes/No},Generic Contaminant Concentration
+,1,No,N/A
+
+
+Zone Air Mass Flow Balance Simulation
+
+,,Enforce Mass Balance,Adjust Zone Mixing and Return {AdjustMixingOnly,Adjust Zone Infiltration {AddInfiltration,Infiltration Zones {MixingSourceZonesOnly
+,,,AdjustReturnOnly,AdjustInfiltration,AllZones}
+,,,AdjustMixingThenReturn,None},
+,,,AdjustReturnThenMixing,,
+,,,None},,
+,1,No,N/A,N/A,N/A
+
+
+HVACSystemRootFindingAlgorithm
+
+,,Value {RegulaFalsi
+,,Bisection
+,,BisectionThenRegulaFalsi
+,,RegulaFalsiThenBisection}
+,1,RegulaFalsi
+
+
+Environment:Site Atmospheric Variation
+
+,,Wind Speed Profile Exponent {},Wind Speed Profile Boundary Layer Thickness {m},Air Temperature Gradient Coefficient {K/m}
+,1,0.330,460.000,6.500000E-003
+
+
+Shadowing/Sun Position Calculations Annual Simulations
+
+,,Shading Calculation Method,Shading Calculation Update Frequency Method,Shading Calculation Update Frequency {days},Maximum Figures in Shadow Overlap Calculations {},Polygon Clipping Algorithm,Pixel Counting Resolution,Sky Diffuse Modeling Algorithm,Output External Shading Calculation Results,Disable Self-Shading Within Shading Zone Groups,Disable Self-Shading From Shading Zone Groups to Other Zones
+,1,PolygonClipping,Periodic,20,15000,SutherlandHodgman,512,SimpleSkyDiffuseModeling,No,No,No
+
+
+Surface Geometry
+
+,,Starting Corner,Vertex Input Direction,Coordinate System,Daylight Reference Point Coordinate System,Rectangular (Simple) Surface Coordinate System
+,1,UpperLeftCorner,Counterclockwise,RelativeCoordinateSystem,RelativeCoordinateSystem,RelativeToZoneOrigin
+
+
+Surface Heat Transfer Algorithm
+
+,,Value {CTF - ConductionTransferFunction,Inside Surface Max Temperature Limit{C},Surface Convection Coefficient Lower Limit {W/m2-K},Surface Convection Coefficient Upper Limit {W/m2-K}
+,,EMPD - MoisturePenetrationDepthConductionTransferFunction,,,
+,,CondFD - ConductionFiniteDifference,,,
+,,HAMT - CombinedHeatAndMoistureFiniteElement} - Description,,,
+,1,CTF - ConductionTransferFunction,200,0.10,1000.0
+
+
+Shading Summary
+
+,,Number of Fixed Detached Shades,Number of Building Detached Shades,Number of Attached Shades
+,1,0,0,0
+
+
+Zone Summary
+
+,,Number of Zones,Number of Zone Surfaces,Number of SubSurfaces
+,1,9,66,12
+
+
+Zone Information
+
+,,Zone Name,North Axis {deg},Origin X-Coordinate {m},Origin Y-Coordinate {m},Origin Z-Coordinate {m},Centroid X-Coordinate {m},Centroid Y-Coordinate {m},Centroid Z-Coordinate {m},Type,Zone Multiplier,Zone List Multiplier,Minimum X {m},Maximum X {m},Minimum Y {m},Maximum Y {m},Minimum Z {m},Maximum Z {m},Ceiling Height {m},Volume {m3},Zone Inside Convection Algorithm {Simple-Detailed-CeilingDiffuser-TrombeWall},Zone Outside Convection Algorithm {Simple-Detailed-Tarp-MoWitt-DOE-2-BLAST},Floor Area {m2},Exterior Gross Wall Area {m2},Exterior Net Wall Area {m2},Exterior Window Area {m2},Number of Surfaces,Number of SubSurfaces,Number of Shading SubSurfaces,Part of Total Building Area
+,1,SOUTHWEST,0.0,0.00,0.00,0.00,2.00,2.00,1.75,1,1,1,0.00,4.00,0.00,4.00,0.00,3.50,3.50,56.00,TARP,DOE-2,16.00,28.00,22.00,6.00,6,2,0,Yes
+,2,SOUTH,0.0,0.00,0.00,0.00,7.50,2.00,1.75,1,1,1,4.00,11.00,0.00,4.00,0.00,3.50,3.50,98.00,TARP,DOE-2,28.00,24.50,20.00,4.50,6,1,0,Yes
+,3,SOUTHEAST,0.0,0.00,0.00,0.00,13.00,2.00,1.75,1,1,1,11.00,15.00,0.00,4.00,0.00,3.50,3.50,56.00,TARP,DOE-2,16.00,28.00,22.00,6.00,6,2,0,Yes
+,4,CORE,0.0,0.00,0.00,0.00,7.50,7.50,1.75,1,1,1,4.00,11.00,4.00,11.00,0.00,3.50,3.50,171.50,TARP,DOE-2,49.00,0.00,0.00,0.00,6,0,0,Yes
+,5,EAST,0.0,0.00,0.00,0.00,13.00,7.50,1.75,1,1,1,11.00,15.00,4.00,11.00,0.00,3.50,3.50,98.00,TARP,DOE-2,28.00,24.50,20.00,4.50,6,1,0,Yes
+,6,NORTHEAST,0.0,0.00,0.00,0.00,13.00,13.00,1.75,1,1,1,11.00,15.00,11.00,15.00,0.00,3.50,3.50,56.00,TARP,DOE-2,16.00,28.00,22.00,6.00,6,2,0,Yes
+,7,NORTH,0.0,0.00,0.00,0.00,7.50,13.00,1.75,1,1,1,4.00,11.00,11.00,15.00,0.00,3.50,3.50,98.00,TARP,DOE-2,28.00,24.50,20.00,4.50,6,1,0,Yes
+,8,WEST,0.0,0.00,0.00,0.00,2.00,7.50,1.75,1,1,1,0.00,4.00,4.00,11.00,0.00,3.50,3.50,98.00,TARP,DOE-2,28.00,24.50,20.00,4.50,6,1,0,Yes
+,9,NORTHWEST,0.0,0.00,0.00,0.00,2.00,13.00,1.75,1,1,1,0.00,4.00,11.00,15.00,0.00,3.50,3.50,56.00,TARP,DOE-2,16.00,28.00,22.00,6.00,6,2,0,Yes
+
+
+Zone Internal Gains Nominal
+
+,,Zone Name,Floor Area {m2},# Occupants,Area per Occupant {m2/person},Occupant per Area {person/m2},Interior Lighting {W/m2},Electric Load {W/m2},Gas Load {W/m2},Other Load {W/m2},Hot Water Eq {W/m2},Steam Equipment {W/m2},Sum Loads per Area {W/m2},Outdoor Controlled Baseboard Heat
+,1,SOUTHWEST,16.00,1.0,16.000,6.250E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,2,SOUTH,28.00,1.0,28.000,3.571E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,3,SOUTHEAST,16.00,1.0,16.000,6.250E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,4,CORE,49.00,1.0,49.000,2.041E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,5,EAST,28.00,1.0,28.000,3.571E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,6,NORTHEAST,16.00,1.0,16.000,6.250E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,7,NORTH,28.00,1.0,28.000,3.571E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,8,WEST,28.00,1.0,28.000,3.571E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+,9,NORTHWEST,16.00,1.0,16.000,6.250E-002,8.500,7.500,0.000,0.000,0.000,0.000,16.000,No
+
+
+People Internal Gains Nominal
+
+,,Name,Schedule Name,Zone Name,Zone Floor Area {m2},# Zone Occupants,Number of People {},People/Floor Area {person/m2},Floor Area per person {m2/person},Fraction Radiant,Fraction Convected,Sensible Fraction Calculation,Activity level,ASHRAE 55 Warnings,Carbon Dioxide Generation Rate,Minimum Number of People for All Day Types,Maximum Number of People for All Day Types,Minimum Number of People for Weekdays,Maximum Number of People for Weekdays,Minimum Number of People for Weekends/Holidays,Maximum Number of People for Weekends /Holidays,Minimum Number of People for Summer Design Days,Maximum Number of People for Summer Design Days,Minimum Number of People for Winter Design Days,Maximum Number of People for Winter Design Days
+,1,SOUTHWEST PEOPLE,OCCUPANCY,SOUTHWEST,16.00,1.0,1.0,6.250E-002,16.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,2,SOUTH PEOPLE,OCCUPANCY,SOUTH,28.00,1.0,1.0,3.571E-002,28.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,3,SOUTHEAST PEOPLE,OCCUPANCY,SOUTHEAST,16.00,1.0,1.0,6.250E-002,16.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,4,CORE PEOPLE,OCCUPANCY,CORE,49.00,1.0,1.0,2.041E-002,49.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,5,EAST PEOPLE,OCCUPANCY,EAST,28.00,1.0,1.0,3.571E-002,28.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,6,NORTHEAST PEOPLE,OCCUPANCY,NORTHEAST,16.00,1.0,1.0,6.250E-002,16.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,7,NORTH PEOPLE,OCCUPANCY,NORTH,28.00,1.0,1.0,3.571E-002,28.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,8,WEST PEOPLE,OCCUPANCY,WEST,28.00,1.0,1.0,3.571E-002,28.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+,9,NORTHWEST PEOPLE,OCCUPANCY,NORTHWEST,16.00,1.0,1.0,6.250E-002,16.000,0.300,0.700,AutoCalculate,OFFICE ACTIVITY SCHEDULE,No,3.8200E-008,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+
+
+Lights Internal Gains Nominal
+
+,,Name,Schedule Name,Zone Name,Zone Floor Area {m2},# Zone Occupants,Lighting Level {W},Lights/Floor Area {W/m2},Lights per person {W/person},Fraction Return Air,Fraction Radiant,Fraction Short Wave,Fraction Convected,Fraction Replaceable,End-Use,Minimum Lighting Level for All Day Types {W},Maximum Lighting Level for All Day Types {W},Minimum Lighting Level for Weekdays {W},Maximum Lighting Level for Weekdays {W},Minimum Lighting Level for Weekends/Holidays {W},Maximum Lighting Level for Weekends /Holidays {W},Minimum Lighting Level for Summer Design Days {W},Maximum Lighting Level for Summer Design Days {W},Minimum Lighting Level for Winter Design Days {W},Maximum Lighting Level for Winter Design Days {W}
+,1,SOUTHWEST LIGHTS,LIGHTSCH,SOUTHWEST,16.00,1.0,136.000,8.500,136.000,0.000,0.000,0.000,1.000,1.000,General,136.000,136.000,136.000,136.0,136.000,136.000,136.000,136.000,136.000,136.000
+,2,SOUTH LIGHTS,LIGHTSCH,SOUTH,28.00,1.0,238.000,8.500,238.000,0.000,0.000,0.000,1.000,1.000,General,238.000,238.000,238.000,238.0,238.000,238.000,238.000,238.000,238.000,238.000
+,3,SOUTHEAST LIGHTS,LIGHTSCH,SOUTHEAST,16.00,1.0,136.000,8.500,136.000,0.000,0.000,0.000,1.000,1.000,General,136.000,136.000,136.000,136.0,136.000,136.000,136.000,136.000,136.000,136.000
+,4,CORE LIGHTS,LIGHTSCH,CORE,49.00,1.0,416.500,8.500,416.500,0.000,0.000,0.000,1.000,1.000,General,416.500,416.500,416.500,416.5,416.500,416.500,416.500,416.500,416.500,416.500
+,5,EAST LIGHTS,LIGHTSCH,EAST,28.00,1.0,238.000,8.500,238.000,0.000,0.000,0.000,1.000,1.000,General,238.000,238.000,238.000,238.0,238.000,238.000,238.000,238.000,238.000,238.000
+,6,NORTHEAST LIGHTS,LIGHTSCH,NORTHEAST,16.00,1.0,136.000,8.500,136.000,0.000,0.000,0.000,1.000,1.000,General,136.000,136.000,136.000,136.0,136.000,136.000,136.000,136.000,136.000,136.000
+,7,NORTH LIGHTS,LIGHTSCH,NORTH,28.00,1.0,238.000,8.500,238.000,0.000,0.000,0.000,1.000,1.000,General,238.000,238.000,238.000,238.0,238.000,238.000,238.000,238.000,238.000,238.000
+,8,WEST LIGHTS,LIGHTSCH,WEST,28.00,1.0,238.000,8.500,238.000,0.000,0.000,0.000,1.000,1.000,General,238.000,238.000,238.000,238.0,238.000,238.000,238.000,238.000,238.000,238.000
+,9,NORTHWEST LIGHTS,LIGHTSCH,NORTHWEST,16.00,1.0,136.000,8.500,136.000,0.000,0.000,0.000,1.000,1.000,General,136.000,136.000,136.000,136.0,136.000,136.000,136.000,136.000,136.000,136.000
+
+
+ElectricEquipment Internal Gains Nominal
+
+,,Name,Schedule Name,Zone Name,Zone Floor Area {m2},# Zone Occupants,Equipment Level {W},Equipment/Floor Area {W/m2},Equipment per person {W/person},Fraction Latent,Fraction Radiant,Fraction Lost,Fraction Convected,End-Use SubCategory,Minimum Equipment Level for All Day Types {W},Maximum Equipment Level for All Day Types {W},Minimum Equipment Level for Weekdays {W},Maximum Equipment Level for Weekdays {W},Minimum Equipment Level for Weekends/Holidays {W},Maximum Equipment Level for Weekends /Holidays {W},Minimum Equipment Level for Summer Design Days {W},Maximum Equipment Level for Summer Design Days {W},Minimum Equipment Level for Winter Design Days {W},Maximum Equipment Level for Winter Design Days {W}
+,1,SOUTHWEST PLUGS,PLUGSCH,SOUTHWEST,16.00,1.0,120.000,7.500,120.000,0.000,0.000,0.000,1.000,General,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000
+,2,SOUTH PLUGS,PLUGSCH,SOUTH,28.00,1.0,210.000,7.500,210.000,0.000,0.000,0.000,1.000,General,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000
+,3,SOUTHEAST PLUGS,PLUGSCH,SOUTHEAST,16.00,1.0,120.000,7.500,120.000,0.000,0.000,0.000,1.000,General,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000
+,4,CORE PLUGS,PLUGSCH,CORE,49.00,1.0,367.500,7.500,367.500,0.000,0.000,0.000,1.000,General,367.500,367.500,367.500,367.500,367.500,367.500,367.500,367.500,367.500,367.500
+,5,EAST PLUGS,PLUGSCH,EAST,28.00,1.0,210.000,7.500,210.000,0.000,0.000,0.000,1.000,General,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000
+,6,NORTHEAST PLUGS,PLUGSCH,NORTHEAST,16.00,1.0,120.000,7.500,120.000,0.000,0.000,0.000,1.000,General,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000
+,7,NORTH PLUGS,PLUGSCH,NORTH,28.00,1.0,210.000,7.500,210.000,0.000,0.000,0.000,1.000,General,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000
+,8,WEST PLUGS,PLUGSCH,WEST,28.00,1.0,210.000,7.500,210.000,0.000,0.000,0.000,1.000,General,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000,210.000
+,9,NORTHWEST PLUGS,PLUGSCH,NORTHWEST,16.00,1.0,120.000,7.500,120.000,0.000,0.000,0.000,1.000,General,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000,120.000
+
+
+OtherEquipment Internal Gains Nominal
+
+,,Name,Schedule Name,Zone Name,Zone Floor Area {m2},# Zone Occupants,Equipment Level {W},Equipment/Floor Area {W/m2},Equipment per person {W/person},Fraction Latent,Fraction Radiant,Fraction Lost,Fraction Convected,Minimum Equipment Level for All Day Types {W},Maximum Equipment Level for All Day Types {W},Minimum Equipment Level for Weekdays {W},Maximum Equipment Level for Weekdays {W},Minimum Equipment Level for Weekends/Holidays {W},Maximum Equipment Level for Weekends /Holidays {W},Minimum Equipment Level for Summer Design Days {W},Maximum Equipment Level for Summer Design Days {W},Minimum Equipment Level for Winter Design Days {W},Maximum Equipment Level for Winter Design Days {W}
+,1,RADIANT_FAULT_GAIN_NORTHWEST,HEATING_SCH_NORTHWEST,NORTHWEST,16.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,2,RADIANT_FAULT_GAIN_NORTH,HEATING_SCH_NORTH,NORTH,28.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,3,RADIANT_FAULT_GAIN_NORTHEAST,HEATING_SCH_NORTHEAST,NORTHEAST,16.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,4,RADIANT_FAULT_GAIN_WEST,HEATING_SCH_WEST,WEST,28.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,5,RADIANT_FAULT_GAIN_CORE,HEATING_SCH_CORE,CORE,49.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,6,RADIANT_FAULT_GAIN_EAST,HEATING_SCH_EAST,EAST,28.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,7,RADIANT_FAULT_GAIN_SOUTHWEST,HEATING_SCH_SOUTHWEST,SOUTHWEST,16.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,8,RADIANT_FAULT_GAIN_SOUTH,HEATING_SCH_SOUTH,SOUTH,28.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,9,RADIANT_FAULT_GAIN_SOUTHEAST,HEATING_SCH_SOUTHEAST,SOUTHEAST,16.00,1.0,0.000,0.000,0.000,0.000,0.300,0.000,0.700,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+
+
+ZoneInfiltration Airflow Stats Nominal
+
+,,Name,Input Object,Schedule Name,Zone Name,Zone Floor Area {m2},# Zone Occupants,Design Volume Flow Rate {m3/s},Volume Flow Rate/Floor Area {m3/s-m2},Volume Flow Rate/Exterior Surface Area {m3/s-m2},ACH - Air Changes per Hour,Equation A - Constant Term Coefficient {},Equation B - Temperature Term Coefficient {1/C},Equation C - Velocity Term Coefficient {s/m},Equation D - Velocity Squared Term Coefficient {s2/m2}
+,1,SOUTHWEST INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,SOUTHWEST,16.00,1.0,7.000E-003,4.375E-004,2.500E-004,0.450,1.000,0.000,0.000,0.000
+,2,SOUTH INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,SOUTH,28.00,1.0,6.125E-003,2.188E-004,2.500E-004,0.225,1.000,0.000,0.000,0.000
+,3,SOUTHEAST INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,SOUTHEAST,16.00,1.0,7.000E-003,4.375E-004,2.500E-004,0.450,1.000,0.000,0.000,0.000
+,4,CORE INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,CORE,49.00,1.0,0.000,0.000,N/A,0.000,1.000,0.000,0.000,0.000
+,5,EAST INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,EAST,28.00,1.0,6.125E-003,2.188E-004,2.500E-004,0.225,1.000,0.000,0.000,0.000
+,6,NORTHEAST INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,NORTHEAST,16.00,1.0,7.000E-003,4.375E-004,2.500E-004,0.450,1.000,0.000,0.000,0.000
+,7,NORTH INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,NORTH,28.00,1.0,6.125E-003,2.188E-004,2.500E-004,0.225,1.000,0.000,0.000,0.000
+,8,WEST INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,WEST,28.00,1.0,6.125E-003,2.188E-004,2.500E-004,0.225,1.000,0.000,0.000,0.000
+,9,NORTHWEST INFILTRATION,ZoneInfiltration:DesignFlowRate,INFILTRATION QUARTER ON SCHEDULE,NORTHWEST,16.00,1.0,7.000E-003,4.375E-004,2.500E-004,0.450,1.000,0.000,0.000,0.000
+
+
+AirFlow Model
+
+,,Simple
+,1,Simple
+
+
+RoomAir Model
+
+,,Zone Name,Mixing/Mundt/UCSDDV/UCSDCV/UCSDUFI/UCSDUFE/User Defined
+,1,SOUTHWEST,Mixing/Well-Stirred
+,2,SOUTH,Mixing/Well-Stirred
+,3,SOUTHEAST,Mixing/Well-Stirred
+,4,CORE,Mixing/Well-Stirred
+,5,EAST,Mixing/Well-Stirred
+,6,NORTHEAST,Mixing/Well-Stirred
+,7,NORTH,Mixing/Well-Stirred
+,8,WEST,Mixing/Well-Stirred
+,9,NORTHWEST,Mixing/Well-Stirred
+
+
+AirflowNetwork Model:Control
+
+,,No Multizone or Distribution/Multizone with Distribution/Multizone without Distribution/Multizone with Distribution only during Fan Operation
+,1,NoMultizoneOrDistribution
+
+
+Zone Volume Capacitance Multiplier
+
+,,Sensible Heat Capacity Multiplier,Moisture Capacity Multiplier,Carbon Dioxide Capacity Multiplier,Generic Contaminant Capacity Multiplier
+,1,1.000,1.000,1.000,1.000
+
+
+Load Timesteps in Zone Design Calculation Averaging Window
+
+,,Value
+,1,4
+
+
+Heating Sizing Factor Information
+
+,,Sizing Factor ID,Value
+,1,Global,1
+,2,Zone SOUTHWEST,2
+,3,Zone SOUTH,2
+,4,Zone SOUTHEAST,2
+,5,Zone CORE,2
+,6,Zone EAST,2
+,7,Zone NORTHEAST,2
+,8,Zone NORTH,2
+,9,Zone WEST,2
+,10,Zone NORTHWEST,2
+
+
+Cooling Sizing Factor Information
+
+,,Sizing Factor ID,Value
+,1,Global,1
+,2,Zone SOUTHWEST,1.2
+,3,Zone SOUTH,1.2
+,4,Zone SOUTHEAST,1.2
+,5,Zone CORE,1.2
+,6,Zone EAST,1.2
+,7,Zone NORTHEAST,1.2
+,8,Zone NORTH,1.2
+,9,Zone WEST,1.2
+,10,Zone NORTHWEST,1.2
+
+
+Zone Sizing Information
+
+,,Zone Name,Load Type,Calc Des Load {W},User Des Load {W},Calc Des Air Flow Rate {m3/s},User Des Air Flow Rate {m3/s},Design Day Name,Date/Time of Peak,Temperature at Peak {C},Humidity Ratio at Peak {kgWater/kgDryAir},Floor Area {m2},# Occupants,Calc Outdoor Air Flow Rate {m3/s},Calc DOAS Heat Addition Rate {W}
+,1,SOUTHWEST,Cooling,1302.00987,1562.41185,0.10047,0.12056,COOLINGMONTH,7/20 18:00:00,32.30000,2.03369E-002,16.00000,1.00000,9.12500E-003,0.00000
+,2,SOUTHWEST,Heating,604.83916,1209.67833,1.78252E-002,3.56503E-002,HEATINGSIZING,1/28 06:00:00,-22.80000,3.15929E-004,16.00000,1.00000,9.12500E-003,0.00000
+,3,SOUTH,Cooling,1183.88985,1420.66782,9.13389E-002,0.10961,COOLINGMONTH,7/20 14:00:00,33.00000,1.97957E-002,28.00000,1.00000,1.36250E-002,0.00000
+,4,SOUTH,Heating,201.04628,402.09256,5.92588E-003,1.36250E-002,HEATINGSIZING,1/28 06:00:00,-22.80000,3.15929E-004,28.00000,1.00000,1.36250E-002,0.00000
+,5,SOUTHEAST,Cooling,1136.19911,1363.43894,8.76649E-002,0.10520,COOLINGMONTH,7/17 11:00:00,28.10000,1.57654E-002,16.00000,1.00000,9.12500E-003,0.00000
+,6,SOUTHEAST,Heating,600.17034,1200.34069,1.76876E-002,3.53751E-002,HEATINGSIZING,1/28 06:00:00,-22.80000,3.15929E-004,16.00000,1.00000,9.12500E-003,0.00000
+,7,CORE,Cooling,1081.34626,1297.61551,8.34194E-002,0.10010,COOLINGMONTH,7/22 19:30:00,18.80000,5.61860E-003,49.00000,1.00000,2.15000E-002,0.00000
+,8,CORE,Heating,0.00000,0.00000,0.00000,2.15000E-002,HEATINGSIZING,1/13 00:15:00,-20.60000,3.51585E-004,49.00000,1.00000,2.15000E-002,0.00000
+,9,EAST,Cooling,1442.53196,1731.03835,0.11129,0.13355,COOLINGMONTH,7/18 09:30:00,22.85000,1.23040E-002,28.00000,1.00000,1.36250E-002,0.00000
+,10,EAST,Heating,255.86548,511.73096,7.54165E-003,1.50833E-002,HEATINGSIZING,1/28 06:00:00,-22.80000,3.15929E-004,28.00000,1.00000,1.36250E-002,0.00000
+,11,NORTHEAST,Cooling,1017.51370,1221.01644,7.85039E-002,9.42047E-002,COOLINGMONTH,7/18 09:45:00,23.07500,1.22035E-002,16.00000,1.00000,9.12500E-003,0.00000
+,12,NORTHEAST,Heating,666.22821,1332.45642,1.96341E-002,3.92683E-002,HEATINGSIZING,1/27 05:30:00,-24.45000,2.89742E-004,16.00000,1.00000,9.12500E-003,0.00000
+,13,NORTH,Cooling,933.22680,1119.87216,7.20157E-002,8.64189E-002,COOLINGMONTH,7/20 19:00:00,32.70000,1.55590E-002,28.00000,1.00000,1.36250E-002,0.00000
+,14,NORTH,Heating,289.51431,579.02862,8.53342E-003,1.70668E-002,HEATINGSIZING,1/27 07:30:00,-23.90000,3.35241E-004,28.00000,1.00000,1.36250E-002,0.00000
+,15,WEST,Cooling,1625.33165,1950.39798,0.12540,0.15048,COOLINGMONTH,7/20 18:00:00,32.30000,2.03369E-002,28.00000,1.00000,1.36250E-002,0.00000
+,16,WEST,Heating,266.24402,532.48804,7.84756E-003,1.56951E-002,HEATINGSIZING,1/28 06:00:00,-22.80000,3.15929E-004,28.00000,1.00000,1.36250E-002,0.00000
+,17,NORTHWEST,Cooling,1249.98095,1499.97714,9.64563E-002,0.11575,COOLINGMONTH,7/20 18:00:00,32.30000,2.03369E-002,16.00000,1.00000,9.12500E-003,0.00000
+,18,NORTHWEST,Heating,657.17201,1314.34402,1.93674E-002,3.87347E-002,HEATINGSIZING,1/27 07:30:00,-23.90000,3.35241E-004,16.00000,1.00000,9.12500E-003,0.00000
+
+
+System Sizing Information
+
+,,System Name,Load Type,Peak Load Kind,User Design Capacity [W],Calc Des Air Flow Rate [m3/s],User Des Air Flow Rate [m3/s],Design Day Name,Date/Time of Peak
+,1,AHU1,Cooling,Sensible,13652.78,1.01587,1.01587,COOLINGMONTH,7/20 18:00:00
+,2,AHU1,Heating,Sensible,2739.89,0.23200,0.23200,HEATINGSIZING,1/12 09:00:00
+
+
+Component Sizing Information
+
+,,Component Type,Component Name,Input Field Description,Value
+,1,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHWEST VAV,Design Size Maximum Air Flow Rate [m3/s],0.12056
+,2,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHWEST VAV,Design Size Constant Minimum Air Flow Fraction,0.10112
+,3,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHWEST VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,4,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHWEST VAV,Design Size Minimum Air Flow Rate [m3/s],2.41128E-002
+,5,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,SOUTHWEST BASEBOARD HEAT,Design Size Heating Design Capacity [W],1209.67833
+,6,AirTerminal:SingleDuct:VAV:NoReheat,SOUTH VAV,Design Size Maximum Air Flow Rate [m3/s],0.10961
+,7,AirTerminal:SingleDuct:VAV:NoReheat,SOUTH VAV,Design Size Constant Minimum Air Flow Fraction,0.19466
+,8,AirTerminal:SingleDuct:VAV:NoReheat,SOUTH VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,9,AirTerminal:SingleDuct:VAV:NoReheat,SOUTH VAV,Design Size Minimum Air Flow Rate [m3/s],2.19213E-002
+,10,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,SOUTH BASEBOARD HEAT,Design Size Heating Design Capacity [W],402.09256
+,11,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHEAST VAV,Design Size Maximum Air Flow Rate [m3/s],0.10520
+,12,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHEAST VAV,Design Size Constant Minimum Air Flow Fraction,0.11590
+,13,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHEAST VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,14,AirTerminal:SingleDuct:VAV:NoReheat,SOUTHEAST VAV,Design Size Minimum Air Flow Rate [m3/s],2.10396E-002
+,15,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,SOUTHEAST BASEBOARD HEAT,Design Size Heating Design Capacity [W],1200.34069
+,16,AirTerminal:SingleDuct:VAV:NoReheat,CORE VAV,Design Size Maximum Air Flow Rate [m3/s],0.10010
+,17,AirTerminal:SingleDuct:VAV:NoReheat,CORE VAV,Design Size Constant Minimum Air Flow Fraction,0.37299
+,18,AirTerminal:SingleDuct:VAV:NoReheat,CORE VAV,User-Specified Constant Minimum Air Flow Fraction,0.30000
+,19,AirTerminal:SingleDuct:VAV:NoReheat,CORE VAV,Design Size Minimum Air Flow Rate [m3/s],3.00310E-002
+,20,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,CORE BASEBOARD HEAT,Design Size Heating Design Capacity [W],0.00000
+,21,AirTerminal:SingleDuct:VAV:NoReheat,EAST VAV,Design Size Maximum Air Flow Rate [m3/s],0.13355
+,22,AirTerminal:SingleDuct:VAV:NoReheat,EAST VAV,Design Size Constant Minimum Air Flow Fraction,0.15977
+,23,AirTerminal:SingleDuct:VAV:NoReheat,EAST VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,24,AirTerminal:SingleDuct:VAV:NoReheat,EAST VAV,Design Size Minimum Air Flow Rate [m3/s],2.67091E-002
+,25,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,EAST BASEBOARD HEAT,Design Size Heating Design Capacity [W],511.73096
+,26,AirTerminal:SingleDuct:VAV:NoReheat,NORTHEAST VAV,Design Size Maximum Air Flow Rate [m3/s],9.42047E-002
+,27,AirTerminal:SingleDuct:VAV:NoReheat,NORTHEAST VAV,Design Size Constant Minimum Air Flow Fraction,0.12942
+,28,AirTerminal:SingleDuct:VAV:NoReheat,NORTHEAST VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,29,AirTerminal:SingleDuct:VAV:NoReheat,NORTHEAST VAV,Design Size Minimum Air Flow Rate [m3/s],1.88409E-002
+,30,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,NORTHEAST BASEBOARD HEAT,Design Size Heating Design Capacity [W],1332.45642
+,31,AirTerminal:SingleDuct:VAV:NoReheat,NORTH VAV,Design Size Maximum Air Flow Rate [m3/s],8.64189E-002
+,32,AirTerminal:SingleDuct:VAV:NoReheat,NORTH VAV,Design Size Constant Minimum Air Flow Fraction,0.24689
+,33,AirTerminal:SingleDuct:VAV:NoReheat,NORTH VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,34,AirTerminal:SingleDuct:VAV:NoReheat,NORTH VAV,Design Size Minimum Air Flow Rate [m3/s],1.72838E-002
+,35,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,NORTH BASEBOARD HEAT,Design Size Heating Design Capacity [W],579.02862
+,36,AirTerminal:SingleDuct:VAV:NoReheat,WEST VAV,Design Size Maximum Air Flow Rate [m3/s],0.15048
+,37,AirTerminal:SingleDuct:VAV:NoReheat,WEST VAV,Design Size Constant Minimum Air Flow Fraction,0.14178
+,38,AirTerminal:SingleDuct:VAV:NoReheat,WEST VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,39,AirTerminal:SingleDuct:VAV:NoReheat,WEST VAV,Design Size Minimum Air Flow Rate [m3/s],3.00966E-002
+,40,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,WEST BASEBOARD HEAT,Design Size Heating Design Capacity [W],532.48804
+,41,AirTerminal:SingleDuct:VAV:NoReheat,NORTHWEST VAV,Design Size Maximum Air Flow Rate [m3/s],0.11575
+,42,AirTerminal:SingleDuct:VAV:NoReheat,NORTHWEST VAV,Design Size Constant Minimum Air Flow Fraction,0.10533
+,43,AirTerminal:SingleDuct:VAV:NoReheat,NORTHWEST VAV,User-Specified Constant Minimum Air Flow Fraction,0.20000
+,44,AirTerminal:SingleDuct:VAV:NoReheat,NORTHWEST VAV,Design Size Minimum Air Flow Rate [m3/s],2.31495E-002
+,45,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,NORTHWEST BASEBOARD HEAT,Design Size Heating Design Capacity [W],1314.34402
+,46,AirLoopHVAC,AHU1,Sum of Air Terminal Maximum Heating Flow Rates [m3/s],0.21318
+,47,AirLoopHVAC,AHU1,Sum of Air Terminal Minimum Heating Flow Rates [m3/s],0.21318
+,48,AirLoopHVAC,AHU1,Sum of Air Terminal Maximum Flow Rates [m3/s],1.01587
+,49,AirLoopHVAC,AHU1,Adjusted Heating Design Air Flow Rate [m3/s],0.23200
+,50,AirLoopHVAC,AHU1,Adjusted Cooling Design Air Flow Rate [m3/s],1.01587
+,51,AirLoopHVAC,AHU1,Adjusted Main Design Air Flow Rate [m3/s],1.01587
+,52,AirLoopHVAC,AHU1,User Heating Air Flow Ratio [],0.30000
+,53,AirLoopHVAC,AHU1,Calculated Heating Air Flow Ratio [],0.22837
+,54,AirLoopHVAC,AHU1,Design Supply Air Flow Rate [m3/s],1.01587
+,55,Fan:VariableVolume,AHU1 RETURN FAN,Design Size Maximum Flow Rate [m3/s],1.01587
+,56,Fan:VariableVolume,AHU1 RETURN FAN,Design Electric Power Consumption [W],435.37365
+,57,Controller:OutdoorAir,AHU1 OA CONTROLLER,Maximum Outdoor Air Flow Rate [m3/s],1.01587
+,58,Controller:OutdoorAir,AHU1 OA CONTROLLER,Minimum Outdoor Air Flow Rate [m3/s],0.11250
+,59,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,Design Size High Speed Rated Air Flow Rate [m3/s],1.01587
+,60,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,Design Size High Speed Gross Rated Total Cooling Capacity [W],19314.16958
+,61,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,Design Size High Speed Rated Sensible Heat Ratio,0.79677
+,62,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,Design Size Low Speed Rated Air Flow Rate [m3/s],0.33859
+,63,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,Design Size Low Speed Gross Rated Total Cooling Capacity [W],6437.41272
+,64,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,Design Size Low Speed Gross Rated Sensible Heat Ratio,0.79677
+,65,Coil:Heating:Electric,AHU1 HEATING COIL,Design Size Nominal Capacity [W],1697.91604
+,66,Fan:VariableVolume,AHU1 SUPPLY FAN,Design Size Maximum Flow Rate [m3/s],1.01587
+,67,Fan:VariableVolume,AHU1 SUPPLY FAN,Design Electric Power Consumption [W],435.37365
+
+
+DX Cooling Coil AHRI 2023 Standard Rating Information
+
+,,Component Type,Component Name,Standard Rating (Net) Cooling Capacity {W},Standard Rating Net COP2 {W/W},EER2 {Btu/W-h},SEER2 User {Btu/W-h},SEER2 Standard {Btu/W-h},IEER 2022 {Btu/W-h}
+,1,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,18369.9,2.59,8.83,12.30,12.25,11.9
+
+
+VAV DX Cooling Coil Standard Rating Information
+
+,,DX Coil Type,DX Coil Name,Fan Type,Fan Name,Standard Net Cooling Capacity {W},Standard Net Cooling Capacity {Btu/h},IEER {Btu/W-h},COP 100% Capacity {W/W},COP 75% Capacity {W/W},COP 50% Capacity {W/W},COP 25% Capacity {W/W},EER 100% Capacity {Btu/W-h},EER 75% Capacity {Btu/W-h},EER 50% Capacity {Btu/W-h},EER 25% Capacity {Btu/W-h},Supply Air Flow 100% {kg/s},Supply Air Flow 75% {kg/s},Supply Air Flow 50% {kg/s},Supply Air Flow 25% {kg/s}
+,1,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,N/A,N/A,18507.79,63151.20,12.23,2.55,3.25,3.92,4.73,8.71,11.10,13.39,16.15,1.1593,0.9272,0.6639,0.2748
+
+
+DX Cooling Coil Standard Rating Information
+
+,,Component Type,Component Name,Standard Rating (Net) Cooling Capacity {W},Standard Rating Net COP {W/W},EER {Btu/W-h},SEER User {Btu/W-h},SEER Standard {Btu/W-h},IEER {Btu/W-h}
+,1,Coil:Cooling:DX:TwoSpeed,AHU1 COOLING COIL,18507.8,2.5530024143500203,8.71120582715322,N/A,N/A,12.22618983730541
+
+
+Environment
+
+,,Environment Name,Environment Type,Start Date,End Date,Start DayOfWeek,Duration {#days},Source:Start DayOfWeek,Use Daylight Saving,Use Holidays,Apply Weekend Holiday Rule,Use Rain Values,Use Snow Values,Sky Temperature Model
+,1,HEATINGSIZING,User Selected WeatherFile RunPeriod (Design),01/01,01/31,Tuesday,31,Use RunPeriod Specified Day,Yes,No,No,Yes,Yes,Clark and Allen
+
+
+Environment:Special Days
+
+,,Special Day Name,Special Day Type,Source,Start Date,Duration {#days}
+,1,NEW YEARS DAY,Holiday,InputFile,01/01,1
+,2,VETERANS DAY,Holiday,InputFile,11/11,1
+,3,CHRISTMAS,Holiday,InputFile,12/25,1
+,4,INDEPENDENCE DAY,Holiday,InputFile,07/04,1
+,5,MLK DAY,Holiday,InputFile,01/21,1
+,6,PRESIDENTS DAY,Holiday,InputFile,02/18,1
+,7,MEMORIAL DAY,Holiday,InputFile,05/27,1
+,8,LABOR DAY,Holiday,InputFile,09/02,1
+,9,COLUMBUS DAY,Holiday,InputFile,10/14,1
+,10,THANKSGIVING,Holiday,InputFile,11/28,1
+
+
+Environment:Daylight Saving
+
+,,Daylight Saving Indicator,Source,Start Date,End Date
+,1,Yes,InputFile,03/10,11/03
+
+
+Environment:WarmupDays
+
+,,NumberofWarmupDays
+,1,3
+
+
+Tabular Report
+
+,,Style,Unit Conversion,Format Reals
+,1,COMMA,None,Yes
+
+
+Warmup Convergence Information
+
+,,Zone Name,Environment Type/Name,Average Warmup Temperature Difference {deltaC},Std Dev Warmup Temperature Difference {deltaC},Max Temperature Pass/Fail Convergence,Min Temperature Pass/Fail Convergence,Average Warmup Load Difference {W},Std Dev Warmup Load Difference {W},Heating Load Pass/Fail Convergence,Cooling Load Pass/Fail Convergence
+,1,SOUTHWEST,SizingPeriod: HEATINGSIZING,0.2563759273,0.5716709837,Pass,Pass,0.4326275690,0.9184769845,Pass,Pass
+,2,SOUTH,SizingPeriod: HEATINGSIZING,0.1864867981,0.2451121708,Pass,Pass,0.1857857021,0.8337253602,Pass,Pass
+,3,SOUTHEAST,SizingPeriod: HEATINGSIZING,0.2699582903,0.5558517235,Pass,Pass,0.4436934649,1.0113098173,Pass,Pass
+,4,CORE,SizingPeriod: HEATINGSIZING,0.1135798208,0.2134738508,Pass,Pass,1.5196677166,9.6814277817,Pass,Pass
+,5,EAST,SizingPeriod: HEATINGSIZING,0.1818848646,0.2745654869,Pass,Pass,0.2256915432,0.8126439025,Pass,Pass
+,6,NORTHEAST,SizingPeriod: HEATINGSIZING,0.2594369765,0.5802504588,Pass,Pass,0.8800874984,4.1274897932,Pass,Pass
+,7,NORTH,SizingPeriod: HEATINGSIZING,0.1881301575,0.2923201379,Pass,Pass,0.5771602924,2.5232279857,Pass,Pass
+,8,WEST,SizingPeriod: HEATINGSIZING,0.1754772205,0.3044587162,Pass,Pass,0.2611635866,0.8354340614,Pass,Pass
+,9,NORTHWEST,SizingPeriod: HEATINGSIZING,0.2597191501,0.5854962541,Pass,Pass,0.5012617926,0.9571933612,Pass,Pass
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Annual Heat Emissions Report
+FOR:,Entire Facility
+Annual Heat Emissions Summary
+
+,,Envelope Convection,Zone Exfiltration,Zone Exhaust Air,HVAC Relief Air,HVAC Reject Heat,Total
+,Heat Emissions [GJ],0.00,0.00,0.00,0.00,0.00,0.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Annual Thermal Resilience Summary
+FOR:,Entire Facility
+Heat Index Hours
+
+,,Safe (≤ 26.7°C) [hr],Caution (> 26.7°C, ≤ 32.2°C) [hr],Extreme Caution (> 32.2°C, ≤ 39.4°C) [hr],Danger (> 39.4°C, ≤ 51.7°C) [hr],Extreme Danger (> 51.7°C) [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00
+
+
+Heat Index OccupantHours
+
+,,Safe (≤ 26.7°C) [hr],Caution (> 26.7°C, ≤ 32.2°C) [hr],Extreme Caution (> 32.2°C, ≤ 39.4°C) [hr],Danger (> 39.4°C, ≤ 51.7°C) [hr],Extreme Danger (> 51.7°C) [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00
+
+
+Heat Index OccupiedHours
+
+,,Safe (≤ 26.7°C) [hr],Caution (> 26.7°C, ≤ 32.2°C) [hr],Extreme Caution (> 32.2°C, ≤ 39.4°C) [hr],Danger (> 39.4°C, ≤ 51.7°C) [hr],Extreme Danger (> 51.7°C) [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00
+
+
+Humidex Hours
+
+,,Little to no Discomfort (≤ 29) [hr],Some Discomfort (> 29, ≤ 40) [hr],Great Discomfort; Avoid Exertion (> 40, ≤ 45) [hr],Dangerous (> 45, ≤ 50) [hr],Heat Stroke Quite Possible (> 50) [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00
+
+
+Humidex OccupantHours
+
+,,Little to no Discomfort (≤ 29) [hr],Some Discomfort (> 29, ≤ 40) [hr],Great Discomfort; Avoid Exertion (> 40, ≤ 45) [hr],Dangerous (> 45, ≤ 50) [hr],Heat Stroke Quite Possible (> 50) [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00
+
+
+Humidex OccupiedHours
+
+,,Little to no Discomfort (≤ 29) [hr],Some Discomfort (> 29, ≤ 40) [hr],Great Discomfort; Avoid Exertion (> 40, ≤ 45) [hr],Dangerous (> 45, ≤ 50) [hr],Heat Stroke Quite Possible (> 50) [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00
+
+
+Hours of Safety for Cold Events
+
+,,Hours of Safety [hr],End Time of the Safety Duration,Safe Temperature Exceedance Hours [hr],Safe Temperature Exceedance OccupantHours [hr],Safe Temperature Exceedance OccupiedHours [hr]
+,SOUTHWEST,0.00,-,0.00,0.00,0.00
+,SOUTH,0.00,-,0.00,0.00,0.00
+,SOUTHEAST,0.00,-,0.00,0.00,0.00
+,CORE,0.00,-,0.00,0.00,0.00
+,EAST,0.00,-,0.00,0.00,0.00
+,NORTHEAST,0.00,-,0.00,0.00,0.00
+,NORTH,0.00,-,0.00,0.00,0.00
+,WEST,0.00,-,0.00,0.00,0.00
+,NORTHWEST,0.00,-,0.00,0.00,0.00
+,Min,0.00,-,0.00,0.00,0.00
+,Max,0.00,-,0.00,0.00,0.00
+,Average,0.00,-,0.00,0.00,0.00
+,Sum,0.00,-,0.00,0.00,0.00
+
+
+Hours of Safety for Heat Events
+
+,,Hours of Safety [hr],End Time of the Safety Duration,Safe Temperature Exceedance Hours [hr],Safe Temperature Exceedance OccupantHours [hr],Safe Temperature Exceedance OccupiedHours [hr]
+,SOUTHWEST,0.00,-,0.00,0.00,0.00
+,SOUTH,0.00,-,0.00,0.00,0.00
+,SOUTHEAST,0.00,-,0.00,0.00,0.00
+,CORE,0.00,-,0.00,0.00,0.00
+,EAST,0.00,-,0.00,0.00,0.00
+,NORTHEAST,0.00,-,0.00,0.00,0.00
+,NORTH,0.00,-,0.00,0.00,0.00
+,WEST,0.00,-,0.00,0.00,0.00
+,NORTHWEST,0.00,-,0.00,0.00,0.00
+,Min,0.00,-,0.00,0.00,0.00
+,Max,0.00,-,0.00,0.00,0.00
+,Average,0.00,-,0.00,0.00,0.00
+,Sum,0.00,-,0.00,0.00,0.00
+
+
+Unmet Degree-Hours
+
+,,Cooling Setpoint Unmet Degree-Hours [°C·hr],Cooling Setpoint Unmet Occupant-Weighted Degree-Hours [°C·hr],Cooling Setpoint Unmet Occupied Degree-Hours [°C·hr],Heating Setpoint Unmet Degree-Hours [°C·hr],Heating Setpoint Unmet Occupant-Weighted Degree-Hours [°C·hr],Heating Setpoint Unmet Occupied Degree-Hours [°C·hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+Discomfort-weighted Exceedance OccupantHours
+
+,,Very-cold Exceedance OccupantHours [hr],Cool Exceedance OccupantHours [hr],Warm Exceedance OccupantHours [hr],Very-hot Exceedance OccupantHours [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00
+
+
+Discomfort-weighted Exceedance OccupiedHours
+
+,,Very-cold Exceedance OccupantHours [hr],Cool Exceedance OccupantHours [hr],Warm Exceedance OccupantHours [hr],Very-hot Exceedance OccupantHours [hr]
+,SOUTHWEST,0.00,0.00,0.00,0.00
+,SOUTH,0.00,0.00,0.00,0.00
+,SOUTHEAST,0.00,0.00,0.00,0.00
+,CORE,0.00,0.00,0.00,0.00
+,EAST,0.00,0.00,0.00,0.00
+,NORTHEAST,0.00,0.00,0.00,0.00
+,NORTH,0.00,0.00,0.00,0.00
+,WEST,0.00,0.00,0.00,0.00
+,NORTHWEST,0.00,0.00,0.00,0.00
+,Min,0.00,0.00,0.00,0.00
+,Max,0.00,0.00,0.00,0.00
+,Average,0.00,0.00,0.00,0.00
+,Sum,0.00,0.00,0.00,0.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Climatic Data Summary
+FOR:,Entire Facility
+SizingPeriod:DesignDay
+
+,,Maximum Dry Bulb [C],Daily Temperature Range [deltaC],Humidity Value,Humidity Type,Wind Speed [m/s],Wind Direction
+,None,,,,,,
+
+
+Monthly Precipitation Summary
+
+,,Monthly Total Precipitation from .epw [mm],Monthly Total Hours of Rain from .epw,Monthly Total Precipitation in Site:Precipitation [mm],Monthly Total Roof Irrigation Depth [mm],Monthly Total Rain Collection Volume [m3]
+,Jan,0.00,0,,,
+,Feb,0.00,0,,,
+,Mar,0.00,0,,,
+,Apr,0.00,0,,,
+,May,0.00,0,,,
+,Jun,0.00,0,,,
+,Jul,0.00,0,,,
+,Aug,0.00,0,,,
+,Sep,0.00,0,,,
+,Oct,0.00,0,,,
+,Nov,0.00,0,,,
+,Dec,0.00,0,,,
+
+
+Weather Statistics File
+
+,,Value
+,None,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Envelope Summary
+FOR:,Entire Facility
+Opaque Exterior
+
+,,Construction,Zone,Space,Reflectance,U-Factor with Film [W/m2-K],U-Factor no Film [W/m2-K],Gross Area [m2],Net Area [m2],Azimuth [deg],Tilt [deg],Cardinal Direction
+,9EEC6C,EXTERIOR WALL,SOUTHWEST,SOUTHWEST,0.30,0.213,0.220,14.00,11.00,180.00,90.00,S
+,2CE9ED,EXTERIOR WALL,SOUTHWEST,SOUTHWEST,0.30,0.213,0.220,14.00,11.00,270.00,90.00,W
+,9C9C64,EXTERIOR WALL,SOUTH,SOUTH,0.30,0.213,0.220,24.50,20.00,180.00,90.00,S
+,35B430,EXTERIOR WALL,SOUTHEAST,SOUTHEAST,0.30,0.213,0.220,14.00,11.00,180.00,90.00,S
+,DE5FCD,EXTERIOR WALL,SOUTHEAST,SOUTHEAST,0.30,0.213,0.220,14.00,11.00,90.00,90.00,E
+,812086,EXTERIOR WALL,EAST,EAST,0.30,0.213,0.220,24.50,20.00,90.00,90.00,E
+,1F303D,EXTERIOR WALL,NORTHEAST,NORTHEAST,0.30,0.213,0.220,14.00,11.00,90.00,90.00,E
+,51FD4C,EXTERIOR WALL,NORTHEAST,NORTHEAST,0.30,0.213,0.220,14.00,11.00,0.00,90.00,N
+,E9ABFB,EXTERIOR WALL,NORTH,NORTH,0.30,0.213,0.220,24.50,20.00,0.00,90.00,N
+,CC8CE4,EXTERIOR WALL,WEST,WEST,0.30,0.213,0.220,24.50,20.00,270.00,90.00,W
+,1243A9,EXTERIOR WALL,NORTHWEST,NORTHWEST,0.30,0.213,0.220,14.00,11.00,270.00,90.00,W
+,39A078,EXTERIOR WALL,NORTHWEST,NORTHWEST,0.30,0.213,0.220,14.00,11.00,0.00,90.00,N
+
+
+Opaque Interior
+
+,,Construction,Zone,Space,Adjacent Surface,Reflectance,U-Factor with Film [W/m2-K],U-Factor no Film [W/m2-K],Gross Area [m2],Net Area [m2],Azimuth [deg],Tilt [deg],Cardinal Direction
+,9413D6,INTERIOR WALL,SOUTHWEST,SOUTHWEST,23ECC0,0.30,1.595,2.581,14.00,14.00,90.00,90.00,E
+,57EA61,INTERIOR WALL,SOUTHWEST,SOUTHWEST,9C6079,0.30,1.595,2.581,14.00,14.00,0.00,90.00,N
+,4DC48F,INTERIOR FLOOR,SOUTHWEST,SOUTHWEST,4DC48F,0.30,0.986,1.449,16.00,16.00,0.00,180.00,
+,50E81D,EXTERIOR ROOF,SOUTHWEST,SOUTHWEST,50E81D,0.30,1.105,1.449,16.00,16.00,180.00,0.00,
+,23ECC0,INTERIOR WALL,SOUTH,SOUTH,9413D6,0.30,1.595,2.581,14.00,14.00,270.00,90.00,W
+,A8971B,INTERIOR WALL,SOUTH,SOUTH,A7425A,0.30,1.595,2.581,24.50,24.50,0.00,90.00,N
+,736A53,INTERIOR WALL,SOUTH,SOUTH,2B7E30,0.30,1.595,2.581,14.00,14.00,90.00,90.00,E
+,57BB81,INTERIOR FLOOR,SOUTH,SOUTH,57BB81,0.30,0.986,1.449,28.00,28.00,0.00,180.00,
+,9D68BB,INTERIOR CEILING,SOUTH,SOUTH,9D68BB,0.30,1.105,1.449,28.00,28.00,180.00,0.00,
+,2B7E30,INTERIOR WALL,SOUTHEAST,SOUTHEAST,736A53,0.30,1.595,2.581,14.00,14.00,270.00,90.00,W
+,29AF37,INTERIOR WALL,SOUTHEAST,SOUTHEAST,DB49B0,0.30,1.595,2.581,14.00,14.00,0.00,90.00,N
+,D4BDF5,INTERIOR FLOOR,SOUTHEAST,SOUTHEAST,D4BDF5,0.30,0.986,1.449,16.00,16.00,0.00,180.00,
+,C7F770,INTERIOR CEILING,SOUTHEAST,SOUTHEAST,C7F770,0.30,1.105,1.449,16.00,16.00,180.00,0.00,
+,A7425A,INTERIOR WALL,CORE,CORE,A8971B,0.30,1.595,2.581,24.50,24.50,180.00,90.00,S
+,A50CFB,INTERIOR WALL,CORE,CORE,E21471,0.30,1.595,2.581,24.50,24.50,270.00,90.00,W
+,ADB240,INTERIOR WALL,CORE,CORE,28EF27,0.30,1.595,2.581,24.50,24.50,0.00,90.00,N
+,15BE36,INTERIOR WALL,CORE,CORE,644254,0.30,1.595,2.581,24.50,24.50,90.00,90.00,E
+,269A12,INTERIOR FLOOR,CORE,CORE,269A12,0.30,0.986,1.449,49.00,49.00,0.00,180.00,
+,956509,INTERIOR CEILING,CORE,CORE,956509,0.30,1.105,1.449,49.00,49.00,180.00,0.00,
+,DB49B0,INTERIOR WALL,EAST,EAST,29AF37,0.30,1.595,2.581,14.00,14.00,180.00,90.00,S
+,644254,INTERIOR WALL,EAST,EAST,15BE36,0.30,1.595,2.581,24.50,24.50,270.00,90.00,W
+,1F6164,INTERIOR WALL,EAST,EAST,D7E31B,0.30,1.595,2.581,14.00,14.00,0.00,90.00,N
+,5C7607,INTERIOR FLOOR,EAST,EAST,5C7607,0.30,0.986,1.449,28.00,28.00,0.00,180.00,
+,428E76,INTERIOR CEILING,EAST,EAST,428E76,0.30,1.105,1.449,28.00,28.00,180.00,0.00,
+,D7E31B,INTERIOR WALL,NORTHEAST,NORTHEAST,1F6164,0.30,1.595,2.581,14.00,14.00,180.00,90.00,S
+,E2290C,INTERIOR WALL,NORTHEAST,NORTHEAST,A62979,0.30,1.595,2.581,14.00,14.00,270.00,90.00,W
+,47F3D7,INTERIOR FLOOR,NORTHEAST,NORTHEAST,47F3D7,0.30,0.986,1.449,16.00,16.00,0.00,180.00,
+,34A308,INTERIOR CEILING,NORTHEAST,NORTHEAST,34A308,0.30,1.105,1.449,16.00,16.00,180.00,0.00,
+,28EF27,INTERIOR WALL,NORTH,NORTH,ADB240,0.30,1.595,2.581,24.50,24.50,180.00,90.00,S
+,223E2A,INTERIOR WALL,NORTH,NORTH,3BA44C,0.30,1.595,2.581,14.00,14.00,270.00,90.00,W
+,A62979,INTERIOR WALL,NORTH,NORTH,E2290C,0.30,1.595,2.581,14.00,14.00,90.00,90.00,E
+,2FF84C,INTERIOR FLOOR,NORTH,NORTH,2FF84C,0.30,0.986,1.449,28.00,28.00,0.00,180.00,
+,B0FF23,INTERIOR CEILING,NORTH,NORTH,B0FF23,0.30,1.105,1.449,28.00,28.00,180.00,0.00,
+,9C6079,INTERIOR WALL,WEST,WEST,57EA61,0.30,1.595,2.581,14.00,14.00,180.00,90.00,S
+,8C4BE8,INTERIOR WALL,WEST,WEST,976945,0.30,1.595,2.581,14.00,14.00,0.00,90.00,N
+,E21471,INTERIOR WALL,WEST,WEST,A50CFB,0.30,1.595,2.581,24.50,24.50,90.00,90.00,E
+,313383,INTERIOR FLOOR,WEST,WEST,313383,0.30,0.986,1.449,28.00,28.00,0.00,180.00,
+,9BD86D,INTERIOR CEILING,WEST,WEST,9BD86D,0.30,1.105,1.449,28.00,28.00,180.00,0.00,
+,976945,INTERIOR WALL,NORTHWEST,NORTHWEST,8C4BE8,0.30,1.595,2.581,14.00,14.00,180.00,90.00,S
+,3BA44C,INTERIOR WALL,NORTHWEST,NORTHWEST,223E2A,0.30,1.595,2.581,14.00,14.00,90.00,90.00,E
+,922E83,INTERIOR FLOOR,NORTHWEST,NORTHWEST,922E83,0.30,0.986,1.449,16.00,16.00,0.00,180.00,
+,3BC55C,INTERIOR CEILING,NORTHWEST,NORTHWEST,3BC55C,0.30,1.105,1.449,16.00,16.00,180.00,0.00,
+
+
+Exterior Fenestration
+
+,,Construction,Zone,Space,Frame and Divider,Glass Area [m2],Frame Area [m2],Divider Area [m2],Area of One Opening [m2],Area of Multiplied Openings [m2],Glass U-Factor [W/m2-K],Glass SHGC,Glass Visible Transmittance,Frame Conductance [W/m2-K],Divider Conductance [W/m2-K],NFRC Product Type,Assembly U-Factor [W/m2-K],Assembly SHGC,Assembly Visible Transmittance,Shade Control,Parent Surface,Azimuth [deg],Tilt [deg],Cardinal Direction
+,87D9EC,EXTERIOR WINDOW,SOUTHWEST,SOUTHWEST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,9EEC6C,180.00,90.00,S
+,B5D543,EXTERIOR WINDOW,SOUTHWEST,SOUTHWEST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,2CE9ED,270.00,90.00,W
+,72F089,EXTERIOR WINDOW,SOUTH,SOUTH,,4.50,0.00,0.00,4.50,4.50,2.001,0.501,0.420,,,,,,,No,9C9C64,180.00,90.00,S
+,6E2437,EXTERIOR WINDOW,SOUTHEAST,SOUTHEAST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,35B430,180.00,90.00,S
+,704EC2,EXTERIOR WINDOW,SOUTHEAST,SOUTHEAST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,DE5FCD,90.00,90.00,E
+,FF2C82,EXTERIOR WINDOW,EAST,EAST,,4.50,0.00,0.00,4.50,4.50,2.001,0.501,0.420,,,,,,,No,812086,90.00,90.00,E
+,9BDB24,EXTERIOR WINDOW,NORTHEAST,NORTHEAST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,1F303D,90.00,90.00,E
+,8063A7,EXTERIOR WINDOW,NORTHEAST,NORTHEAST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,51FD4C,0.00,90.00,N
+,143FF9,EXTERIOR WINDOW,NORTH,NORTH,,4.50,0.00,0.00,4.50,4.50,2.001,0.501,0.420,,,,,,,No,E9ABFB,0.00,90.00,N
+,77C5AD,EXTERIOR WINDOW,WEST,WEST,,4.50,0.00,0.00,4.50,4.50,2.001,0.501,0.420,,,,,,,No,CC8CE4,270.00,90.00,W
+,E79456,EXTERIOR WINDOW,NORTHWEST,NORTHWEST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,1243A9,270.00,90.00,W
+,1D9C77,EXTERIOR WINDOW,NORTHWEST,NORTHWEST,,3.00,0.00,0.00,3.00,3.00,2.001,0.501,0.420,,,,,,,No,39A078,0.00,90.00,N
+,Total or Average,,,,,,,,,42.00,2.001,0.501,0.420,,,,,,,,,,,
+,North Total or Average,,,,,,,,,10.50,2.001,0.501,0.420,,,,,,,,,,,
+,Non-North Total or Average,,,,,,,,,31.50,2.001,0.501,0.420,,,,,,,,,,,
+
+
+Exterior Fenestration Shaded State
+
+,,Frame and Divider,Glass U-Factor [W/m2-K],Glass SHGC,Glass Visible Transmittance,NFRC Product Type,Assembly U-Factor [W/m2-K],Assembly SHGC,Assembly Visible Transmittance
+,None,,,,,,,,
+
+
+Interior Fenestration
+
+,,Construction,Zone,Space,Area of One Opening [m2],Area of Openings [m2],Glass U-Factor [W/m2-K],Glass SHGC,Glass Visible Transmittance,Parent Surface
+,Total or Average,,,,,0.00,-,-,-,
+
+
+Exterior Door
+
+,,Construction,Zone,Space,U-Factor with Film [W/m2-K],U-Factor no Film [W/m2-K],Gross Area [m2],Parent Surface
+,None,,,,,,,
+
+
+Interior Door
+
+,,Construction,Zone,Space,U-Factor with Film [W/m2-K],U-Factor no Film [W/m2-K],Gross Area [m2],Parent Surface
+,None,,,,,,,
+
+
+Opaque Construction Layers
+
+,,Layer 1,Layer 2,Layer 3,Layer 4,Layer 5,Layer 6,Layer 7,Layer 8,Layer 9,Layer 10
+,INTERIOR FLOOR,F16 Acoustic tile,F05 CEILING AIR SPACE RESISTANCE,M11 100mm lightweight concrete,,,,,,,
+,EXTERIOR WALL,M01 100mm brick,M15 200mm heavyweight concrete,I02 50mm insulation board,F04 WALL AIR SPACE RESISTANCE,G01a 19mm gypsum board,,,,,
+,INTERIOR WALL,G01a 19mm gypsum board,F04 WALL AIR SPACE RESISTANCE,G01a 19mm gypsum board,,,,,,,
+,EXTERIOR ROOF,M11 100mm lightweight concrete,F05 CEILING AIR SPACE RESISTANCE,F16 Acoustic tile,,,,,,,
+,INTERIOR CEILING,M11 100mm lightweight concrete,F05 CEILING AIR SPACE RESISTANCE,F16 Acoustic tile,,,,,,,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Shading Summary
+FOR:,Entire Facility
+Sunlit Fraction
+
+,,March 21 9am,March 21 noon,March 21 3pm,June 21 9am,June 21 noon,June 21 3pm,December 21 9am,December 21 noon,December 21 3pm
+,None,,,,,,,,,
+
+
+Window Control
+
+,,Name,Type,Shaded Construction,Control,Glare Control
+,None,,,,,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Lighting Summary
+FOR:,Entire Facility
+Interior Lighting
+
+,,Zone Name,Space Name,Space Type,Lighting Power Density [W/m2],Space Area [m2],Total Power [W],End Use Subcategory,Schedule Name,Scheduled Hours/Week [hr],Hours/Week > 1% [hr],Full Load Hours/Week [hr],Return Air Fraction,Conditioned (Y/N),Consumption [GJ]
+,SOUTHWEST LIGHTS,SOUTHWEST,SOUTHWEST,GENERAL,8.5000,16.00,136.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,SOUTH LIGHTS,SOUTH,SOUTH,GENERAL,8.5000,28.00,238.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,SOUTHEAST LIGHTS,SOUTHEAST,SOUTHEAST,GENERAL,8.5000,16.00,136.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,CORE LIGHTS,CORE,CORE,GENERAL,8.5000,49.00,416.50,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,EAST LIGHTS,EAST,EAST,GENERAL,8.5000,28.00,238.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,NORTHEAST LIGHTS,NORTHEAST,NORTHEAST,GENERAL,8.5000,16.00,136.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,NORTH LIGHTS,NORTH,NORTH,GENERAL,8.5000,28.00,238.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,WEST LIGHTS,WEST,WEST,GENERAL,8.5000,28.00,238.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,NORTHWEST LIGHTS,NORTHWEST,NORTHWEST,GENERAL,8.5000,16.00,136.00,General,LIGHTSCH,0.00,,,0.0000,Y,0.00
+,Interior Lighting Total,,,,8.5000,225.00,1912.50,,,,,,,,0.00
+
+
+Daylighting
+
+,,Zone,Control Name,Daylighting Method,Control Type,Fraction Controlled,Lighting Installed in Zone [W],Lighting Controlled [W]
+,None,,,,,,,
+
+
+Exterior Lighting
+
+,,Total Watts,Astronomical Clock/Schedule,Schedule Name,Scheduled Hours/Week [hr],Hours/Week > 1% [hr],Full Load Hours/Week [hr],Consumption [GJ]
+,Exterior Lighting Total,0.00,,,,,,0.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Equipment Summary
+FOR:,Entire Facility
+Central Plant
+
+,,Type,Reference Capacity [W],Reference Efficiency [W/W],Rated Capacity [W],Rated Efficiency [W/W],IPLV in SI Units [W/W],IPLV in IP Units [Btu/W-h]
+,None,,,,,,,
+
+
+Cooling Coils
+
+,,Type,Design Coil Load [W],Nominal Total Capacity [W],Nominal Sensible Capacity [W],Nominal Latent Capacity [W],Nominal Sensible Heat Ratio,Nominal Efficiency [W/W],Nominal Coil UA Value [W/C],Nominal Coil Surface Area [m2]
+,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,,19314.17,15388.91,3925.26,0.80,3.00,,
+Nominal values are gross at rated conditions, i.e., the supply air fan heat and electric power NOT accounted for.
+
+
+DX Cooling Coil Standard Ratings 2017
+
+,,Cooling Coil Type (1),Standard Rating Net Cooling Capacity [W][2],Standard Rating Net COP [W/W][2],EER [Btu/W-h][2],SEER User [Btu/W-h][2,3],SEER Standard [Btu/W-h][2,3],IEER [Btu/W-h][2]
+,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,18507.8,2.55,8.71,N/A,N/A,12.2
+<p>ANSI/AHRI ratings account for supply air fan heat and electric power.</p>
+<ol>
+  <li>EnergyPlus object type.</li>
+  <li>Capacity less than 65K Btu/h (19050 W) - calculated as per AHRI Standard 210/240-2017.<br>
+      Capacity of 65K Btu/h (19050 W) to less than 135K Btu/h (39565 W) - calculated as per AHRI Standard 340/360-2007.<br>
+      Capacity from 135K (39565 W) to 250K Btu/hr (73268 W) - calculated as per AHRI Standard 365-2009 - Ratings not yet supported in EnergyPlus.
+  </li>
+  <li>SEER (User) is calculated using user-input PLF curve and cooling coefficient of degradation.<br>
+      SEER (Standard) is calculated using the default PLF curve and cooling coefficient of degradation from the appropriate AHRI standard.
+  </li>
+</ol>
+
+
+DX Cooling Coil Standard Ratings 2023
+
+,,Cooling Coil Type (1),Standard Rating Net Cooling Capacity [W][2],Standard Rating Net COP2 [W/W][2,4],EER2 [Btu/W-h][2,4],SEER2 User [Btu/W-h][2,3],SEER2 Standard [Btu/W-h][2,3],IEER [Btu/W-h][2]
+,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,18369.9,2.59,8.83,12.30,12.25,11.9
+<p>ANSI/AHRI ratings account for supply air fan heat and electric power.</p>
+<ol>
+  <li>EnergyPlus object type.</li>
+  <li>
+    Capacity less than 65K Btu/h (19050 W) - calculated as per AHRI Standard 210/240-2023.<br>
+    Capacity of 65K Btu/h (19050 W) to less than 135K Btu/h (39565 W) - calculated as per AHRI Standard 340/360-2022.<br>
+    Capacity from 135K (39565 W) to 250K Btu/hr (73268 W) - calculated as per AHRI Standard 365-2009 - Ratings not yet supported in EnergyPlus.
+  </li>
+  <li>
+    SEER2 (User) is calculated using user-input PLF curve and cooling coefficient of degradation.<br>
+    SEER2 (Standard) is calculated using the default PLF curve and cooling coefficient of degradation from the appropriate AHRI standard.
+  </li>
+  <li>Value for the Full Speed of the coil.</li>
+</ol>
+
+
+DX Cooling Coil ASHRAE 127 Standard Ratings Report
+
+,,DX Cooling Coil Type,Rated Net Cooling Capacity Test A [W],Rated Electric Power Test A [W],Rated Net Cooling Capacity Test B [W],Rated Electric Power Test B [W],Rated Net Cooling Capacity Test C [W],Rated Electric Power Test C [W],Rated Net Cooling Capacity Test D [W],Rated Electric Power Test D [W]
+,None,,,,,,,,,
+
+
+Heat Pump ACCA Manual S Report
+
+,,Heat Pump Name,Heat Pump Type,Heat Pump Coil Type,Sizing Method,Total Load,Sensible Load,Total Capacity,Sensible Capacity,Total Capacity Sizing Factor,Sensible Capacity Sizing Factor,Latent Capacity Sizing Factor
+,None,,,,,,,,,,,
+
+
+Water-to-Air Heat Pumps at Rated Temperatures Report
+
+,,Coil Type,Rated Total Capacity [W],Rated Sensible Capacity [W],Rated Power[W],Rated COP [W/W],Rated Air Dry-bulb Temperature [C],Rated Air Wet-bulb Temperature [C],Rated Water Temperature [C],Design Day used for Sizing
+,None,,,,,,,,,
+
+
+DX Heating Coils
+
+,,DX Heating Coil Type,Heating to Cooling Capacity Sizing Ratio,High Temperature Heating (net) Rating Capacity [W],Low Temperature Heating (net) Rating Capacity [W],HSPF [Btu/W-h],Region Number,Minimum Outdoor Dry-Bulb Temperature for Compressor Operation [C],Supplemental Heat High Shutoff Temperature [C],Airloop Name
+,None,,,,,,,,,
+
+
+DX Heating Coils AHRI 2023
+
+,,DX Heating Coil Type,High Temperature Heating (net) Rating Capacity [W],Low Temperature Heating (net) Rating Capacity [W],HSPF2 [Btu/W-h],Region Number,Minimum Outdoor Dry-Bulb Temperature for Compressor Operation [C],Airloop Name
+,None,,,,,,,
+
+
+Heating Coils
+
+,,Type,Design Coil Load [W],Nominal Total Capacity [W],Nominal Efficiency [W/W],Used as Supplementary Heat,Airloop Name,Plantloop Name
+,AHU1 HEATING COIL,Coil:Heating:Electric,,1697.92,1.00,No,AHU1,N/A
+
+
+Fans
+
+,,Type,Total Efficiency [W/W],Delta Pressure [pa],Max Air Flow Rate [m3/s],Rated Electricity Rate [W],Rated Power Per Max Air Flow Rate [W-s/m3],Motor Heat In Air Fraction,Fan Energy Index,End Use Subcategory,Design Day Name for Fan Sizing Peak,Date/Time for Fan Sizing Peak,Purpose,Is Autosized,Motor Efficiency,Motor Heat to Zone Fraction,Motor Loss Zone Name,Speed Control Method,Number of Speeds,Airloop Name
+,AHU1 RETURN FAN,Fan:VariableVolume,0.70,300.00,1.02,435.37,428.57,1.00,2.08,General,,,N/A,Yes,0.90,0.00,N/A,Continuous,N/A,AHU1
+,AHU1 SUPPLY FAN,Fan:VariableVolume,0.70,300.00,1.02,435.37,428.57,1.00,2.08,General,,,N/A,Yes,0.90,0.00,N/A,Continuous,N/A,AHU1
+
+
+Fan Power Fractions
+
+,,Type,Flow Frac 0.0,Flow Frac 0.1,Flow Frac 0.2,Flow Frac 0.3,Flow Frac 0.4,Flow Frac 0.5,Flow Frac 0.6,Flow Frac 0.7,Flow Frac 0.8,Flow Frac 0.9,Flow Frac 1.0
+,AHU1 RETURN FAN,Fan:VariableVolume,0.00,0.38,0.40,0.42,0.45,0.48,0.53,0.61,0.70,0.83,1.00
+,AHU1 SUPPLY FAN,Fan:VariableVolume,0.00,0.07,0.07,0.09,0.12,0.18,0.27,0.39,0.55,0.75,1.00
+Values are the fraction of full-load power at each flow fraction including any part-load adjustments specified in the fan object.
+
+
+Pumps
+
+,,Type,Control,Head [pa],Water Flow [m3/s],Electricity Rate [W],Power Per Water Flow Rate [W-s/m3],Motor Efficiency [W/W],End Use Subcategory,Is Autosized,Plantloop Name,Plantloop Branch Name
+,None,,,,,,,,,,,
+
+
+Service Water Heating
+
+,,Type,Storage Volume [m3],Input [W],Thermal Efficiency [W/W],Recovery Efficiency [W/W],Energy Factor,Fuel Type,Set Point Schedule Name for Heater 1,Set Point at 11am First Wednesday for Heater 1 [C],Days with Same 11am Value for Heater 1,Month Assumed for Heater 1,Set Point Schedule Name for Heater 2,Set Point at 11am First Wednesday for Heater 2 [C],Days with Same 11am Value for Heater 2,Month Assumed for Heater 2,Peak Use Water Flow Rate [m3/s],Use Flow Rate Fraction Schedule Name,Ambient Temperature Zone Name
+,None,,,,,,,,,,,,,,,,,,
+
+
+Water Use
+
+,,Zone,End-Use Subcategory,WaterUse Connection Name,Peak Water Flow Rate [m3/s],Peak Flow Multipler Schedule,Peak Flow Multipler Schedule Maximum,Target Temperature Schedule,Target Temperature  Schedule Maximum [C],Hot Supply Temperature Schedule,Hot Supply Temperature  Schedule Maximum [C],Cold Supply Temperature Schedule,Cold Supply Temperature  Schedule Minimum [C],Sensible Fraction Schedule,Sensible Fraction  Schedule Maximum,Latent Fraction Schedule,Latent Fraction  Schedule Maximum
+,None,,,,,,,,,,,,,,,,
+
+
+WaterUse Connections
+
+,,Drain Water Heat Exchanger Type,Drain Water Heat Exchanger Destination,Drain Water Heat Exchanger U-Factor Times Area,Average Heat Recovery Effectiveness,Hot Water Supply Temperature Schedule,Hot Water Supply Temperature Schedule Maximum [C],Cold Water Supply Temperature Schedule,Cold Water Supply Temperature Schedule Minimum [C],PlantLoop Name,Branch Name,Supply Water Storage Tank Name,Reclamation Water Storage Tank Name
+,None,,,,,,,,,,,,
+
+
+Chillers
+
+,,Type,Reference Capacity[W],TypeReference Efficiency [W/W],Rated Capacity [W],Rated Efficiency [W/W],IPLV in SI Units [W/W],IPLV in IP Units [Btu/W-h],Minimum Part Load Ratio,Fuel Type,Rated Entering Condenser Temperature [C],Rated Leaving Evaporator Temperature [C],Reference Entering Condenser Temperature [C],Reference Leaving Evaporator Temperature [C],Design Size Reference Chilled Water Flow Rate [kg/s],Design Size Reference Condenser Fluid Flow Rate [kg/s],Plantloop Name,Plantloop Branch Name,Condenser Loop Name,Condenser Loop Branch Name,Heat Recovery Plantloop Name,Heat Recovery Plantloop Branch Name,Recovery Relative Capacity Fraction
+,None,,,,,,,,,,,,,,,,,,,,,,
+
+
+Boilers
+
+,,Type,Reference Capacity [W],Reference Efficiency[W/W],Rated Capacity [W],Rated Efficiency [W/W],Minimum Part Load Ratio,Fuel Type,Parasitic Electric Load [W],Plantloop Name,Plantloop Branch Name
+,None,,,,,,,,,,
+
+
+AWHPs
+
+,,Type,Reference Capacity[W],Reference COP,Minimum Part Load Ratio,Design Size Reference Air Temperature [C],Entering Water Temperature [C],Leaving Water Temperature [C],Design Size Reference Air Flow Rate [kg/s],Design Size Reference Water Flow Rate [kg/s],Plantloop Name,Plantloop Branch Name
+,None,,,,,,,,,,,
+
+
+Cooling Towers and Fluid Coolers
+
+,,Type,Fluid Type,Range [C],Approach [C],Design Fan Power [W],Design Inlet Air Wet-Bulb Temperature [C],Design Water Flow Rate [m3/s],Leaving Water Setpoint Temperature [C],Condenser Loop Name,Condenser Loop Branch Name
+,None,,,,,,,,,,
+
+
+PlantLoop or CondenserLoop
+
+,,Type,Provides Heating,Provides Cooling,Maximum Loop Flow Rate [m3/s],Minimum Loop Flow Rate [m3/s],Design Supply Temperature [C],Design Return Temperature [C],Design Capacity [W]
+,None,,,,,,,,
+
+
+Air Terminals
+
+,,Zone Name,Minimum Flow [m3/s],Minimum Outdoor Flow [m3/s],Supply Cooling Setpoint [C],Supply Heating Setpoint [C],Heating Capacity [W],Cooling Capacity [W],Type of Input Object,Heat/Reheat Coil Object Type,Chilled Water Coil Object Type,PIU Heating Control Type,Fan Object Type,Fan Name,PIU Fan Control Type,Primary Air Flow Rate [m3/s],Secondary Air Flow Rate [m3/s],Minimum Flow Schedule Name,Maximum Flow During Reheat [m3/s],Minimum Outdoor Flow Schedule Name
+,SOUTH ATU,SOUTH,0.02,0.01,12.80,50.00,402.09,1420.67,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.11,n/a,n/a,0.00,n/a
+,SOUTHEAST ATU,SOUTHEAST,0.01,0.01,12.80,50.00,1200.34,1363.44,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.11,n/a,n/a,0.00,n/a
+,SOUTHWEST ATU,SOUTHWEST,0.01,0.01,12.80,50.00,1209.68,1562.41,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.12,n/a,n/a,0.00,n/a
+,WEST ATU,WEST,0.02,0.01,12.80,50.00,532.49,1950.40,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.15,n/a,n/a,0.00,n/a
+,EAST ATU,EAST,0.02,0.01,12.80,50.00,511.73,1731.04,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.13,n/a,n/a,0.00,n/a
+,CORE ATU,CORE,0.04,0.02,12.80,50.00,0.00,1297.62,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.10,n/a,n/a,0.00,n/a
+,NORTH ATU,NORTH,0.02,0.01,12.80,50.00,579.03,1119.87,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.09,n/a,n/a,0.00,n/a
+,NORTHWEST ATU,NORTHWEST,0.01,0.01,12.80,50.00,1314.34,1499.98,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.12,n/a,n/a,0.00,n/a
+,NORTHEAST ATU,NORTHEAST,0.01,0.01,12.80,50.00,1332.46,1221.02,AirTerminal:SingleDuct:VAV:NoReheat,,n/a,,n/a,,,0.09,n/a,n/a,0.00,n/a
+
+
+Air Heat Recovery
+
+,,Type,Plate/Rotary,Heat Recovery Active,Sensible Effectiveness at 100% Heating Air Flow,Sensible Effectiveness at 100% Cooling Air Flow,Latent Effectiveness at 100% Heating Air Flow,Latent Effectiveness at 100% Cooling Air Flow,Supply Air Flow Rate [m3/s],Exhaust Air Flow Rate [m3/s],Zone HVAC Name,Airloop Name,OA System Name,OA Controller Name
+,None,,,,,,,,,,,,,
+
+
+VAV DX Cooling Standard Rating Details
+
+,,DX Cooling Coil Type,Associated Fan,Net Cooling Capacity [W],COP [W/W],EER [Btu/W-h],IEER [Btu/W-h],Supply Air Flow 100% [kg/s],COP 75% Capacity [W/W],EER 75% Capacity [Btu/W-h],Supply Air Flow 75% [kg/s],COP 50% Capacity [W/W],EER 50% Capacity [Btu/W-h],Supply Air Flow 50% [kg/s],COP 25% Capacity [W/W],EER 25% Capacity [Btu/W-h],Supply Air Flow 25% [kg/s]
+,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,None,18507.79,2.55,8.71,12.23,1.1593,3.25,11.10,0.9272,3.92,13.39,0.6639,4.73,16.15,0.2748
+Indoor-coil-only unit ratings per ANSI/AHRI Standard 340/360-2007 with Addenda 1 and 2, with supply fan specific power at 365 {{W/1000cfm}} (773.3 {{W/(m3/s)}})
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Control Summary
+FOR:,Entire Facility
+SetpointManager:OutdoorAirReset
+
+,,Setpoint Nodes,Setpoint Node PlantLoop Name,Control Type,Setpoint at Outdoor Low Temperature [C],Setpoint at Outdoor High Temperature [C],Outdoor Low Temperature [C],Outdoor High Temperature [C],Schedule Name,Setpoint at Outdoor Low Temperature 2 [C],Setpoint at Outdoor High Temperature 2 [C],Outdoor Low Temperature 2 [C],Outdoor High Temperature 2 [C]
+,None,,,,,,,,,,,,
+
+
+SetpointManager:ReturnTemperature
+
+,,Type,Plant Loop Supply Outlet Node,Plant Loop Supply Inlet Node,PlantLoop Name,Minimum Supply Temperature Setpoint [C],Maximum Supply Temperature Setpoint [C],Return Temperature Setpoint Input Type,Return Temperature Setpoint [C],Return Temperature Setpoint Schedule Name
+,None,,,,,,,,,
+
+
+AvailabilityManager:Scheduled
+
+,,AvailabilityManager Name,Type,Schedule Name
+,None,,,
+
+
+PlantEquipmentOperation Load Based
+
+,,Plant Loop Name,Name,Type,Schedule Name,Index,Lower Limit [W],Upper Limit [W],Equipment List Name,Equipment
+,None,,,,,,,,,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,HVAC Sizing Summary
+FOR:,Entire Facility
+Space Sensible Cooling
+
+,,Calculated Design Load [W],User Design Load [W],User Design Load per Area [W/m2],Calculated Design Air Flow [m3/s],User Design Air Flow [m3/s],Design Day Name,Date/Time Of Peak {TIMESTAMP},Thermostat Setpoint Temperature at Peak Load [C],Indoor Temperature at Peak Load [C],Indoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Outdoor Temperature at Peak Load [C],Outdoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Minimum Outdoor Air Flow Rate [m3/s],Heat Gain Rate from DOAS [W]
+,None,,,,,,,,,,,,,,
+The Design Load is the space sensible load only. It does not include any system effects or ventilation loads. Values shown include multipliers.
+
+
+Zone Sensible Cooling
+
+,,Calculated Design Load [W],User Design Load [W],User Design Load per Area [W/m2],Calculated Design Air Flow [m3/s],User Design Air Flow [m3/s],Design Day Name,Date/Time Of Peak {TIMESTAMP},Thermostat Setpoint Temperature at Peak Load [C],Indoor Temperature at Peak Load [C],Indoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Outdoor Temperature at Peak Load [C],Outdoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Minimum Outdoor Air Flow Rate [m3/s],Heat Gain Rate from DOAS [W]
+,SOUTHWEST,1302.01,1562.41,97.65,0.100,0.121,COOLINGMONTH,7/20 18:00:00,23.50,23.49,0.00889,32.30,0.02034,0.009,0.00
+,SOUTH,1183.89,1420.67,50.74,0.091,0.110,COOLINGMONTH,7/20 14:00:00,23.50,23.50,0.00835,33.00,0.01980,0.014,0.00
+,SOUTHEAST,1136.20,1363.44,85.21,0.088,0.105,COOLINGMONTH,7/17 11:00:00,23.50,23.50,0.00833,28.10,0.01577,0.009,0.00
+,CORE,1081.35,1297.62,26.48,0.083,0.100,COOLINGMONTH,7/22 19:30:00,23.50,23.50,0.00819,18.80,0.00562,0.021,0.00
+,EAST,1442.53,1731.04,61.82,0.111,0.134,COOLINGMONTH,7/18 09:30:00,23.50,23.50,0.00820,22.85,0.01230,0.014,0.00
+,NORTHEAST,1017.51,1221.02,76.31,0.079,0.094,COOLINGMONTH,7/18 09:45:00,23.50,23.50,0.00829,23.08,0.01220,0.009,0.00
+,NORTH,933.23,1119.87,40.00,0.072,0.086,COOLINGMONTH,7/20 19:00:00,23.50,23.50,0.00895,32.70,0.01556,0.014,0.00
+,WEST,1625.33,1950.40,69.66,0.125,0.150,COOLINGMONTH,7/20 18:00:00,23.50,23.50,0.00863,32.30,0.02034,0.014,0.00
+,NORTHWEST,1249.98,1499.98,93.75,0.096,0.116,COOLINGMONTH,7/20 18:00:00,23.50,23.49,0.00892,32.30,0.02034,0.009,0.00
+The Design Load is the zone sensible load only. It does not include any system effects or ventilation loads. Values shown include multipliers.
+
+
+Space Sensible Heating
+
+,,Calculated Design Load [W],User Design Load [W],User Design Load per Area [W/m2],Calculated Design Air Flow [m3/s],User Design Air Flow [m3/s],Design Day Name,Date/Time Of Peak {TIMESTAMP},Thermostat Setpoint Temperature at Peak Load [C],Indoor Temperature at Peak Load [C],Indoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Outdoor Temperature at Peak Load [C],Outdoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Minimum Outdoor Air Flow Rate [m3/s],Heat Gain Rate from DOAS [W]
+,None,,,,,,,,,,,,,,
+The Design Load is the space sensible load only. It does not include any system effects or ventilation loads. Values shown include multipliers.
+
+
+Zone Sensible Heating
+
+,,Calculated Design Load [W],User Design Load [W],User Design Load per Area [W/m2],Calculated Design Air Flow [m3/s],User Design Air Flow [m3/s],Design Day Name,Date/Time Of Peak {TIMESTAMP},Thermostat Setpoint Temperature at Peak Load [C],Indoor Temperature at Peak Load [C],Indoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Outdoor Temperature at Peak Load [C],Outdoor Humidity Ratio at Peak Load [kgWater/kgDryAir],Minimum Outdoor Air Flow Rate [m3/s],Heat Gain Rate from DOAS [W]
+,SOUTHWEST,604.84,1209.68,75.60,0.018,0.036,HEATINGSIZING,1/28 06:00:00,22.00,21.99,0.00611,-22.80,0.00032,0.009,0.00
+,SOUTH,201.05,402.09,14.36,0.006,0.014,HEATINGSIZING,1/28 06:00:00,22.00,22.00,0.00446,-22.80,0.00032,0.014,0.00
+,SOUTHEAST,600.17,1200.34,75.02,0.018,0.035,HEATINGSIZING,1/28 06:00:00,22.00,21.99,0.00610,-22.80,0.00032,0.009,0.00
+,CORE,0.00,0.00,0.00,0.000,0.021,HEATINGSIZING,1/13 00:15:00,22.00,23.50,0.00830,-20.60,0.00035,0.021,0.00
+,EAST,255.87,511.73,18.28,0.008,0.015,HEATINGSIZING,1/28 06:00:00,22.00,22.00,0.00503,-22.80,0.00032,0.014,0.00
+,NORTHEAST,666.23,1332.46,83.28,0.020,0.039,HEATINGSIZING,1/27 05:30:00,22.00,21.99,0.00620,-24.45,0.00029,0.009,0.00
+,NORTH,289.51,579.03,20.68,0.009,0.017,HEATINGSIZING,1/27 07:30:00,22.00,22.00,0.00530,-23.90,0.00034,0.014,0.00
+,WEST,266.24,532.49,19.02,0.008,0.016,HEATINGSIZING,1/28 06:00:00,22.00,22.00,0.00512,-22.80,0.00032,0.014,0.00
+,NORTHWEST,657.17,1314.34,82.15,0.019,0.039,HEATINGSIZING,1/27 07:30:00,22.00,21.99,0.00621,-23.90,0.00034,0.009,0.00
+The Design Load is the zone sensible load only. It does not include any system effects or ventilation loads. Values shown include multipliers.
+
+
+System Design Air Flow Rates
+
+,,Calculated cooling [m3/s],User cooling [m3/s],Calculated heating [m3/s],User heating [m3/s],Adjusted cooling [m3/s],Adjusted heating [m3/s],Adjusted main [m3/s],Calculated Heating Air Flow Ratio [],User Heating Air Flow Ratio []
+,AHU1,1.02,1.02,0.23,0.23,1.0159,0.2320,1.0159,0.2284,0.3000
+
+
+Plant Loop Coincident Design Fluid Flow Rate Adjustments
+
+,,Previous Design Volume Flow Rate [m3/s],Algorithm Volume Flow Rate [m3/s],Coincident Design Volume Flow Rate [m3/s],Coincident Size Adjusted,Peak Sizing Period Name,Peak Day into Period {TIMESTAMP}[day],Peak Hour Of Day {TIMESTAMP}[hr],Peak Step Start Minute {TIMESTAMP}[min]
+,None,,,,,,,,
+
+
+Coil Sizing Summary
+
+,,Coil Type,HVAC Type,HVAC Name,Coil Final Gross Total Capacity [W],Coil Final Gross Sensible Capacity [W],Coil Final Reference Air Volume Flow Rate [m3/s],Coil Final Reference Plant Fluid Volume Flow Rate [m3/s],Coil U-value Times Area Value [W/K],Design Day Name at Sensible Ideal Loads Peak,Date/Time at Sensible Ideal Loads Peak,Design Day Name at Air Flow Ideal Loads Peak,Date/Time at Air Flow Ideal Loads Peak,Coil Total Capacity at Ideal Loads Peak [W],Coil Sensible Capacity at Ideal Loads Peak [W],Coil Air Volume Flow Rate at Ideal Loads Peak [m3/s],Coil Entering Air Drybulb at Ideal Loads Peak [C],Coil Entering Air Wetbulb at Ideal Loads Peak [C],Coil Entering Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Coil Leaving Air Drybulb at Ideal Loads Peak [C],Coil Leaving Air Wetbulb at Ideal Loads Peak [C],Coil Leaving Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Outdoor Air Drybulb at Ideal Loads Peak [C],Outdoor Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Outdoor Air Wetbulb at Ideal Loads Peak [C],Outdoor Air Flow Percentage at Ideal Loads Peak [%],Zone Air Drybulb at Ideal Loads Peak [C],Zone Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Zone Air Relative Humidity at Ideal Loads Peak [%],Zone Sensible Heat Gain at Ideal Loads Peak [W],Zone Latent Heat Gain at Ideal Loads Peak [W],Coil Total Capacity at Rating Conditions [W],Coil Sensible Capacity at Rating Conditions [W]
+,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,AirLoopHVAC,AHU1,19314.170,15388.905,1.015872,-999.0,-999.000,unknown,unknown,unknown,unknown,18886.96,15082.61,1.015872,24.06,17.01,0.00937014,12.13,11.20,0.00800000,28.55,0.01613809,23.32,11.0742,23.50,0.00886505,48.5068,9723.26,0.00,19330.76,15273.27
+,AHU1 HEATING COIL,Coil:Heating:Electric,AirLoopHVAC,AHU1,1697.916,1697.916,-999.0,-999.0,-999.000,HEATINGSIZING,unknown,unknown,unknown,1697.92,1697.92,0.304762,5.33,3.15,0.00391626,10.00,10.00,0.00800000,-23.14,0.00031945,-23.53,36.9141,22.88,0.00610503,34.8204,2626.50,0.00,-999.00,-999.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Coil Sizing Details
+FOR:,Entire Facility
+Coils
+
+,,Coil Type,Coil Location,HVAC Type,HVAC Name,Zone Name(s),System Sizing Method Concurrence,System Sizing Method Capacity,System Sizing Method Air Flow,Autosized Coil Capacity?,Autosized Coil Airflow?,Autosized Coil Water Flow?,OA Pretreated prior to coil inlet?,Coil Final Gross Total Capacity [W],Coil Final Gross Sensible Capacity [W],Coil Final Reference Air Volume Flow Rate [m3/s],Coil Final Reference Plant Fluid Volume Flow Rate [m3/s],Coil U-value Times Area Value [W/K],Terminal Unit Reheat Coil Multiplier,DX Coil Capacity Increase Ratio from Too Low Flow/Capacity Ratio,DX Coil Capacity Decrease Ratio from Too High Flow/Capacity Ratio,Moist Air Heat Capacity [J/kg-K],Dry Air Heat Capacity [J/kg-K],Standard Air Density Adjusted for Elevation [kg/m3],Supply Fan Name for Coil,Supply Fan Type for Coil,Supply Fan Maximum Air Volume Flow Rate [m3/s],Supply Fan Maximum Air Mass Flow Rate [kg/s],Plant Name for Coil,Plant Fluid Specific Heat Capacity [J/kg-K],Plant Fluid Density [kg/m3],Plant Maximum Fluid Mass Flow Rate [kg/s],Plant Design Fluid Return Temperature [C],Plant Design Fluid Supply Temperature [C],Plant Design Fluid Temperature Difference [deltaC],Plant Design Capacity [W],Coil Capacity Percentage of Plant Design Capacity [%],Coil Fluid Flow Rate Percentage of Plant Design Flow Rate [%],Design Day Name at Sensible Ideal Loads Peak,Date/Time at Sensible Ideal Loads Peak,Design Day Name at Total Ideal Loads Peak,Date/Time at Total Ideal Loads Peak,Design Day Name at Air Flow Ideal Loads Peak,Date/Time at Air Flow Ideal Loads Peak,Peak Load Type to Size On,Coil Total Capacity at Ideal Loads Peak [W],Coil Sensible Capacity at Ideal Loads Peak [W],Coil Off-Rating Capacity Modifier at Ideal Loads Peak [ ],Coil Air Mass Flow Rate at Ideal Loads Peak [kg/s],Coil Air Volume Flow Rate at Ideal Loads Peak [m3/s],Coil Entering Air Drybulb at Ideal Loads Peak [C],Coil Entering Air Wetbulb at Ideal Loads Peak [C],Coil Entering Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Coil Entering Air Enthalpy at Ideal Loads Peak [J/kg],Coil Leaving Air Drybulb at Ideal Loads Peak [C],Coil Leaving Air Wetbulb at Ideal Loads Peak [C],Coil Leaving Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Coil Leaving Air Enthalpy at Ideal Loads Peak [J/kg],Coil Plant Fluid Mass Flow Rate at Ideal Loads Peak [kg/s],Coil Entering Plant Fluid Temperature at Ideal Loads Peak [C],Coil Leaving Plant Fluid Temperature at Ideal Loads Peak [C],Coil Plant Fluid Temperature Difference at Ideal Loads Peak [deltaC],Supply Fan Air Heat Gain at Ideal Loads Peak [W],Coil and Fan Net Total Capacity at Ideal Loads Peak [W],Outdoor Air Drybulb at Ideal Loads Peak [C],Outdoor Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Outdoor Air Wetbulb at Ideal Loads Peak [C],Outdoor Air Volume Flow Rate at Ideal Loads Peak [m3/s],Outdoor Air Flow Percentage at Ideal Loads Peak [%],System Return Air Drybulb at Ideal Loads Peak [C],System Return Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Zone Air Drybulb at Ideal Loads Peak [C],Zone Air Humidity Ratio at Ideal Loads Peak [kgWater/kgDryAir],Zone Air Relative Humidity at Ideal Loads Peak [%],Zone Sensible Heat Gain at Ideal Loads Peak [W],Zone Latent Heat Gain at Ideal Loads Peak [W],Coil Total Capacity at Rating Conditions [W],Coil Sensible Capacity at Rating Conditions [W],Coil Air Mass Flow Rate at Rating Conditions [kg/s],Coil Entering Air Drybulb at Rating Conditions [C],Coil Entering Air Wetbulb at Rating Conditions [C],Coil Entering Air Humidity Ratio at Rating Conditions [kgWater/kgDryAir],Coil Entering Air Enthalpy at Rating Conditions [J/kg],Coil Leaving Air Drybulb at Rating Conditions [C],Coil Leaving Air Wetbulb at Rating Conditions [C],Coil Leaving Air Humidity Ratio at Rating Conditions [kgWater/kgDryAir],Coil Leaving Air Enthalpy at Rating Conditions [J/kg]
+,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,AirLoop,AirLoopHVAC,AHU1,SOUTH; SOUTHEAST; SOUTHWEST; WEST; EAST; CORE; NORTH; NORTHWEST; NORTHEAST;,Non-Coincident,CoolingDesignCapacity,N/A,Yes,Yes,unknown,No,19314.170,15388.905,1.015872,-999.0,-999.000,-999.0000,1.00000,1.00000,1022.2586,1004.8586,1.1881,AHU1 RETURN FAN,Fan:VariableVolume,1.015872,1.20697784,,-999.0000,-999.0000,-999.0,-999.00,-999.00,-999.00,-999.00,-999.0000,-999.0,unknown,unknown,unknown,unknown,unknown,unknown,Sensible,18886.96,15082.61,0.9779,1.20697784,1.015872,24.06,17.01,0.00937014,48026.5,12.13,11.20,0.00800000,32380.0,-999.0,-999.00,-999.00,-999.00,822.533,18064.43,28.55,0.01613809,23.32,0.11250000,11.0742,23.50,0.00852731,23.50,0.00886505,48.5068,9723.26,0.00,19330.76,15273.27,1.15931133,26.67,19.44,0.01118466,55322.4,13.79,13.77,0.00981242,38648.0
+,AHU1 HEATING COIL,Coil:Heating:Electric,AirLoop,AirLoopHVAC,AHU1,SOUTH; SOUTHEAST; SOUTHWEST; WEST; EAST; CORE; NORTH; NORTHWEST; NORTHEAST;,Non-Coincident,HeatingDesignCapacity,N/A,Yes,Yes,unknown,No,1697.916,1697.916,-999.0,-999.0,-999.000,-999.0000,1.00000,1.00000,1019.7116,1004.8586,1.1881,AHU1 SUPPLY FAN,Fan:VariableVolume,1.015872,1.20697784,,-999.0000,-999.0000,-999.0,-999.00,-999.00,-999.00,-999.00,-999.0000,-999.0,HEATINGSIZING,unknown,unknown,unknown,unknown,unknown,Sensible,1697.92,1697.92,1.0000,0.36209335,0.304762,5.33,3.15,0.00391626,15192.5,10.00,10.00,0.00800000,30204.6,-999.0,-999.00,-999.00,-999.00,0.000,1697.92,-23.14,0.00031945,-23.53,0.11250000,36.9141,21.99,0.00602090,22.88,0.00610503,34.8204,2626.50,0.00,-999.00,-999.00,-999.0,-999.00,-999.00,-999.0,-999.0,-999.00,-999.00,-999.0,-999.0
+
+
+Coil Connections
+
+,,Coil Name,Coil Type,Coil Location,HVAC Type,HVAC Name,Zone Name(s),Supply Fan Name for HVAC,Supply Fan Type for HVAC,Airloop Name,Plant Name for Coil,Plant Loop Name
+,AHU1 COOLING COIL,AHU1 COOLING COIL,Coil:Cooling:DX:TwoSpeed,AirLoop,AirLoopHVAC,AHU1,SOUTH; SOUTHEAST; SOUTHWEST; WEST; EAST; CORE; NORTH; NORTHWEST; NORTHEAST;,AHU1 RETURN FAN,Fan:VariableVolume,AHU1,unknown,unknown
+,AHU1 HEATING COIL,AHU1 HEATING COIL,Coil:Heating:Electric,AirLoop,AirLoopHVAC,AHU1,SOUTH; SOUTHEAST; SOUTHWEST; WEST; EAST; CORE; NORTH; NORTHWEST; NORTHEAST;,AHU1 SUPPLY FAN,Fan:VariableVolume,AHU1,unknown,unknown
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,System Summary
+FOR:,Entire Facility
+Economizer
+
+,,High Limit Shutoff Control,Minimum Outdoor Air [m3/s],Maximum Outdoor Air [m3/s],Return Air Temp Limit,Return Air Enthalpy Limit,Outdoor Air Temperature Limit [C],Outdoor Air Enthalpy Limit [C],AirLoopHVAC:OutdoorAirSystem Name
+,None,,,,,,,,
+
+
+Demand Controlled Ventilation using Controller:MechanicalVentilation
+
+,,Controller:MechanicalVentilation Name,Outdoor Air Per Person [m3/s-person],Outdoor Air Per Area [m3/s-m2],Outdoor Air Per Zone [m3/s],Outdoor Air ACH [ach],Outdoor Air Method,Outdoor Air Schedule Name,Air Distribution Effectiveness in Cooling Mode,Air Distribution Effectiveness in Heating Mode,Air Distribution Effectiveness Schedule Name,Type
+,None,,,,,,,,,,,
+
+
+Time Not Comfortable Based on Simple ASHRAE 55-2004
+
+,,Winter Clothes [hr],Summer Clothes [hr],Summer or Winter Clothes [hr]
+,None,,,
+
+
+Time Setpoint Not Met
+
+,,During Heating [hr],During Cooling [hr],During Occupied Heating [hr],During Occupied Cooling [hr]
+,None,,,,
+
+
+Thermostat Schedules
+
+,,Thermostat Name 1,Control Type Schedule,Control Type,Control Type Name,Heating Schedule,Cooling Schedule
+,SOUTHWEST,SOUTHWEST THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_SOUTHWEST DUAL SP CONTROL,THERMOSTAT_H_SW,THERMOSTAT_C_SW
+,SOUTH,SOUTH THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_SOUTH DUAL SP CONTROL,THERMOSTAT_H_S,THERMOSTAT_C_S
+,SOUTHEAST,SOUTHEAST THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_SOUTHEAST DUAL SP CONTROL,THERMOSTAT_H_SE,THERMOSTAT_C_SE
+,CORE,CORE THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_CORE DUAL SP CONTROL,THERMOSTAT_H_C,THERMOSTAT_C_C
+,EAST,EAST THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_EAST DUAL SP CONTROL,THERMOSTAT_H_E,THERMOSTAT_C_E
+,NORTHEAST,NORTHEAST THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_NORTHEAST DUAL SP CONTROL,THERMOSTAT_H_NE,THERMOSTAT_C_NE
+,NORTH,NORTH THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_NORTH DUAL SP CONTROL,THERMOSTAT_H_N,THERMOSTAT_C_N
+,WEST,WEST THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_WEST DUAL SP CONTROL,THERMOSTAT_H_W,THERMOSTAT_C_W
+,NORTHWEST,NORTHWEST THERMOSTAT,HVACTEMPLATE-ALWAYS 4,DualSetPointWithDeadBand,THERMOSTAT_NORTHWEST DUAL SP CONTROL,THERMOSTAT_H_NW,THERMOSTAT_C_NW
+
+
+Fan Operation
+
+,,Occupied Time [hr],Occupied Continuous Fan [hr],Occupied Cycling Fan [hr],Occupied Fan Off [hr],Unoccupied Time [hr],Unoccupied Continuous Fan [hr],Unoccupied Cycling Fan [hr],Unoccupied Fan Off [hr]
+,AHU1,24.25,23.50,0.00,0.75,23.75,4.00,0.00,19.75
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,HVAC Topology
+FOR:,Entire Facility
+Air Loop Supply Side Component Arrangement
+
+,,Airloop Name,Splitter Name,Supply Branch Name,Supply Branch Type,Component Type,Component Name,Sub-Component Type,Sub-Component Name,Sub-Sub-Component Type,Sub-Sub-Component Name,Mixer Name
+,1,AHU1,,,,,,,,,,
+,2,AHU1,,AHU1 MAIN BRANCH,Main,FAN:VARIABLEVOLUME,AHU1 RETURN FAN,,,,,
+,3,AHU1,,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:OUTDOORAIRSYSTEM,AHU1 OA SYSTEM,,,,,
+,4,AHU1,,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:OUTDOORAIRSYSTEM,AHU1 OA SYSTEM,OUTDOORAIR:MIXER,AHU1 OA MIXING BOX,,,
+,5,AHU1,,AHU1 MAIN BRANCH,Main,COILSYSTEM:COOLING:DX,AHU1 SYSTEM,,,,,
+,6,AHU1,,AHU1 MAIN BRANCH,Main,COILSYSTEM:COOLING:DX,AHU1 SYSTEM,COIL:COOLING:DX:TWOSPEED,AHU1 COOLING COIL,,,
+,7,AHU1,,AHU1 MAIN BRANCH,Main,COIL:HEATING:ELECTRIC,AHU1 HEATING COIL,,,,,
+,8,AHU1,,AHU1 MAIN BRANCH,Main,FAN:VARIABLEVOLUME,AHU1 SUPPLY FAN,,,,,
+
+
+Air Loop Demand Side Component Arrangement
+
+,,Airloop Name,Supply Branch Name,Supply Branch Type,Supply Path Component Type,Supply Path Component Name,Terminal Unit Type,Terminal Unit Name,Zone Name,Return Path Component Type,Return Path Component Name
+,1,AHU1,,,,,,,,,
+,2,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,,,,,
+,3,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,SOUTH VAV,SOUTH,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,4,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,SOUTHEAST VAV,SOUTHEAST,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,5,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,SOUTHWEST VAV,SOUTHWEST,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,6,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,WEST VAV,WEST,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,7,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,EAST VAV,EAST,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,8,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,CORE VAV,CORE,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,9,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,NORTH VAV,NORTH,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,10,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,NORTHWEST VAV,NORTHWEST,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,11,AHU1,AHU1 MAIN BRANCH,Main,AIRLOOPHVAC:ZONESPLITTER,AHU1 ZONE SPLITTER,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,NORTHEAST VAV,NORTHEAST,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+,12,AHU1,AHU1 MAIN BRANCH,Main,,,,,,AIRLOOPHVAC:ZONEMIXER,AHU1 ZONE MIXER
+
+
+Zone Equipment Component Arrangement
+
+,,Zone Name,Component Type,Component Name,Sub-Component Type,Sub-Component Name,Sub-Sub-Component Type,Sub-Sub-Component Name
+,1,SOUTHWEST,,,,,,
+,2,SOUTHWEST,ZONEHVAC:AIRDISTRIBUTIONUNIT,SOUTHWEST ATU,,,,
+,3,SOUTHWEST,ZONEHVAC:AIRDISTRIBUTIONUNIT,SOUTHWEST ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,SOUTHWEST VAV,,
+,4,SOUTHWEST,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,SOUTHWEST BASEBOARD HEAT,,,,
+,5,SOUTH,,,,,,
+,6,SOUTH,ZONEHVAC:AIRDISTRIBUTIONUNIT,SOUTH ATU,,,,
+,7,SOUTH,ZONEHVAC:AIRDISTRIBUTIONUNIT,SOUTH ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,SOUTH VAV,,
+,8,SOUTH,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,SOUTH BASEBOARD HEAT,,,,
+,9,SOUTHEAST,,,,,,
+,10,SOUTHEAST,ZONEHVAC:AIRDISTRIBUTIONUNIT,SOUTHEAST ATU,,,,
+,11,SOUTHEAST,ZONEHVAC:AIRDISTRIBUTIONUNIT,SOUTHEAST ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,SOUTHEAST VAV,,
+,12,SOUTHEAST,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,SOUTHEAST BASEBOARD HEAT,,,,
+,13,CORE,,,,,,
+,14,CORE,ZONEHVAC:AIRDISTRIBUTIONUNIT,CORE ATU,,,,
+,15,CORE,ZONEHVAC:AIRDISTRIBUTIONUNIT,CORE ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,CORE VAV,,
+,16,CORE,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,CORE BASEBOARD HEAT,,,,
+,17,EAST,,,,,,
+,18,EAST,ZONEHVAC:AIRDISTRIBUTIONUNIT,EAST ATU,,,,
+,19,EAST,ZONEHVAC:AIRDISTRIBUTIONUNIT,EAST ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,EAST VAV,,
+,20,EAST,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,EAST BASEBOARD HEAT,,,,
+,21,NORTHEAST,,,,,,
+,22,NORTHEAST,ZONEHVAC:AIRDISTRIBUTIONUNIT,NORTHEAST ATU,,,,
+,23,NORTHEAST,ZONEHVAC:AIRDISTRIBUTIONUNIT,NORTHEAST ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,NORTHEAST VAV,,
+,24,NORTHEAST,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,NORTHEAST BASEBOARD HEAT,,,,
+,25,NORTH,,,,,,
+,26,NORTH,ZONEHVAC:AIRDISTRIBUTIONUNIT,NORTH ATU,,,,
+,27,NORTH,ZONEHVAC:AIRDISTRIBUTIONUNIT,NORTH ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,NORTH VAV,,
+,28,NORTH,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,NORTH BASEBOARD HEAT,,,,
+,29,WEST,,,,,,
+,30,WEST,ZONEHVAC:AIRDISTRIBUTIONUNIT,WEST ATU,,,,
+,31,WEST,ZONEHVAC:AIRDISTRIBUTIONUNIT,WEST ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,WEST VAV,,
+,32,WEST,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,WEST BASEBOARD HEAT,,,,
+,33,NORTHWEST,,,,,,
+,34,NORTHWEST,ZONEHVAC:AIRDISTRIBUTIONUNIT,NORTHWEST ATU,,,,
+,35,NORTHWEST,ZONEHVAC:AIRDISTRIBUTIONUNIT,NORTHWEST ATU,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,NORTHWEST VAV,,
+,36,NORTHWEST,ZONEHVAC:BASEBOARD:CONVECTIVE:ELECTRIC,NORTHWEST BASEBOARD HEAT,,,,
+
+
+Plant Loop Component Arrangement
+
+,,Loop Type,Loop Name,Side,Splitter Name,Branch Name,Component Type,Component Name,Mixer Name
+,None,,,,,,,,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Outdoor Air Summary
+FOR:,Entire Facility
+Average Outdoor Air During Occupied Hours
+
+,,Average Number of Occupants,Nominal Number of Occupants,Zone Volume [m3],Mechanical Ventilation [ach],Infiltration [ach],AFN Infiltration [ach],Simple Ventilation [ach]
+,SOUTHWEST,1.00,1.00,56.00,0.787,0.305,0.000,0.000
+,SOUTH,1.00,1.00,98.00,0.410,0.153,0.000,0.000
+,SOUTHEAST,1.00,1.00,56.00,0.687,0.306,0.000,0.000
+,CORE,1.00,1.00,171.50,0.346,0.000,0.000,0.000
+,EAST,1.00,1.00,98.00,0.498,0.153,0.000,0.000
+,NORTHEAST,1.00,1.00,56.00,0.615,0.305,0.000,0.000
+,NORTH,1.00,1.00,98.00,0.323,0.153,0.000,0.000
+,WEST,1.00,1.00,98.00,0.561,0.153,0.000,0.000
+,NORTHWEST,1.00,1.00,56.00,0.755,0.305,0.000,0.000
+Values shown for a single zone without multipliers
+
+
+Minimum Outdoor Air During Occupied Hours
+
+,,Average Number of Occupants,Nominal Number of Occupants,Zone Volume [m3],Mechanical Ventilation [ach],Infiltration [ach],AFN Infiltration [ach],Simple Ventilation [ach]
+,SOUTHWEST,1.00,1.00,56.00,0.000,0.008,0.000,0.000
+,SOUTH,1.00,1.00,98.00,0.000,0.004,0.000,0.000
+,SOUTHEAST,1.00,1.00,56.00,0.000,0.008,0.000,0.000
+,CORE,1.00,1.00,171.50,0.000,0.000,0.000,0.000
+,EAST,1.00,1.00,98.00,0.000,0.004,0.000,0.000
+,NORTHEAST,1.00,1.00,56.00,0.000,0.008,0.000,0.000
+,NORTH,1.00,1.00,98.00,0.000,0.004,0.000,0.000
+,WEST,1.00,1.00,98.00,0.000,0.004,0.000,0.000
+,NORTHWEST,1.00,1.00,56.00,0.000,0.008,0.000,0.000
+Values shown for a single zone without multipliers
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Outdoor Air Details
+FOR:,Entire Facility
+Mechanical Ventilation Parameters by Zone
+
+,,AirLoop Name,Average Number of Occupants,Nominal Number of Occupants,Zone Volume [m3],Zone Area [m2],Design Zone Outdoor Airflow - Voz [m3/s],Minimum Dynamic Target Ventilation - Voz-dyn-min [m3/s],Zone Multiplier
+,SOUTHWEST,AHU1,1.00,1.00,56.00,16.00,0.0091,0.009,1
+,SOUTH,AHU1,1.00,1.00,98.00,28.00,0.0136,0.014,1
+,SOUTHEAST,AHU1,1.00,1.00,56.00,16.00,0.0091,0.009,1
+,CORE,AHU1,1.00,1.00,171.50,49.00,0.0215,0.021,1
+,EAST,AHU1,1.00,1.00,98.00,28.00,0.0136,0.014,1
+,NORTHEAST,AHU1,1.00,1.00,56.00,16.00,0.0091,0.009,1
+,NORTH,AHU1,1.00,1.00,98.00,28.00,0.0136,0.014,1
+,WEST,AHU1,1.00,1.00,98.00,28.00,0.0136,0.014,1
+,NORTHWEST,AHU1,1.00,1.00,56.00,16.00,0.0091,0.009,1
+,Total Facility,,9.00,9.00,787.50,225.00,0.1125,0.112,
+Values shown for a single zone without multipliers. Total Facility includes multipliers.
+
+
+Total Outdoor Air by Zone
+
+,,Mechanical Ventilation [m3],Natural Ventilation [m3],Total Ventilation [m3],Infiltration [m3],Total Ventilation and Infiltration [m3],Dynamic Target Ventilation - Voz-dyn [m3],Time Below Voz-dyn [hr],Time At Voz-dyn [hr],Time Above Voz-dyn [hr],Time Above Zero When Unoccupied [hr],Zone Multiplier
+,SOUTHWEST,1088.51,0.00,1088.51,982.42,2070.93,1309.61,24.00,0.00,24.00,0.50,1
+,SOUTH,989.58,0.00,989.58,859.62,1849.20,2087.21,47.50,0.00,0.50,0.50,1
+,SOUTHEAST,949.78,0.00,949.78,982.42,1932.20,1309.61,24.00,0.00,24.00,0.50,1
+,CORE,1451.99,0.00,1451.99,0.00,1451.99,3448.01,48.00,0.00,0.00,0.50,1
+,EAST,1205.72,0.00,1205.72,859.62,2065.33,2087.21,25.50,3.25,19.25,0.50,1
+,NORTHEAST,850.53,0.00,850.53,982.42,1832.95,1309.61,24.00,0.00,24.00,0.50,1
+,NORTH,780.23,0.00,780.23,859.62,1639.85,2087.21,48.00,0.00,0.00,0.50,1
+,WEST,1358.64,0.00,1358.64,859.62,2218.25,2087.21,24.00,0.00,24.00,0.50,1
+,NORTHWEST,1045.03,0.00,1045.03,982.42,2027.44,1309.61,24.00,0.00,24.00,0.50,1
+,Total Facility,9720.00,0.00,9720.00,7368.14,17088.14,17035.31,48.00,3.25,24.00,0.50,
+Values shown for a single zone without multipliers. Total Facility includes multipliers.
+
+
+Average Outdoor Air During Occupancy by Zone - Flow Rates
+
+,,Mechanical Ventilation [m3/s],Natural Ventilation [m3/s],Total Ventilation [m3/s],Infiltration [m3/s],Total Ventilation and Infiltration [m3/s],Dynamic Target Ventilation - Voz-dyn [m3/s],Time Below Voz-dyn [hr],Time At Voz-dyn [hr],Time Above Voz-dyn [hr],Zone Multiplier
+,SOUTHWEST,0.0122,0.0000,0.0122,0.0047,0.0169,0.0091,0.75,0.00,23.50,1
+,SOUTH,0.0111,0.0000,0.0111,0.0041,0.0152,0.0136,24.25,0.00,0.00,1
+,SOUTHEAST,0.0107,0.0000,0.0107,0.0047,0.0154,0.0091,0.75,0.00,23.50,1
+,CORE,0.0163,0.0000,0.0163,0.0000,0.0163,0.0215,24.25,0.00,0.00,1
+,EAST,0.0135,0.0000,0.0135,0.0041,0.0176,0.0136,2.25,3.25,18.75,1
+,NORTHEAST,0.0095,0.0000,0.0095,0.0047,0.0143,0.0091,0.75,0.00,23.50,1
+,NORTH,0.0087,0.0000,0.0087,0.0041,0.0129,0.0136,24.25,0.00,0.00,1
+,WEST,0.0152,0.0000,0.0152,0.0041,0.0194,0.0136,0.75,0.00,23.50,1
+,NORTHWEST,0.0117,0.0000,0.0117,0.0047,0.0164,0.0091,0.75,0.00,23.50,1
+,Total Facility,0.1090,0.0000,0.1090,0.0354,0.1444,0.1125,24.25,3.25,23.50,
+Values shown for a single zone without multipliers. Total Facility includes multipliers.
+
+
+Total Outdoor Air by AirLoop
+
+,,Mechanical Ventilation [m3],Natural Ventilation [m3],Total Ventilation [m3],Sum Zone Dynamic Target Ventilation - Voz-sum-dyn [m3],Time Below Voz-sum-dyn [hr],Time At Voz-sum-dyn [hr],Time Above Voz-sum-dyn [hr],Time Above Zero When Unoccupied [hr]
+,AHU1,9720.00,0.00,9720.00,17035.31,24.00,23.50,0.50,0.50
+Values shown include multipliers.
+
+
+Average Outdoor Air During Occupancy by AirLoop
+
+,,Mechanical Ventilation [m3/s],Natural Ventilation [m3/s],Total Ventilation [m3/s],Sum Zone Dynamic Target Ventilation - Voz-sum-dyn [m3/s],Time Below Voz-sum-dyn [hr],Time At Voz-sum-dyn [hr],Time Above Voz-sum-dyn [hr]
+,AHU1,0.1090,0.0000,0.1090,0.1125,0.75,23.50,0.00
+Values shown include multipliers.
+
+
+Outdoor Air Controller Limiting Factors by AirLoop
+
+,,No Limiting Factor [hr],Limits and Scheduled Limits [hr],Economizer [hr],Exhaust Flow [hr],Mixed Air Flow [hr],High Humidity [hr],Demand Controlled Ventilation [hr],Night Ventilation [hr],Demand Limiting [hr],Energy Management System [hr]
+,AHU1,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,24.00
+
+
+Average Outdoor Air for Limiting Factors During Occupancy
+
+,,No Limiting Factor [m3/s],Limits and Scheduled Limits [m3/s],Economizer [m3/s],Exhaust Flow [m3/s],Mixed Air Flow [m3/s],High Humidity [m3/s],Demand Controlled Ventilation [m3/s],Night Ventilation [m3/s],Demand Limiting [m3/s],Energy Management System [m3/s]
+,AHU1,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.1149
+Values shown include multipliers.
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Object Count Summary
+FOR:,Entire Facility
+Surfaces by Class
+
+,,Total,Outdoors
+,Wall,36,12
+,Floor,9,0
+,Roof,9,0
+,Internal Mass,0,0
+,Building Detached Shading,0,0
+,Fixed Detached Shading,0,0
+,Window,12,12
+,Door,0,0
+,Glass Door,0,0
+,Shading,0,0
+,Overhang,0,0
+,Fin,0,0
+,Tubular Daylighting Device Dome,0,0
+,Tubular Daylighting Device Diffuser,0,0
+
+
+HVAC
+
+,,Count
+,HVAC Air Loops,1
+,Conditioned Zones,9
+,Unconditioned Zones,0
+,Supply Plenums,0
+,Return Plenums,0
+
+
+Input Fields
+
+,,Count
+,IDF Objects,379
+,Defaulted Fields,467
+,Fields with Defaults,1188
+,Autosized Fields,61
+,Autosizable Fields,75
+,Autocalculated Fields,88
+,Autocalculatable Fields,160
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Energy Meters
+FOR:,Entire Facility
+Annual and Peak Values - Electricity
+
+,,Electricity Annual Value [GJ],Electricity Minimum Value [W],Timestamp of Minimum {TIMESTAMP},Electricity Maximum Value [W],Timestamp of Maximum {TIMESTAMP}
+,Electricity:Facility,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,Electricity:Building,0.31,0.00,01-JAN-00:30,3600.00,01-JAN-00:15
+,Electricity:Zone:SOUTHWEST,0.02,0.00,01-JAN-00:30,256.00,01-JAN-00:15
+,Electricity:SpaceType:GENERAL,0.31,0.00,01-JAN-00:30,3600.00,01-JAN-00:15
+,InteriorLights:Electricity,0.17,0.00,01-JAN-00:30,1912.50,01-JAN-00:15
+,InteriorLights:Electricity:Zone:SOUTHWEST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,InteriorLights:Electricity:SpaceType:GENERAL,0.17,0.00,01-JAN-00:30,1912.50,01-JAN-00:15
+,General:InteriorLights:Electricity,0.17,0.00,01-JAN-00:30,1912.50,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:SOUTHWEST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,General:InteriorLights:Electricity:SpaceType:GENERAL,0.17,0.00,01-JAN-00:30,1912.50,01-JAN-00:15
+,Electricity:Zone:SOUTH,0.04,0.00,01-JAN-00:30,448.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:SOUTH,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:SOUTH,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,Electricity:Zone:SOUTHEAST,0.02,0.00,01-JAN-00:30,256.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:SOUTHEAST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:SOUTHEAST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,Electricity:Zone:CORE,0.07,0.00,01-JAN-00:30,784.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:CORE,0.04,0.00,01-JAN-00:30,416.50,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:CORE,0.04,0.00,01-JAN-00:30,416.50,01-JAN-00:15
+,Electricity:Zone:EAST,0.04,0.00,01-JAN-00:30,448.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:EAST,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:EAST,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,Electricity:Zone:NORTHEAST,0.02,0.00,01-JAN-00:30,256.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:NORTHEAST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:NORTHEAST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,Electricity:Zone:NORTH,0.04,0.00,01-JAN-00:30,448.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:NORTH,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:NORTH,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,Electricity:Zone:WEST,0.04,0.00,01-JAN-00:30,448.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:WEST,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:WEST,0.02,0.00,01-JAN-00:30,238.00,01-JAN-00:15
+,Electricity:Zone:NORTHWEST,0.02,0.00,01-JAN-00:30,256.00,01-JAN-00:15
+,InteriorLights:Electricity:Zone:NORTHWEST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,General:InteriorLights:Electricity:Zone:NORTHWEST,0.01,0.00,01-JAN-00:30,136.00,01-JAN-00:15
+,InteriorEquipment:Electricity,0.15,0.00,01-JAN-00:30,1687.50,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:SOUTHWEST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,InteriorEquipment:Electricity:SpaceType:GENERAL,0.15,0.00,01-JAN-00:30,1687.50,01-JAN-00:15
+,General:InteriorEquipment:Electricity,0.15,0.00,01-JAN-00:30,1687.50,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:SOUTHWEST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:SpaceType:GENERAL,0.15,0.00,01-JAN-00:30,1687.50,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:SOUTH,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:SOUTH,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:SOUTHEAST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:SOUTHEAST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:CORE,0.03,0.00,01-JAN-00:30,367.50,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:CORE,0.03,0.00,01-JAN-00:30,367.50,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:EAST,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:EAST,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:NORTHEAST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:NORTHEAST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:NORTH,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:NORTH,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:WEST,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:WEST,0.02,0.00,01-JAN-00:30,210.00,01-JAN-00:15
+,InteriorEquipment:Electricity:Zone:NORTHWEST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,General:InteriorEquipment:Electricity:Zone:NORTHWEST,0.01,0.00,01-JAN-00:30,120.00,01-JAN-00:15
+,ElectricityPurchased:Facility,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,ElectricityPurchased:Plant,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,Cogeneration:ElectricityPurchased,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,General:Cogeneration:ElectricityPurchased,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,ElectricitySurplusSold:Facility,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+,ElectricitySurplusSold:Plant,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+,Cogeneration:ElectricitySurplusSold,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+,General:Cogeneration:ElectricitySurplusSold,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+,ElectricityNet:Facility,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,ElectricityNet:Plant,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,Cogeneration:ElectricityNet,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,General:Cogeneration:ElectricityNet,0.69,0.00,01-JAN-00:30,8282.47,02-JAN-06:30
+,Electricity:HVAC,0.37,0.00,01-JAN-00:30,6814.55,02-JAN-06:15
+,Heating:Electricity,0.35,0.00,01-JAN-00:30,6608.78,02-JAN-06:15
+,General:Heating:Electricity,0.35,0.00,01-JAN-00:30,6608.78,02-JAN-06:15
+,Fans:Electricity,0.02,0.00,01-JAN-00:15,206.68,01-JAN-13:00
+,General:Fans:Electricity,0.02,0.00,01-JAN-00:15,206.68,01-JAN-13:00
+,Cooling:Electricity,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+,General:Cooling:Electricity,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Natural Gas
+
+,,Natural Gas Annual Value [GJ],Natural Gas Minimum Value [W],Timestamp of Minimum {TIMESTAMP},Natural Gas Maximum Value [W],Timestamp of Maximum {TIMESTAMP}
+,None,,,,,
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Cooling
+
+,,Cooling Annual Value [GJ],Cooling Minimum Value [W],Timestamp of Minimum {TIMESTAMP},Cooling Maximum Value [W],Timestamp of Maximum {TIMESTAMP}
+,None,,,,,
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Water
+
+,,Annual Value [m3],Minimum Value [m3/s],Timestamp of Minimum {TIMESTAMP},Maximum Value [m3/s],Timestamp of Maximum {TIMESTAMP}
+,None,,,,,
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Other by Weight/Mass
+
+,,Annual Value [kg],Minimum Value [kg/s],Timestamp of Minimum {TIMESTAMP},Maximum Value [kg/s],Timestamp of Maximum {TIMESTAMP}
+,Carbon Equivalent:Facility,0.00,0.000,01-JAN-00:15,0.000,01-JAN-00:15
+,CarbonEquivalentEmissions:Carbon Equivalent,0.00,0.000,01-JAN-00:15,0.000,01-JAN-00:15
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Other Volumetric
+
+,,Annual Value [m3],Minimum Value [m3/s],Timestamp of Minimum {TIMESTAMP},Maximum Value [m3/s],Timestamp of Maximum {TIMESTAMP}
+,None,,,,,
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Other Liquid/Gas
+
+,,Annual Value [L],Minimum Value [L],Timestamp of Minimum {TIMESTAMP},Maximum Value [L],Timestamp of Maximum {TIMESTAMP}
+,None,,,,,
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+Annual and Peak Values - Other
+
+,,Annual Value [GJ],Minimum Value [W],Timestamp of Minimum {TIMESTAMP},Maximum Value [W],Timestamp of Maximum {TIMESTAMP}
+,EnergyTransfer:Facility,0.69,0.00,01-JAN-00:30,10846.46,02-JAN-04:30
+,EnergyTransfer:Building,0.34,0.00,01-JAN-00:30,5508.81,02-JAN-04:30
+,EnergyTransfer:Zone:SOUTHWEST,0.04,0.00,01-JAN-00:30,832.43,02-JAN-04:30
+,Heating:EnergyTransfer,0.21,0.00,01-JAN-00:30,5508.67,02-JAN-04:30
+,Heating:EnergyTransfer:Zone:SOUTHWEST,0.03,0.00,01-JAN-00:30,832.43,02-JAN-04:30
+,General:Heating:EnergyTransfer,0.21,0.00,01-JAN-00:30,5508.67,02-JAN-04:30
+,General:Heating:EnergyTransfer:Zone:SOUTHWEST,0.03,0.00,01-JAN-00:30,832.43,02-JAN-04:30
+,Cooling:EnergyTransfer,0.13,0.00,01-JAN-00:15,2006.47,01-JAN-10:00
+,Cooling:EnergyTransfer:Zone:SOUTHWEST,0.00,0.00,01-JAN-00:15,154.86,01-JAN-10:00
+,General:Cooling:EnergyTransfer,0.13,0.00,01-JAN-00:15,2006.47,01-JAN-10:00
+,General:Cooling:EnergyTransfer:Zone:SOUTHWEST,0.00,0.00,01-JAN-00:15,154.86,01-JAN-10:00
+,EnergyTransfer:Zone:SOUTH,0.04,0.00,01-JAN-00:15,445.03,02-JAN-06:00
+,Heating:EnergyTransfer:Zone:SOUTH,0.01,0.00,01-JAN-00:15,445.03,02-JAN-06:00
+,General:Heating:EnergyTransfer:Zone:SOUTH,0.01,0.00,01-JAN-00:15,445.03,02-JAN-06:00
+,Cooling:EnergyTransfer:Zone:SOUTH,0.02,0.00,01-JAN-00:15,302.24,02-JAN-12:30
+,General:Cooling:EnergyTransfer:Zone:SOUTH,0.02,0.00,01-JAN-00:15,302.24,02-JAN-12:30
+,EnergyTransfer:Zone:SOUTHEAST,0.04,0.00,01-JAN-00:30,820.32,02-JAN-04:30
+,Heating:EnergyTransfer:Zone:SOUTHEAST,0.03,0.00,01-JAN-00:30,820.32,02-JAN-04:30
+,General:Heating:EnergyTransfer:Zone:SOUTHEAST,0.03,0.00,01-JAN-00:30,820.32,02-JAN-04:30
+,Cooling:EnergyTransfer:Zone:SOUTHEAST,0.01,0.00,01-JAN-00:15,235.41,01-JAN-09:45
+,General:Cooling:EnergyTransfer:Zone:SOUTHEAST,0.01,0.00,01-JAN-00:15,235.41,01-JAN-09:45
+,EnergyTransfer:Zone:CORE,0.04,0.00,01-JAN-00:15,541.12,01-JAN-15:15
+,Heating:EnergyTransfer:Zone:CORE,0.00,0.00,01-JAN-00:15,22.39,02-JAN-06:00
+,General:Heating:EnergyTransfer:Zone:CORE,0.00,0.00,01-JAN-00:15,22.39,02-JAN-06:00
+,Cooling:EnergyTransfer:Zone:CORE,0.04,0.00,01-JAN-00:15,541.12,01-JAN-15:15
+,General:Cooling:EnergyTransfer:Zone:CORE,0.04,0.00,01-JAN-00:15,541.12,01-JAN-15:15
+,EnergyTransfer:Zone:EAST,0.04,0.00,01-JAN-00:15,546.39,02-JAN-04:45
+,Heating:EnergyTransfer:Zone:EAST,0.02,0.00,01-JAN-00:15,546.39,02-JAN-04:45
+,General:Heating:EnergyTransfer:Zone:EAST,0.02,0.00,01-JAN-00:15,546.39,02-JAN-04:45
+,Cooling:EnergyTransfer:Zone:EAST,0.02,0.00,01-JAN-00:15,324.44,01-JAN-16:00
+,General:Cooling:EnergyTransfer:Zone:EAST,0.02,0.00,01-JAN-00:15,324.44,01-JAN-16:00
+,EnergyTransfer:Zone:NORTHEAST,0.04,0.00,01-JAN-00:30,839.63,02-JAN-04:30
+,Heating:EnergyTransfer:Zone:NORTHEAST,0.03,0.00,01-JAN-00:30,839.63,02-JAN-04:30
+,General:Heating:EnergyTransfer:Zone:NORTHEAST,0.03,0.00,01-JAN-00:30,839.63,02-JAN-04:30
+,Cooling:EnergyTransfer:Zone:NORTHEAST,0.00,0.00,01-JAN-00:15,129.39,01-JAN-09:45
+,General:Cooling:EnergyTransfer:Zone:NORTHEAST,0.00,0.00,01-JAN-00:15,129.39,01-JAN-09:45
+,EnergyTransfer:Zone:NORTH,0.04,0.00,01-JAN-00:15,598.72,02-JAN-04:30
+,Heating:EnergyTransfer:Zone:NORTH,0.02,0.00,01-JAN-00:15,598.72,02-JAN-04:30
+,General:Heating:EnergyTransfer:Zone:NORTH,0.02,0.00,01-JAN-00:15,598.72,02-JAN-04:30
+,Cooling:EnergyTransfer:Zone:NORTH,0.02,0.00,01-JAN-00:15,230.01,01-JAN-17:00
+,General:Cooling:EnergyTransfer:Zone:NORTH,0.02,0.00,01-JAN-00:15,230.01,01-JAN-17:00
+,EnergyTransfer:Zone:WEST,0.04,0.00,01-JAN-00:15,571.63,02-JAN-04:45
+,Heating:EnergyTransfer:Zone:WEST,0.02,0.00,01-JAN-00:15,571.63,02-JAN-04:45
+,General:Heating:EnergyTransfer:Zone:WEST,0.02,0.00,01-JAN-00:15,571.63,02-JAN-04:45
+,Cooling:EnergyTransfer:Zone:WEST,0.02,0.00,01-JAN-00:15,306.71,01-JAN-13:45
+,General:Cooling:EnergyTransfer:Zone:WEST,0.02,0.00,01-JAN-00:15,306.71,01-JAN-13:45
+,EnergyTransfer:Zone:NORTHWEST,0.04,0.00,01-JAN-00:30,850.08,02-JAN-04:30
+,Heating:EnergyTransfer:Zone:NORTHWEST,0.04,0.00,01-JAN-00:30,850.08,02-JAN-04:30
+,General:Heating:EnergyTransfer:Zone:NORTHWEST,0.04,0.00,01-JAN-00:30,850.08,02-JAN-04:30
+,Cooling:EnergyTransfer:Zone:NORTHWEST,0.00,0.00,01-JAN-00:15,36.80,01-JAN-13:00
+,General:Cooling:EnergyTransfer:Zone:NORTHWEST,0.00,0.00,01-JAN-00:15,36.80,01-JAN-13:00
+,EnergyTransfer:HVAC,0.35,0.00,01-JAN-00:30,6608.78,02-JAN-06:15
+,Baseboard:EnergyTransfer,0.31,0.00,01-JAN-00:30,5337.66,02-JAN-04:30
+,CoolingCoils:EnergyTransfer,0.00,0.00,01-JAN-00:15,0.00,01-JAN-00:15
+,HeatingCoils:EnergyTransfer,0.05,0.00,01-JAN-00:15,1382.92,02-JAN-06:15
+Values shown are for all completed run periods - including any simulations run during sizing periods
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Sensible Heat Gain Summary
+FOR:,Entire Facility
+Annual Building Sensible Heat Gain Components
+
+,,HVAC Zone Eq & Other Sensible Air Heating [GJ],HVAC Zone Eq & Other Sensible Air Cooling [GJ],HVAC Terminal Unit Sensible Air Heating [GJ],HVAC Terminal Unit Sensible Air Cooling [GJ],HVAC Input Heated Surface Heating [GJ],HVAC Input Cooled Surface Cooling [GJ],People Sensible Heat Addition [GJ],Lights Sensible Heat Addition [GJ],Equipment Sensible Heat Addition [GJ],Window Heat Addition [GJ],Interzone Air Transfer Heat Addition [GJ],Infiltration Heat Addition [GJ],Opaque Surface Conduction and Other Heat Addition [GJ],Equipment Sensible Heat Removal [GJ],Window Heat Removal [GJ],Interzone Air Transfer Heat Removal [GJ],Infiltration Heat Removal [GJ],Opaque Surface Conduction and Other Heat Removal [GJ]
+,SOUTHWEST,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,SOUTH,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,SOUTHEAST,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,CORE,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,EAST,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,NORTHEAST,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,NORTH,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,WEST,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,NORTHWEST,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+,Total Facility,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+
+
+Peak Cooling Sensible Heat Gain Components
+
+,,Time of Peak {TIMESTAMP},HVAC Zone Eq & Other Sensible Air Heating [W],HVAC Zone Eq & Other Sensible Air Cooling [W],HVAC Terminal Unit Sensible Air Heating [W],HVAC Terminal Unit Sensible Air Cooling [W],HVAC Input Heated Surface Heating [W],HVAC Input Cooled Surface Cooling [W],People Sensible Heat Addition [W],Lights Sensible Heat Addition [W],Equipment Sensible Heat Addition [W],Window Heat Addition [W],Interzone Air Transfer Heat Addition [W],Infiltration Heat Addition [W],Opaque Surface Conduction and Other Heat Addition [W],Equipment Sensible Heat Removal [W],Window Heat Removal [W],Interzone Air Transfer Heat Removal [W],Infiltration Heat Removal [W],Opaque Surface Conduction and Other Heat Removal [W]
+,SOUTHWEST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,SOUTH,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,CORE,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,EAST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTH,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,WEST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Total Facility,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+Peak Heating Sensible Heat Gain Components
+
+,,Time of Peak {TIMESTAMP},HVAC Zone Eq & Other Sensible Air Heating [W],HVAC Zone Eq & Other Sensible Air Cooling [W],HVAC Terminal Unit Sensible Air Heating [W],HVAC Terminal Unit Sensible Air Cooling [W],HVAC Input Heated Surface Heating [W],HVAC Input Cooled Surface Cooling [W],People Sensible Heat Addition [W],Lights Sensible Heat Addition [W],Equipment Sensible Heat Addition [W],Window Heat Addition [W],Interzone Air Transfer Heat Addition [W],Infiltration Heat Addition [W],Opaque Surface Conduction and Other Heat Addition [W],Equipment Sensible Heat Removal [W],Window Heat Removal [W],Interzone Air Transfer Heat Removal [W],Infiltration Heat Removal [W],Opaque Surface Conduction and Other Heat Removal [W]
+,SOUTHWEST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,SOUTH,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,SOUTHEAST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,CORE,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,EAST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTHEAST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTH,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,WEST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,NORTHWEST,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Total Facility,-,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Standard 62.1 Summary
+FOR:,Entire Facility
+System Ventilation Requirements for Cooling
+
+,,Sum of Zone Primary Air Flow - Vpz-sum [m3/s],System Population - Ps,Sum of Zone Population - Pz-sum,Occupant Diversity - D,Origin of D,Uncorrected Outdoor Air Intake Airflow - Vou [m3/s],System Primary Airflow - Vps [m3/s],Average Outdoor Air Fraction - Xs,System Ventilation Efficiency - Ev,Calculation Method for Ev,Outdoor Air Intake Flow - Vot [m3/s],Percent Outdoor Air - %OA,Environment Name of Peak System Population - Ps,Date and Time of Last Peak System Population - Ps
+,AHU1,1.0159,0.0000,9.0000,1.0000,Calculated from schedules,0.1125,1.0159,0.1310,1.0000,Not calculated,0.1125,0.1107,,
+
+
+System Ventilation Requirements for Heating
+
+,,Sum of Zone Primary Air Flow - Vpz-sum [m3/s],System Population - Ps,Sum of Zone Population - Pz-sum,Occupant Diversity - D,Origin of D,Uncorrected Outdoor Air Intake Airflow - Vou [m3/s],System Primary Airflow - Vps [m3/s],Average Outdoor Air Fraction - Xs,System Ventilation Efficiency - Ev,Calculation Method for Ev,Outdoor Air Intake Flow Vot [m3/s],Percent Outdoor Air - %OA,Environment Name of Peak System Population - Ps,Date and Time of Last Peak System Population - Ps
+,AHU1,0.2132,0.0000,9.0000,1.0000,Calculated from schedules,0.1125,0.2132,1.0000,1.0000,Not calculated,0.1125,0.5277,,
+
+
+Zone Ventilation Parameters
+
+,,AirLoop Name,People Outdoor Air Rate - Rp [m3/s-person],Zone Population - Pz,Area Outdoor Air Rate - Ra [m3/s-m2],Zone Floor Area - Az [m2],Breathing Zone Outdoor Airflow - Vbz [m3/s],Cooling Zone Air Distribution Effectiveness - Ez-clg,Cooling Zone Outdoor Airflow - Voz-clg [m3/s],Heating Zone Air Distribution Effectiveness - Ez-htg,Heating Zone Outdoor Airflow - Voz-htg [m3/s]
+,SOUTHWEST,AHU1,0.003125,1.0000,0.000375,16.00,0.0091,1.0000,0.0091,1.000,0.0091
+,SOUTH,AHU1,0.003125,1.0000,0.000375,28.00,0.0136,1.0000,0.0136,1.000,0.0136
+,SOUTHEAST,AHU1,0.003125,1.0000,0.000375,16.00,0.0091,1.0000,0.0091,1.000,0.0091
+,CORE,AHU1,0.003125,1.0000,0.000375,49.00,0.0215,1.0000,0.0215,1.000,0.0215
+,EAST,AHU1,0.003125,1.0000,0.000375,28.00,0.0136,1.0000,0.0136,1.000,0.0136
+,NORTHEAST,AHU1,0.003125,1.0000,0.000375,16.00,0.0091,1.0000,0.0091,1.000,0.0091
+,NORTH,AHU1,0.003125,1.0000,0.000375,28.00,0.0136,1.0000,0.0136,1.000,0.0136
+,WEST,AHU1,0.003125,1.0000,0.000375,28.00,0.0136,1.0000,0.0136,1.000,0.0136
+,NORTHWEST,AHU1,0.003125,1.0000,0.000375,16.00,0.0091,1.0000,0.0091,1.000,0.0091
+
+
+System Ventilation Parameters
+
+,,People Outdoor Air Rate - Rp [m3/s-person],Sum of Zone Population - Pz-sum,Area Outdoor Air Rate - Ra [m3/s-m2],Sum of Zone Floor Area - Az-sum [m2],Breathing Zone Outdoor Airflow - Vbz [m3/s],Cooling Zone Outdoor Airflow - Voz-clg [m3/s],Heating Zone Outdoor Airflow - Voz-htg [m3/s]
+,AHU1,0.003125,9.00,0.000375,225.0000,0.1125,0.1125,0.1125
+
+
+Zone Ventilation Calculations for Cooling Design
+
+,,AirLoop Name,Box Type,Zone Primary Airflow - Vpz [m3/s],Zone Discharge Airflow - Vdz [m3/s],Minimum Zone Primary Airflow - Vpz-min [m3/s],Is Vpz-min calculated using the Standard 62.1 Simplified Procedure?,Zone Outdoor Airflow Cooling - Voz-clg [m3/s],Primary Outdoor Air Fraction - Zpz,Primary Air Fraction - Ep,Secondary Recirculation Fraction- Er,Supply Air Fraction- Fa,Mixed Air Fraction - Fb,Outdoor Air Fraction - Fc,Zone Ventilation Efficiency - Evz
+,SOUTHWEST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1206,0.1206,0.0241,No,0.0091,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,SOUTH,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1096,0.1096,0.0219,No,0.0136,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,SOUTHEAST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1052,0.1052,0.0210,No,0.0091,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,CORE,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1001,0.1001,0.0300,No,0.0215,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,EAST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1335,0.1335,0.0267,No,0.0136,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,NORTHEAST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0942,0.0942,0.0188,No,0.0091,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,NORTH,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0864,0.0864,0.0173,No,0.0136,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,WEST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1505,0.1505,0.0301,No,0.0136,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,NORTHWEST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.1157,0.1157,0.0231,No,0.0091,0.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+
+
+System Ventilation Calculations for Cooling Design
+
+,,Sum of Zone Primary Airflow - Vpz-sum [m3/s],System Primary Airflow - Vps [m3/s],Sum of Zone Discharge Airflow - Vdz-sum [m3/s],Sum of Min Zone Primary Airflow - Vpz-min [m3/s],Zone Outdoor Airflow Cooling - Voz-clg [m3/s],Zone Ventilation Efficiency - Evz-min
+,AHU1,1.0159,1.0159,1.0159,0.2132,0.1125,1.0000
+
+
+Zone Ventilation Calculations for Heating Design
+
+,,AirLoop Name,Box Type,Zone Primary Airflow - Vpz [m3/s],Zone Discharge Airflow - Vdz [m3/s],Minimum Zone Primary Airflow - Vpz-min [m3/s],Is Vpz-min calculated using the Standard 62.1 Simplified Procedure?,Zone Outdoor Airflow Heating - Voz-htg [m3/s],Primary Outdoor Air Fraction - Zpz,Primary Air Fraction - Ep,Secondary Recirculation Fraction- Er,Supply Air Fraction- Fa,Mixed Air Fraction - Fb,Outdoor Air Fraction - Fc,Zone Ventilation Efficiency - Evz
+,SOUTHWEST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0241,0.0241,0.0241,No,0.0091,0.2560,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,SOUTH,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0219,0.0219,0.0219,No,0.0136,1.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,SOUTHEAST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0210,0.0210,0.0210,No,0.0091,0.2579,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,CORE,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0300,0.0300,0.0300,No,0.0215,1.0000,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,EAST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0267,0.0267,0.0267,No,0.0136,0.9033,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,NORTHEAST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0188,0.0188,0.0188,No,0.0091,0.2324,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,NORTH,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0173,0.0173,0.0173,No,0.0136,0.7983,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,WEST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0301,0.0301,0.0301,No,0.0136,0.8681,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+,NORTHWEST,AHU1,AIRTERMINAL:SINGLEDUCT:VAV:NOREHEAT,0.0231,0.0231,0.0231,No,0.0091,0.2356,1.0000,0.0000,0.0000,0.0000,0.0000,1.0000
+
+
+System Ventilation Calculations for Heating Design
+
+,,Sum of Zone Primary Airflow - Vpz-sum [m3/s],System Primary Airflow - Vps [m3/s],Sum of Zone Discharge Airflow - Vdz-sum [m3/s],Sum of Min Zone Primary Airflow - Vpz-min [m3/s],Zone Outdoor Airflow Heating - Voz-htg [m3/s],Zone Ventilation Efficiency - Evz-min
+,AHU1,0.2132,0.2132,0.2132,0.2132,0.1125,1.0000
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,LEED Summary
+FOR:,Entire Facility
+Sec1.1A-General Information
+
+,,Data
+,Weather File,HEATINGSIZING ** Ottawa Int'l ON CAN WYEC2-B-04772 WMO#=716280
+,Total gross floor area [m2],225.00
+
+
+EAp2-1. Space Usage Type
+
+,,Space Area [m2],Regularly Occupied Area [m2],Unconditioned Area [m2],Typical Hours/Week in Operation [hr/wk]
+,SOUTHWEST,16.00,16.00,0.00,
+,SOUTH,28.00,28.00,0.00,
+,SOUTHEAST,16.00,16.00,0.00,
+,CORE,49.00,49.00,0.00,
+,EAST,28.00,28.00,0.00,
+,NORTHEAST,16.00,16.00,0.00,
+,NORTH,28.00,28.00,0.00,
+,WEST,28.00,28.00,0.00,
+,NORTHWEST,16.00,16.00,0.00,
+,Totals,225.00,225.00,0.00,
+
+
+EAp2-2. Advisory Messages
+
+,,Data
+,Number of hours heating loads not met,0.00
+,Number of hours cooling loads not met,0.00
+,Number of hours not met,0.00
+
+
+EAp2-3. Energy Type Summary
+
+,,Utility Rate,Virtual Rate [$/unit energy],Units of Energy,Units of Demand
+,None,,,,
+
+
+EAp2-4/5. Performance Rating Method Compliance
+
+,,Electricity Energy Use [GJ],Electricity Demand [W],Natural Gas Energy Use [GJ],Natural Gas Demand [W],Gasoline Use [GJ],Gasoline Demand [W],Diesel Use [GJ],Diesel Demand [W],Coal Use [GJ],Coal Demand [W],Fuel Oil No 1 Use [GJ],Fuel Oil No 1 Demand [W],Fuel Oil No 2 Use [GJ],Fuel Oil No 2 Demand [W],Propane Use [GJ],Propane Demand [W],Other Fuel 1 Use [GJ],Other Fuel 1 Demand [W],Other Fuel 2 Use [GJ],Other Fuel 2 Demand [W],District Cooling Use [GJ],District Cooling Demand [W],District Heating Water Use [GJ],District Heating Water Demand [W],District Heating Steam Use [GJ],District Heating Steam Demand [W]
+,Heating -- General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Cooling -- General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Lighting -- General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Lighting -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Interior Equipment -- General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Exterior Equipment -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Fans -- General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Pumps -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Rejection -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Humidification -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Heat Recovery -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Water Systems -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Refrigeration -- Not Subdivided,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Generators -- General,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+
+
+EAp2-6. Energy Use Summary
+
+,,Process Subtotal [GJ],Total Energy Use [GJ]
+,Electricity,0.00,0.00
+,Natural Gas,0.00,0.00
+,Additional,0.00,0.00
+,Total,0.00,0.00
+
+
+EAp2-7. Energy Cost Summary
+
+,,Process Subtotal [$],Total Energy Cost [$]
+,Electricity,0.00,
+,Natural Gas,0.00,
+,Additional,0.00,
+,Total,0.00,
+Process energy cost based on ratio of process to total energy.
+
+
+L-1. Renewable Energy Source Summary
+
+,,Rated Capacity [kW],Annual Energy Generated [GJ]
+,Photovoltaic,0.00,0.00
+,Wind,0.00,0.00
+
+
+EAp2-17a. Energy Use Intensity - Electricity
+
+,,Electricity [MJ/m2]
+,Interior Lighting (All),0.00
+,Space Heating,0.00
+,Space Cooling,0.00
+,Fans (All),0.00
+,Service Water Heating,0.00
+,Receptacle Equipment,0.00
+,Miscellaneous (All),0.00
+,Subtotal,0.00
+
+
+EAp2-17b. Energy Use Intensity - Natural Gas
+
+,,Natural Gas [MJ/m2]
+,Space Heating,0.00
+,Service Water Heating,0.00
+,Miscellaneous (All),0.00
+,Subtotal,0.00
+
+
+EAp2-17c. Energy Use Intensity - Additional
+
+,,Additional [MJ/m2]
+,Subtotal,0.00
+,Miscellaneous,0.00
+
+
+EAp2-18. End Use Percentage
+
+,,Percent [%]
+,None,
+
+
+Schedules-Equivalent Full Load Hours (Schedule Type=Fraction)
+
+,,Equivalent Full Load Hours of Operation Per Year [hr],Hours > 1% [hr]
+,OFFICE LIGHTS SCHEDULE,2948.,8760.
+,OFFICE EQUIPMENT SCHEDULE,4494.,8760.
+,OFFICE OCCUPANCY SCHEDULE,2474.,5270.
+,INFILTRATION SCHEDULE,3960.,3960.
+,INFILTRATION HALF ON SCHEDULE,6360.,8760.
+,INFILTRATION QUARTER ON SCHEDULE,5160.,8760.
+,ALWAYS ON,8760.,8760.
+,ALWAYS OFF,0.,0.
+,OFFICE WORK EFF. SCHEDULE,0.,0.
+,LIGHTSCH,0.,0.
+,PLUGSCH,0.,0.
+
+
+Schedules-SetPoints (Schedule Type=Temperature)
+
+,,First Object Used,Month Assumed,11am First Wednesday [C],Days with Same 11am Value,11pm First Wednesday [C],Days with Same 11pm Value
+,THERMOSTAT_H_S,THERMOSTAT_SOUTH DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_S,THERMOSTAT_SOUTH DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_SE,THERMOSTAT_SOUTHEAST DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_SE,THERMOSTAT_SOUTHEAST DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_SW,THERMOSTAT_SOUTHWEST DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_SW,THERMOSTAT_SOUTHWEST DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_W,THERMOSTAT_WEST DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_W,THERMOSTAT_WEST DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_E,THERMOSTAT_EAST DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_E,THERMOSTAT_EAST DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_C,THERMOSTAT_CORE DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_C,THERMOSTAT_CORE DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_N,THERMOSTAT_NORTH DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_N,THERMOSTAT_NORTH DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_NE,THERMOSTAT_NORTHEAST DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_NE,THERMOSTAT_NORTHEAST DUAL SP CONTROL,July,27.00,365,27.00,365
+,THERMOSTAT_H_NW,THERMOSTAT_NORTHWEST DUAL SP CONTROL,January,20.00,365,20.00,365
+,THERMOSTAT_C_NW,THERMOSTAT_NORTHWEST DUAL SP CONTROL,July,27.00,365,27.00,365
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Annual CO2 Resilience Summary
+FOR:,Entire Facility
+CO2 Level Hours
+
+,,Safe (<= 1000 ppm) [hr],Caution (> 1000, <= 5000 ppm) [hr],Hazard (> 5000 ppm) [hr]
+,None,,,
+
+
+CO2 Level OccupantHours
+
+,,Safe (<= 1000 ppm) [hr],Caution (> 1000, <= 5000 ppm) [hr],Hazard (> 5000 ppm) [hr]
+,None,,,
+
+
+CO2 Level OccupiedHours
+
+,,Safe (<= 1000 ppm) [hr],Caution (> 1000, <= 5000 ppm) [hr],Hazard (> 5000 ppm) [hr]
+,None,,,
+
+
+----------------------------------------------------------------------------------------------------
+REPORT:,Annual Visual Resilience Summary
+FOR:,Entire Facility
+Illuminance Level Hours
+
+,,A Bit Dark (<= 100 lux) [hr],Dim (> 100, <= 300 lux) [hr],Adequate (> 300, <= 500 lux) [hr],Bright (>500 lux) [hr]
+,None,,,,
+
+
+Illuminance Level OccupantHours
+
+,,A Bit Dark (<= 100 lux) [hr],Dim (> 100, <= 300 lux) [hr],Adequate (> 300, <= 500 lux) [hr],Bright (>500 lux) [hr]
+,None,,,,
+
+
+Illuminance Level OccupiedHours
+
+,,A Bit Dark (<= 100 lux) [hr],Dim (> 100, <= 300 lux) [hr],Adequate (> 300, <= 500 lux) [hr],Bright (>500 lux) [hr]
+,None,,,,
+
+

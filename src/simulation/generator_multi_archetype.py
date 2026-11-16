@@ -43,7 +43,7 @@ ARCHETYPE_IDF_DIR = os.path.join('models', 'building', 'archetypes')
 FAULT_CSV_PATH = os.path.join('config', 'fault_types.csv')
 OUTPUT_ROOT = os.path.join('output')
 DATA_DIR = os.path.join('data')
-DEFAULT_CSV_NAME = 'multi_archetype_outputs.csv'
+DEFAULT_CSV_NAME = 'multi_archetype_outputs_final.csv'
 
 # Canonical Spatial Reduction Constants for Zone Faults
 CANONICAL_ZONES = ['CORE', 'SOUTH', 'NORTH', 'EAST']
