@@ -13,11 +13,15 @@ Provides:
            plotted continuously across the 24/7 period with unoccupied (AHU Fan OFF) intervals
            shaded so dead-duct drift during fan-off periods is clearly distinguished from
            active supply air tracking, and 15-min modulating damper sawtooth smoothed cleanly.
-       (b) Volume flow fractions & economizer operating regions (OA/SA flow fraction).
+       (b) Volume flow fractions & economizer operating regions (OA/SA flow ratio and absolute
+           OA flow fraction, with extra headroom above 100% for the legend while capping ticks
+           at 0..100%).
        (c) Fan state vs. critical (maximum) zone temperature showing night setup mode
            activation outside operating hours and regular operation during occupied hours.
-   - Fig 3.5 (`plot_fig3_5_zone_temperatures`): Dedicated multi-zone comfort verification
-     figure showing all 9 zone air temperatures vs. heating and cooling setpoints (HSP/CSP).
+   - Fig 3.5 (`plot_fig3_5_zone_temperatures`): Annual multi-zone thermal comfort verification
+     figure showing all 9 zone air temperatures separated into Occupied hours (vivid/solid colors)
+     and Unoccupied hours (light/translucent shade) against horizontal Occupied (solid/dark:
+     21°C / 24°C) and Unoccupied (dashed/light: 18°C / 27°C) setpoint reference lines.
    - Supplementary Single-Fault Injection Validation (`plot_supp_single_fault_comparison`,
      `plot_single_simulation_validation`).
 3. Multi-Archetype Dataset & Surrogate Prediction Paper Visualizations:
@@ -25,25 +29,27 @@ Provides:
      across the four target metrics relative to the baseline, with tight colorbar layout.
    - Fig 6 (`plot_fig6_conformal_parity`): 1:1 Parity plots (2x2 grid) depicting point
      predictions and calibrated 90% Error-Dispersion Adaptive ICP intervals.
-   - Fig 7 (`plot_fig7_picp_mpiw_categories`): Empirical coverage (PICP) and interval
-     sharpness (MPIW) comparison across individual fault categories (without arbitrary
-     72% safety floor line), visually distinguishing the Proposed Surrogate
-     (Error-Dispersion Adaptive ICP) from the Benchmark Baseline (Magnitude-Proportional ICP).
+   - Fig 7 & Fig 7.5 (`plot_fig7_picp_mpiw_categories`): Empirical coverage (PICP) and
+     interval sharpness (MPIW) comparison across individual fault categories:
+       * Fig 7 compares the Proposed Surrogate (Error-Dispersion Adaptive ICP) against the
+         Reference Method (Magnitude-Proportional ICP) without using the word "Baseline".
+       * Fig 7.5 (`include_magnitude_icp=False`) plots only the Proposed Surrogate
+         (Error-Dispersion Adaptive ICP).
    - Fig 8 (`plot_fig8_interaction_map`): Detailed two-part composite interaction index map
      (14 x 14 Dual System-System in top row, 14 x 4 Cross-Domain System-Zone in bottom row).
    - Fig 8.5 (`plot_fig8_5_category_interaction_map`): Simplified subsystem category-level
      interaction index map (6 x 6 Dual System Categories in top row with zero empty
-     off-diagonal cells, and 6 x 4 System-Zone Categories in bottom row).
+     off-diagonal cells, and 6 x 4 System-Zone Categories in bottom row) with compact vertical
+     spacing between the top and bottom rows.
    - Fig 9 (`plot_fig9_shap_beeswarm`): Complete 18-Fault SHAP summary beeswarm plots
      overlaid on global mean |SHAP| feature importance bars across all four energy and
-     comfort surrogates (aggregating the 4 canonical zone orientations by fault type via
-     exact SHAP additivity so all 18 taxonomy faults are displayed without truncation).
+     comfort surrogates.
 
 Note on Publication Styling:
 - By default (`include_titles=False`), figures are generated WITHOUT top figure titles or
   subplot titles so they can be dropped directly into journal manuscripts where captions
   and sub-captions are handled in the text. Clean panel identifiers `(a)`, `(b)`, `(c)`, `(d)`
-  are placed discreetly in each subplot.
+  are placed discreetly in each subplot, with enlarged publication typography throughout.
 """
 
 import os
@@ -230,19 +236,25 @@ PANEL_TAGS = ['(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)', '(h)']
 
 
 def set_publication_style():
-    """Configures Matplotlib rcParams for crisp journal-ready typography."""
+    """Configures Matplotlib rcParams with enlarged journal-ready typography."""
     plt.rcParams.update({
         'font.family': 'sans-serif',
         'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
+        'font.size': 11.5,
+        'axes.labelsize': 12.5,
+        'axes.titlesize': 13.0,
+        'xtick.labelsize': 11.0,
+        'ytick.labelsize': 11.0,
+        'legend.fontsize': 10.2,
         'axes.edgecolor': '#333333',
-        'axes.linewidth': 0.85,
+        'axes.linewidth': 0.95,
         'grid.color': '#CCCCCC',
         'grid.linestyle': ':',
-        'grid.linewidth': 0.65,
+        'grid.linewidth': 0.70,
         'xtick.direction': 'out',
         'ytick.direction': 'out',
-        'xtick.major.size': 4.0,
-        'ytick.major.size': 4.0,
+        'xtick.major.size': 4.5,
+        'ytick.major.size': 4.5,
         'figure.facecolor': 'white',
         'axes.facecolor': 'white',
         'savefig.facecolor': 'white',
@@ -451,7 +463,6 @@ def load_simulation_timeseries(csv_or_dir, year=2026):
         occ_v = df[occ_col].values
         fan_v = df[fan_col].values
         hrs = timestamps.hour
-        # Evening/night setup (outside morning 2-hr pre-occupancy window) where fan is ON while unoccupied
         derived['is_night_setup'] = ((occ_v == 0.0) & (fan_v > 0.5) & ((hrs >= 18) | (hrs < 4))).astype(int)
         derived['is_preocc_cooldown'] = ((occ_v == 0.0) & (fan_v > 0.5) & (hrs >= 4) & (hrs < 10)).astype(int)
 
@@ -502,22 +513,22 @@ def format_time_axis(ax, df_sub, is_full_year, show_xlabel=False):
         ax.xaxis.set_major_locator(mdates.MonthLocator())
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%b'))
         if show_xlabel:
-            ax.set_xlabel("Simulation Month", fontsize=11, fontweight='bold')
+            ax.set_xlabel("Simulation Month", fontsize=12.5, fontweight='bold')
     elif span_days > 3.5:
         ax.xaxis.set_major_locator(mdates.DayLocator(interval=max(1, int(span_days // 8))))
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %d'))
         if show_xlabel:
-            ax.set_xlabel("Date", fontsize=11, fontweight='bold')
+            ax.set_xlabel("Date", fontsize=12.5, fontweight='bold')
     else:
         ax.xaxis.set_major_locator(mdates.HourLocator(interval=3))
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %d\n%H:%M'))
         if show_xlabel:
-            ax.set_xlabel("Date & Time", fontsize=11, fontweight='bold')
+            ax.set_xlabel("Date & Time", fontsize=12.5, fontweight='bold')
 
 
 # ----------------------------------------------------------------------
 # 3. FIG 3 (3-PANE SYNCHRONIZED AHU G36 VERIFICATION) &
-#    FIG 3.5 (DEDICATED 9-ZONE TEMPERATURES VS. SETPOINTS)
+#    FIG 3.5 (ANNUAL 9-ZONE TEMPERATURES VS. SETPOINTS)
 # ----------------------------------------------------------------------
 
 def plot_fig3_g36_verification(
@@ -533,14 +544,9 @@ def plot_fig3_g36_verification(
     Generates Fig 3: 3-pane synchronized operational verification of ASHRAE Guideline 36
     central AHU sequences over a matching time window (`sharex=True`):
       (a) System air loop temperatures: RAT, SAT, SAT SP (Cooling Coil Setpoint), MAT, and OAT.
-          Plotted continuously across all 24/7 hours with Unoccupied (AHU Fan OFF) intervals
-          shaded so any difference between SAT and SAT SP during fan-off hours is immediately
-          attributed to the AHU being off, and active hours clearly show:
-            1. Dynamic SAT_SP Trim & Respond resets (18°C down to 12°C),
-            2. MAT = OAT (100% OA free cooling) when SAT_SP <= OAT <= RAT, and
-            3. SAT ~ MAT when modulating economizer maintains SAT_SP without mechanical cooling.
-      (b) Volume flow fractions (OA/SA ratio, Supply Fan flow fraction, and absolute OA flow fraction)
-          showing economizer activations.
+      (b) Economizer volume flow fractions (OA/SA ratio and absolute OA flow fraction, with
+          Supply Fan flow fraction removed and y-axis headroom up to 119% so the legend never
+          covers the 100% mark, while ticks are strictly [0, 20, 40, 60, 80, 100]).
       (c) Fan state vs. critical (max) zone temperature showing night setup mode activation
           outside operating hours (>27°C trigger, 24°C hysteresis release) and regular daytime operation.
     """
@@ -548,7 +554,7 @@ def plot_fig3_g36_verification(
     df = load_simulation_timeseries(csv_path)
     sub, is_full_year = slice_by_window(df, window)
 
-    fig, axes = plt.subplots(3, 1, figsize=(14.5, 10.8), dpi=300, sharex=True)
+    fig, axes = plt.subplots(3, 1, figsize=(15.0, 11.5), dpi=300, sharex=True)
 
     oat_col = 'Environment:Site Outdoor Air Drybulb Temperature [C](TimeStep)'
     rat_col = 'AHU1 RETURN FAN OUTLET:System Node Temperature [C](TimeStep)'
@@ -565,21 +571,18 @@ def plot_fig3_g36_verification(
     ax_a = axes[0]
 
     if is_full_year:
-        # For full-year view, sample daily mid-day occupied state (14:00) so actual physical
-        # values are shown cleanly across all 12 months (showing SAT = 18°C in Jan-Feb/Dec)
         midday = sub[(sub['timestamp'].dt.hour == 14) & (sub['timestamp'].dt.minute == 0) & (sub[fan_col] > 0.5)]
         if len(midday) < 50:
             midday = sub[sub[fan_col] > 0.5]
-        ax_a.plot(midday['timestamp'], midday[oat_col], color='#566573', linewidth=1.2, alpha=0.85, label='OAT')
-        ax_a.plot(midday['timestamp'], midday[rat_col], color='#E67E22', linewidth=1.35, label='RAT')
-        ax_a.plot(midday['timestamp'], midday[mat_col], color='#27AE60', linewidth=1.4, label='MAT')
-        ax_a.plot(midday['timestamp'], midday[sat_col], color='#2980B9', linewidth=1.5, label='SAT')
-        ax_a.plot(midday['timestamp'], midday[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.6,
+        ax_a.plot(midday['timestamp'], midday[oat_col], color='#566573', linewidth=1.35, alpha=0.88, label='OAT')
+        ax_a.plot(midday['timestamp'], midday[rat_col], color='#E67E22', linewidth=1.5, label='RAT')
+        ax_a.plot(midday['timestamp'], midday[mat_col], color='#27AE60', linewidth=1.55, label='MAT')
+        ax_a.plot(midday['timestamp'], midday[sat_col], color='#2980B9', linewidth=1.65, label='SAT')
+        ax_a.plot(midday['timestamp'], midday[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.75,
                   label='SAT SP (Clg Coil Setpoint: 12–18°C)')
+        ax_a.set_ylim(midday[oat_col].min() - 3.0, max(midday[rat_col].max(), midday[oat_col].max()) + 6.0)
     else:
         fan_off = sub[fan_col].values < 0.5
-        # Light rolling smoothing within active periods to remove 15-min damper step jitter
-        # while keeping continuous 24/7 lines across the full day
         if smooth_steps > 1:
             mat_s = sub[mat_col].rolling(smooth_steps, center=True, min_periods=1).mean()
             sat_s = sub[sat_col].rolling(smooth_steps, center=True, min_periods=1).mean()
@@ -590,64 +593,64 @@ def plot_fig3_g36_verification(
             rat_s = sub[rat_col]
 
         y_min = min(sub[oat_col].min(), sub[sat_col].min()) - 2.0
-        y_max = max(sub[rat_col].max(), sub[oat_col].max()) + 3.2
+        y_max = max(sub[rat_col].max(), sub[oat_col].max()) + 4.8
 
-        # Shade Unoccupied (AHU Fan OFF) intervals so dead-duct drift is clearly explained
         ax_a.fill_between(
             sub['timestamp'], y_min, y_max,
             where=fan_off, color='#D5D8DC', alpha=0.38, step='post',
             label='Unoccupied (AHU Fan OFF)'
         )
-        ax_a.plot(sub['timestamp'], sub[oat_col], color='#566573', linewidth=1.35, alpha=0.9, label='OAT')
-        ax_a.plot(sub['timestamp'], rat_s, color='#E67E22', linewidth=1.45, label='RAT')
-        ax_a.plot(sub['timestamp'], mat_s, color='#27AE60', linewidth=1.8, alpha=0.92, label='MAT')
-        ax_a.plot(sub['timestamp'], sat_s, color='#2980B9', linewidth=1.55, label='SAT')
-        ax_a.plot(sub['timestamp'], sub[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.65,
+        ax_a.plot(sub['timestamp'], sub[oat_col], color='#566573', linewidth=1.45, alpha=0.9, label='OAT')
+        ax_a.plot(sub['timestamp'], rat_s, color='#E67E22', linewidth=1.55, label='RAT')
+        ax_a.plot(sub['timestamp'], mat_s, color='#27AE60', linewidth=1.9, alpha=0.92, label='MAT')
+        ax_a.plot(sub['timestamp'], sat_s, color='#2980B9', linewidth=1.65, label='SAT')
+        ax_a.plot(sub['timestamp'], sub[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.75,
                   label='SAT SP (Clg Coil Setpoint)')
         ax_a.set_ylim(y_min, y_max)
 
-    ax_a.set_ylabel("Air Loop Temp. [°C]", fontsize=11, fontweight='bold')
+    ax_a.set_ylabel("Air Loop Temp. [°C]", fontsize=12.5, fontweight='bold')
+    ax_a.tick_params(axis='both', labelsize=11.0)
     ax_a.grid(True)
-    ax_a.legend(loc='upper right', ncol=6, fontsize=8.8, framealpha=0.92)
-    ax_a.text(0.012, 0.92, "(a)", transform=ax_a.transAxes, fontsize=12, fontweight='bold', va='top',
-              bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.85, edgecolor='none'))
+    ax_a.legend(loc='upper right', ncol=6, fontsize=10.0, framealpha=0.93)
+    ax_a.text(0.012, 0.92, "(a)", transform=ax_a.transAxes, fontsize=13.5, fontweight='bold', va='top',
+              bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.88, edgecolor='none'))
 
     # ------------------------------------------------------------------
-    # PANE (b): Volume Flow Fractions & Economizer Activations
+    # PANE (b): Economizer Volume Flow Fractions (Supply Fan Flow Fraction Removed;
+    #           Y-Axis Headroom to 119% for Legend, Ticks Strictly 0..100%)
     # ------------------------------------------------------------------
     ax_b = axes[1]
     max_sa = max(df[sa_flow_col].max(), 1e-4)
 
     if is_full_year:
         midday = sub[(sub['timestamp'].dt.hour == 14) & (sub['timestamp'].dt.minute == 0) & (sub[fan_col] > 0.5)]
-        sa_frac = (midday[sa_flow_col] / max_sa) * 100.0
         oa_frac_design = (midday[oa_flow_col] / max_sa) * 100.0
         oa_ratio_active = midday['oa_fraction_pct']
         t_vec = midday['timestamp']
     else:
         t_vec = sub['timestamp']
-        sa_frac = (sub[sa_flow_col] / max_sa) * 100.0
         oa_frac_design = (sub[oa_flow_col] / max_sa) * 100.0
         oa_ratio_active = sub['oa_fraction_pct'].rolling(smooth_steps, center=True, min_periods=1).mean()
-        # Keep zero when fan is off
         oa_ratio_active = np.where(sub[fan_col] > 0.5, oa_ratio_active, 0.0)
-        ax_b.fill_between(t_vec, -4, 108, where=(sub[fan_col] < 0.5),
+        ax_b.fill_between(t_vec, -4, 120, where=(sub[fan_col] < 0.5),
                           color='#D5D8DC', alpha=0.38, step='post', label='Unoccupied (AHU Fan OFF)')
 
-    ax_b.fill_between(t_vec, 0, oa_ratio_active, color='#AED6F1', alpha=0.45,
+    ax_b.fill_between(t_vec, 0, oa_ratio_active, color='#AED6F1', alpha=0.48,
                       step='post', label='Outdoor Air Fraction ($\\dot{V}_{OA}/\\dot{V}_{SA}$) [%]')
-    ax_b.plot(t_vec, oa_ratio_active, color='#1B4F72', linewidth=1.45, label='OA / SA Ratio [%]')
-    ax_b.plot(t_vec, sa_frac, color='#27AE60', linewidth=1.3, linestyle='-',
-              alpha=0.88, label='Supply Fan Flow Fraction ($\\dot{V}_{SA}/\\dot{V}_{SA,\\max}$) [%]')
-    ax_b.plot(t_vec, oa_frac_design, color='#D35400', linewidth=1.2, linestyle='--',
-              alpha=0.88, label='Abs. OA Flow Fraction ($\\dot{V}_{OA}/\\dot{V}_{SA,\\max}$) [%]')
+    ax_b.plot(t_vec, oa_ratio_active, color='#1B4F72', linewidth=1.55,
+              label='OA / SA Flow Ratio ($\\dot{V}_{OA}/\\dot{V}_{SA}$) [%]')
+    ax_b.plot(t_vec, oa_frac_design, color='#D35400', linewidth=1.35, linestyle='--',
+              alpha=0.90, label='Abs. OA Flow Fraction ($\\dot{V}_{OA}/\\dot{V}_{SA,\\max}$) [%]')
 
-    ax_b.set_ylabel("Flow Fraction [%]", fontsize=11, fontweight='bold')
-    ax_b.set_ylim(-4, 108)
+    ax_b.set_ylabel("Flow Fraction [%]", fontsize=12.5, fontweight='bold')
+    ax_b.set_ylim(-4, 119)
+    ax_b.set_yticks([0, 20, 40, 60, 80, 100])
+    ax_b.set_yticklabels(['0%', '20%', '40%', '60%', '80%', '100%'], fontsize=11.0)
+    ax_b.tick_params(axis='x', labelsize=11.0)
     ax_b.grid(True)
-    ax_b.legend(loc='upper right', ncol=5, fontsize=8.4, framealpha=0.92)
-    ax_b.text(0.012, 0.92, "(b)", transform=ax_b.transAxes, fontsize=12, fontweight='bold', va='top',
-              bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.85, edgecolor='none'))
+    ax_b.legend(loc='upper right', ncol=4, fontsize=10.0, framealpha=0.94)
+    ax_b.text(0.012, 0.92, "(b)", transform=ax_b.transAxes, fontsize=13.5, fontweight='bold', va='top',
+              bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.88, edgecolor='none'))
 
     # ------------------------------------------------------------------
     # PANE (c): Fan State vs. Critical Zone Temperature (Setup Mode Verification)
@@ -655,17 +658,17 @@ def plot_fig3_g36_verification(
     ax_c = axes[2]
     ax_c_fan = ax_c.twinx()
 
-    ax_c.plot(sub['timestamp'], sub['max_zone_temp'], color='#C0392B', linewidth=1.6,
+    ax_c.plot(sub['timestamp'], sub['max_zone_temp'], color='#C0392B', linewidth=1.7,
               label='Critical (Max) Zone Temp. [°C]', zorder=4)
-    ax_c.axhline(27.0, color='#922B21', linestyle='--', linewidth=1.25,
+    ax_c.axhline(27.0, color='#922B21', linestyle='--', linewidth=1.35,
                  label='Unoccupied Setup Trigger (27.0°C)', zorder=3)
-    ax_c.axhline(24.0, color='#2874A6', linestyle='-.', linewidth=1.2,
+    ax_c.axhline(24.0, color='#2874A6', linestyle='-.', linewidth=1.3,
                  label='Occupied CSP & Setup Release (24.0°C)', zorder=3)
 
     setup_active = sub['is_night_setup'] > 0
     if setup_active.any():
         ax_c.fill_between(
-            sub['timestamp'], 18.0, 30.0,
+            sub['timestamp'], 18.0, 31.0,
             where=setup_active, color='#F5B7B1', alpha=0.58, step='post',
             label='Mode 5: Night Setup Active (Unoccupied Fan ON)', zorder=1
         )
@@ -673,37 +676,38 @@ def plot_fig3_g36_verification(
     preocc_active = sub['is_preocc_cooldown'] > 0
     if preocc_active.any():
         ax_c.fill_between(
-            sub['timestamp'], 18.0, 30.0,
+            sub['timestamp'], 18.0, 31.0,
             where=preocc_active, color='#AED6F1', alpha=0.50, step='post',
             label='Mode 3: Pre-Occupancy Cool-Down Active', zorder=1
         )
 
     ax_c_fan.step(sub['timestamp'], sub[fan_col], where='post', color='#2C3E50',
-                  linewidth=1.25, alpha=0.85, label='AHU Fan State (0=OFF, 1=ON)')
+                  linewidth=1.3, alpha=0.85, label='AHU Fan State (0=OFF, 1=ON)')
     ax_c_fan.fill_between(sub['timestamp'], 0, sub[fan_col], step='post',
                           color='#D5D8DC', alpha=0.28, zorder=0)
 
-    ax_c.set_ylabel("Critical Zone Temp. [°C]", fontsize=11, fontweight='bold', color='#922B21')
-    ax_c.set_ylim(19.5, 29.2)
-    ax_c_fan.set_ylabel("Fan State [0/1]", fontsize=11, fontweight='bold', color='#2C3E50')
-    ax_c_fan.set_ylim(-0.08, 1.35)
+    ax_c.set_ylabel("Critical Zone Temp. [°C]", fontsize=12.5, fontweight='bold', color='#922B21')
+    ax_c.set_ylim(19.5, 30.2)
+    ax_c.tick_params(axis='both', labelsize=11.0)
+    ax_c_fan.set_ylabel("Fan State [0/1]", fontsize=12.5, fontweight='bold', color='#2C3E50')
+    ax_c_fan.set_ylim(-0.08, 1.42)
     ax_c_fan.set_yticks([0.0, 1.0])
-    ax_c_fan.set_yticklabels(['OFF (0)', 'ON (1)'])
+    ax_c_fan.set_yticklabels(['OFF (0)', 'ON (1)'], fontsize=11.0)
     ax_c_fan.grid(False)
     ax_c.grid(True)
 
     lines_1, labels_1 = ax_c.get_legend_handles_labels()
     lines_2, labels_2 = ax_c_fan.get_legend_handles_labels()
     ax_c.legend(lines_1 + lines_2, labels_1 + labels_2, loc='upper right', ncol=3,
-                fontsize=8.4, framealpha=0.92)
+                fontsize=9.8, framealpha=0.94)
 
-    ax_c.text(0.012, 0.92, "(c)", transform=ax_c.transAxes, fontsize=12, fontweight='bold', va='top',
-              bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.85, edgecolor='none'))
+    ax_c.text(0.012, 0.92, "(c)", transform=ax_c.transAxes, fontsize=13.5, fontweight='bold', va='top',
+              bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.88, edgecolor='none'))
     format_time_axis(ax_c, sub, is_full_year, show_xlabel=True)
 
     if include_titles:
         fig.suptitle("ASHRAE Guideline 36 Central AHU Operational Verification: 15m × 15m Baseline",
-                     fontsize=14, fontweight='bold', y=0.995)
+                     fontsize=14.5, fontweight='bold', y=0.995)
 
     plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
@@ -714,58 +718,101 @@ def plot_fig3_g36_verification(
 def plot_fig3_5_zone_temperatures(
     csv_path=DEFAULT_BASELINE_CSV,
     save_dir=DEFAULT_FIGURES_DIR,
-    window='05-04:05-11',
+    window='01-01:12-31',
     include_titles=False,
     basename='Fig3_5_Zone_Temperatures_Comfort',
     formats=('png', 'svg', 'pdf')
 ):
     """
-    Generates Fig 3.5: Dedicated multi-zone thermal comfort verification figure showing
-    all 9 zone air temperatures vs. heating and cooling setpoints (HSP / CSP) across
-    occupied and unoccupied setback/setup periods.
+    Generates Fig 3.5: Annual multi-zone thermal comfort verification figure showing all 9
+    zone air temperatures across the full simulation year (or custom window):
+      - Occupied Hours (`OCCUPANCY > 0`): Plotted in vivid, solid colors for all 9 zones
+        showing tight maintenance within the occupied comfort deadband (21.0°C to 24.0°C).
+      - Unoccupied Hours (`OCCUPANCY == 0`): Plotted in a lighter, translucent shade in the
+        background so unoccupied temperature drift/setback/setup (between 18.0°C and 27.0°C)
+        is immediately distinguishable from occupied operation.
+      - Setpoint Reference Lines: Static horizontal lines—solid dark lines for Occupied CSP
+        (24.0°C) and Occupied HSP (21.0°C), and dashed lighter lines for Unoccupied Setup CSP
+        (27.0°C) and Unoccupied Setback HSP (18.0°C).
     """
     set_publication_style()
     df = load_simulation_timeseries(csv_path)
     sub, is_full_year = slice_by_window(df, window)
 
-    fig, ax = plt.subplots(figsize=(14.0, 5.2), dpi=300)
+    fig, ax = plt.subplots(figsize=(15.0, 5.8), dpi=300)
 
-    fan_col = 'AHUSCH:Schedule Value [](TimeStep)'
-    if not is_full_year and fan_col in sub.columns:
-        ax.fill_between(
-            sub['timestamp'], 16.0, 30.0,
-            where=(sub[fan_col] < 0.5), color='#D5D8DC', alpha=0.32, step='post',
-            label='Unoccupied (AHU Fan OFF)'
-        )
-
+    occ_col = 'OCCUPANCY:Schedule Value [](TimeStep)'
+    is_occ = sub[occ_col].values > 0.0 if occ_col in sub.columns else np.ones(len(sub), dtype=bool)
     zone_palette = sns.color_palette("tab10", 9)
-    for idx, z in enumerate(ZONES_9):
-        t_col = f"{z}:Zone Mean Air Temperature [C](TimeStep)"
-        if t_col in sub.columns:
-            lw = 1.45 if z in ('CORE', 'SOUTH', 'SOUTHWEST', 'NORTH') else 1.0
-            alpha = 0.92 if z in ('CORE', 'SOUTH', 'SOUTHWEST', 'NORTH') else 0.70
-            ax.plot(sub['timestamp'], sub[t_col], color=zone_palette[idx],
-                    linewidth=lw, alpha=alpha, label=z.title())
 
-    hsp_col = 'CORE:Zone Thermostat Heating Setpoint Temperature [C](TimeStep)'
-    csp_col = 'CORE:Zone Thermostat Cooling Setpoint Temperature [C](TimeStep)'
-    if hsp_col in sub.columns and csp_col in sub.columns:
-        ax.step(sub['timestamp'], sub[csp_col], where='post', color='#C0392B',
-                linestyle='--', linewidth=1.7, label='CSP (24°C Occ / 27°C Unocc)')
-        ax.step(sub['timestamp'], sub[hsp_col], where='post', color='#1F618D',
-                linestyle='-.', linewidth=1.7, label='HSP (21°C Occ / 18°C Unocc)')
-        ax.fill_between(sub['timestamp'], sub[hsp_col], sub[csp_col],
-                        color='#EAFAF1', alpha=0.35, step='post')
+    if is_full_year:
+        # For a full-year view (35,040 steps), plot daily min/max/mean during Unoccupied hours
+        # in light pastel/grey-tinted shades, and daily occupied temperatures in vivid solid colors
+        df_occ = sub[is_occ].set_index('timestamp')
+        df_unocc = sub[~is_occ].set_index('timestamp')
 
-    ax.set_ylabel("Zone Air Temp. [°C]", fontsize=11.5, fontweight='bold')
-    ax.set_ylim(17.2, 28.8)
+        # 1. Unoccupied hours (light shade in background)
+        for idx, z in enumerate(ZONES_9):
+            t_col = f"{z}:Zone Mean Air Temperature [C](TimeStep)"
+            if t_col in sub.columns:
+                u_min = df_unocc[t_col].resample('1D').min()
+                u_max = df_unocc[t_col].resample('1D').max()
+                ax.plot(u_min.index, u_min.values, color=zone_palette[idx], alpha=0.24, linewidth=0.75, zorder=1)
+                ax.plot(u_max.index, u_max.values, color=zone_palette[idx], alpha=0.24, linewidth=0.75, zorder=1)
+                if idx == 0:
+                    ax.fill_between(
+                        u_min.index,
+                        df_unocc[[f"{zn}:Zone Mean Air Temperature [C](TimeStep)" for zn in ZONES_9]].min(axis=1).resample('1D').min(),
+                        df_unocc[[f"{zn}:Zone Mean Air Temperature [C](TimeStep)" for zn in ZONES_9]].max(axis=1).resample('1D').max(),
+                        color='#BDC3C7', alpha=0.26, label='Unoccupied Hours Envelope (All Zones)', zorder=0
+                    )
+
+        # 2. Occupied hours (vivid solid colors in foreground)
+        for idx, z in enumerate(ZONES_9):
+            t_col = f"{z}:Zone Mean Air Temperature [C](TimeStep)"
+            if t_col in sub.columns:
+                occ_daily = df_occ[t_col].resample('1D').mean()
+                lw = 1.5 if z in ('CORE', 'SOUTH', 'SOUTHWEST', 'NORTH') else 1.15
+                ax.plot(occ_daily.index, occ_daily.values, color=zone_palette[idx],
+                        linewidth=lw, alpha=0.95, label=f"{z.title()} (Occ.)", zorder=3)
+    else:
+        # For weekly/multi-day window, mask occupied vs unoccupied directly on the 15-min series
+        for idx, z in enumerate(ZONES_9):
+            t_col = f"{z}:Zone Mean Air Temperature [C](TimeStep)"
+            if t_col in sub.columns:
+                vals = sub[t_col].values
+                occ_series = np.where(is_occ, vals, np.nan)
+                unocc_series = np.where(~is_occ, vals, np.nan)
+                ax.plot(sub['timestamp'], unocc_series, color=zone_palette[idx],
+                        linewidth=1.0, alpha=0.28, linestyle='-', zorder=1,
+                        label='Unoccupied Hours (Light Shade)' if idx == 0 else None)
+                ax.plot(sub['timestamp'], occ_series, color=zone_palette[idx],
+                        linewidth=1.55, alpha=0.95, linestyle='-', zorder=3,
+                        label=f"{z.title()} (Occ.)")
+
+    # Static Horizontal Setpoint Lines (Solid/Dark for Occupied, Dashed/Light for Unoccupied)
+    ax.axhline(24.0, color='#922B21', linestyle='-', linewidth=1.85, zorder=4,
+               label='Occupied CSP (24.0°C)')
+    ax.axhline(21.0, color='#1A5276', linestyle='-', linewidth=1.85, zorder=4,
+               label='Occupied HSP (21.0°C)')
+    ax.axhline(27.0, color='#E67E22', linestyle='--', linewidth=1.4, alpha=0.75, zorder=2,
+               label='Unoccupied Setup CSP (27.0°C)')
+    ax.axhline(18.0, color='#5DADE2', linestyle='--', linewidth=1.4, alpha=0.75, zorder=2,
+               label='Unoccupied Setback HSP (18.0°C)')
+
+    # Light comfort deadband shading between 21°C and 24°C
+    ax.axhspan(21.0, 24.0, color='#EAFAF1', alpha=0.35, zorder=0)
+
+    ax.set_ylabel("Zone Air Temp. [°C]", fontsize=12.5, fontweight='bold')
+    ax.set_ylim(16.8, 30.2)
+    ax.tick_params(axis='both', labelsize=11.0)
     ax.grid(True)
-    ax.legend(loc='upper right', ncol=6, fontsize=8.8, framealpha=0.93)
+    ax.legend(loc='upper right', ncol=5, fontsize=9.6, framealpha=0.94)
     format_time_axis(ax, sub, is_full_year, show_xlabel=True)
 
     if include_titles:
-        ax.set_title("Multi-Zone Air Temperature Tracking vs. Occupied and Unoccupied Setpoints",
-                     fontsize=13, fontweight='bold')
+        ax.set_title("Annual Multi-Zone Air Temperature Tracking: Occupied vs. Unoccupied Setpoints",
+                     fontsize=13.5, fontweight='bold')
 
     plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
@@ -846,8 +893,8 @@ def plot_fig4_single_fault_heatmap(
 
     mat = pd.DataFrame(rows, index=row_labels, columns=[TARGET_SHORT_LABELS[m] for m in TARGET_COLS])
 
-    fig_h = 9.2 if not include_canonical_zones else 13.0
-    fig, ax = plt.subplots(figsize=(9.5, fig_h), dpi=300)
+    fig_h = 9.5 if not include_canonical_zones else 13.5
+    fig, ax = plt.subplots(figsize=(9.8, fig_h), dpi=300)
 
     norm = mcolors.SymLogNorm(linthresh=10.0, linscale=1.0, vmin=-150.0, vmax=1500.0, base=10)
     cmap = sns.diverging_palette(240, 15, s=85, l=50, as_cmap=True)
@@ -859,27 +906,28 @@ def plot_fig4_single_fault_heatmap(
             val = mat.iloc[i, j]
             txt_color = 'white' if abs(val) > 120.0 else '#1C2833'
             ax.text(j, i, f"{val:+.1f}%", ha='center', va='center', color=txt_color,
-                    fontsize=9.5, fontweight='bold')
+                    fontsize=10.2, fontweight='bold')
 
     for div_idx in (1.5, 3.5, 5.5, 7.5, 9.5):
         ax.axhline(div_idx, color='#7F8C8D', linewidth=0.6, linestyle=':')
     ax.axhline(len(SYSTEM_FAULT_COLS) - 0.5, color='#1C2833', linewidth=2.2, linestyle='-')
 
     ax.set_xticks(np.arange(len(TARGET_COLS)))
-    ax.set_xticklabels(mat.columns, fontsize=10.5, fontweight='bold')
+    ax.set_xticklabels(mat.columns, fontsize=11.2, fontweight='bold')
     ax.set_yticks(np.arange(len(row_labels)))
-    ax.set_yticklabels(row_labels, fontsize=9.8, fontweight='bold')
+    ax.set_yticklabels(row_labels, fontsize=10.5, fontweight='bold')
     ax.tick_params(top=True, bottom=False, labeltop=True, labelbottom=False)
     ax.grid(False)
 
     cbar = fig.colorbar(im, ax=ax, pad=0.025, fraction=0.045)
-    cbar.set_label("Mean Relative Change vs. Baseline [%]", fontsize=10.5, fontweight='bold')
+    cbar.set_label("Mean Relative Change vs. Baseline [%]", fontsize=11.2, fontweight='bold')
     cbar.set_ticks([-100, -50, -10, 0, 10, 50, 100, 500, 1000])
     cbar.set_ticklabels(['-100%', '-50%', '-10%', '0%', '+10%', '+50%', '+100%', '+500%', '+1000%'])
+    cbar.ax.tick_params(labelsize=10.2)
 
     if include_titles:
         ax.set_title("Single-Fault Relative Impact Summary Across Energy and Comfort Targets",
-                     fontsize=13, fontweight='bold', pad=25)
+                     fontsize=13.5, fontweight='bold', pad=25)
 
     plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
@@ -925,7 +973,7 @@ def _evaluate_icp_on_holdout(data_path=DEFAULT_DATASET_CSV, model_dir=DEFAULT_MO
         f_cal = base_model.predict(X_cal)
         f_test = base_model.predict(X_test)
 
-        # Benchmark Baseline: Magnitude-Proportional ICP
+        # Reference Method: Magnitude-Proportional ICP
         s_mag_cal = np.abs(y_cal - f_cal) / (np.abs(f_cal) + epsilon)
         q_mag = calculate_conformal_quantile(s_mag_cal, alpha)
         scale_mag_test = np.abs(f_test) + epsilon
@@ -994,7 +1042,7 @@ def plot_fig6_conformal_parity(
         results, _, _, active_targets = cached_eval
 
     conf_pct = int(round(confidence_level * 100))
-    fig, axes = plt.subplots(2, 2, figsize=(13.5, 11.5), dpi=300)
+    fig, axes = plt.subplots(2, 2, figsize=(14.5, 12.2), dpi=300)
 
     for idx, (ax, target) in enumerate(zip(axes.flat, active_targets)):
         t_res = results[target]
@@ -1022,21 +1070,21 @@ def plot_fig6_conformal_parity(
         ax.errorbar(
             y_true[idx_sub], y_pred[idx_sub],
             yerr=[yerr_low, yerr_up],
-            fmt='none', ecolor='#7F8C8D', elinewidth=0.8, alpha=0.8, capsize=1.8,
+            fmt='none', ecolor='#7F8C8D', elinewidth=0.85, alpha=0.8, capsize=2.0,
             label=f'{conf_pct}% Adaptive ICP Interval', zorder=1
         )
         ax.scatter(
             y_true[in_interval], y_pred[in_interval],
-            color='#1E8449', alpha=0.92, s=18.0, edgecolors='none',
+            color='#1E8449', alpha=0.92, s=22.0, edgecolors='none',
             label=f'Covered ({metrics["PICP_%"]:.1f}%)', zorder=2
         )
         ax.scatter(
             y_true[~in_interval], y_pred[~in_interval],
-            color='#C0392B', marker='x', linewidths=0.95, s=16.0, alpha=0.92,
+            color='#C0392B', marker='x', linewidths=1.05, s=19.0, alpha=0.92,
             label=f'Uncovered ({100.0 - metrics["PICP_%"]:.1f}%)', zorder=3
         )
         ax.plot([plot_min, plot_max], [plot_min, plot_max], color='#2C3E50',
-                linestyle='--', linewidth=1.1, label='1:1 Parity Line', zorder=4)
+                linestyle='--', linewidth=1.25, label='1:1 Parity Line', zorder=4)
 
         ax.set_xlim(plot_min, plot_max)
         ax.set_ylim(plot_min, plot_max)
@@ -1050,16 +1098,17 @@ def plot_fig6_conformal_parity(
         )
         ax.text(
             0.04, 0.96, stats_text, transform=ax.transAxes,
-            verticalalignment='top', fontsize=9.8, linespacing=1.3,
-            bbox=dict(boxstyle='round,pad=0.45', facecolor='#F8F9F9', alpha=0.93, edgecolor='#BDC3C7')
+            verticalalignment='top', fontsize=11.2, linespacing=1.32,
+            bbox=dict(boxstyle='round,pad=0.45', facecolor='#F8F9F9', alpha=0.94, edgecolor='#BDC3C7')
         )
 
         if include_titles:
-            ax.set_title(label, fontsize=12, fontweight='bold')
-        ax.set_xlabel(f"Actual {label}", fontsize=11, fontweight='bold')
-        ax.set_ylabel(f"Predicted {label}", fontsize=11, fontweight='bold')
+            ax.set_title(label, fontsize=13.0, fontweight='bold')
+        ax.set_xlabel(f"Actual {label}", fontsize=12.5, fontweight='bold')
+        ax.set_ylabel(f"Predicted {label}", fontsize=12.5, fontweight='bold')
+        ax.tick_params(axis='both', labelsize=11.2)
         ax.grid(True)
-        ax.legend(loc='lower right', fontsize=9.2, framealpha=0.92)
+        ax.legend(loc='lower right', fontsize=10.5, framealpha=0.94)
 
     plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
@@ -1068,8 +1117,7 @@ def plot_fig6_conformal_parity(
 
 
 # ----------------------------------------------------------------------
-# 6. FIG 7: EMPIRICAL COVERAGE (PICP) AND INTERVAL SHARPNESS (MPIW)
-#    (WITHOUT ARBITRARY 72% SAFETY FLOOR LINE)
+# 6. FIG 7 & FIG 7.5: EMPIRICAL COVERAGE (PICP) AND INTERVAL SHARPNESS (MPIW)
 # ----------------------------------------------------------------------
 
 def plot_fig7_picp_mpiw_categories(
@@ -1077,19 +1125,23 @@ def plot_fig7_picp_mpiw_categories(
     model_dir=DEFAULT_MODEL_DIR,
     save_dir=DEFAULT_FIGURES_DIR,
     confidence_level=0.90,
+    include_magnitude_icp=True,
     include_titles=False,
     basename='Fig7_Category_PICP_MPIW_Comparison',
     formats=('png', 'svg', 'pdf'),
     cached_eval=None
 ):
     """
-    Generates Fig 7: Empirical coverage (PICP) and interval sharpness (MPIW) comparison
-    across all 8 individual fault categories for all 4 target metrics.
+    Generates Fig 7 (or Fig 7.5 when `include_magnitude_icp=False`):
+    Empirical coverage (PICP) and interval sharpness (MPIW) across all 8 fault categories.
 
-    Visual Hierarchy:
-    - Proposed Surrogate (Error-Dispersion Adaptive ICP): Solid bold emerald green bars.
-    - Benchmark Baseline (Magnitude-Proportional ICP): Muted grey hatched bars (`///`).
-    - Only the Nominal 90% Target reference line is plotted (arbitrary 72% floor removed).
+    Terminology & Options:
+    - Does NOT use the word "Baseline" (since "Baseline" refers to fault-free G36 operation).
+    - Labels the two methods as:
+        * `Proposed Surrogate (Error-Dispersion Adaptive ICP)`
+        * `Reference Method (Magnitude-Proportional ICP)`
+    - When `include_magnitude_icp=False` (Fig 7.5), plots only the Proposed Surrogate
+      (Error-Dispersion Adaptive ICP) as single centered emerald bars.
     """
     set_publication_style()
     conf_pct = int(round(confidence_level * 100))
@@ -1112,9 +1164,9 @@ def plot_fig7_picp_mpiw_categories(
         'SAT\nReset', 'Operating\nMode', 'Zone VAV\nDamper', 'Zone Radiant\nPanel'
     ]
 
-    fig, axes = plt.subplots(4, 2, figsize=(15.5, 13.8), dpi=300, sharex='col')
+    fig, axes = plt.subplots(4, 2, figsize=(16.5, 14.5), dpi=300, sharex='col')
     x = np.arange(len(categories))
-    width = 0.37
+    width = 0.37 if include_magnitude_icp else 0.52
 
     for row_idx, target in enumerate(active_targets):
         ax_picp = axes[row_idx, 0]
@@ -1126,81 +1178,101 @@ def plot_fig7_picp_mpiw_categories(
         disp = sub[sub['Method'] == 'Dispersion_Adaptive'].set_index('Fault_Category').reindex(categories)
 
         # Left Column: Empirical Coverage (PICP)
-        b_base = ax_picp.bar(
-            x - width / 2, mag['PICP_%'], width,
-            color='#D5D8DC', edgecolor='#566573', linewidth=0.9, hatch='///', alpha=0.88,
-            label='Benchmark Baseline (Magnitude-Proportional ICP)'
-        )
-        b_prop = ax_picp.bar(
-            x + width / 2, disp['PICP_%'], width,
-            color='#1E8449', edgecolor='#145A32', linewidth=0.9, alpha=0.95,
-            label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
-        )
-        ax_picp.axhline(conf_pct, color='#1F618D', linestyle='--', linewidth=1.5,
+        if include_magnitude_icp:
+            b_ref = ax_picp.bar(
+                x - width / 2, mag['PICP_%'], width,
+                color='#D5D8DC', edgecolor='#566573', linewidth=0.95, hatch='///', alpha=0.88,
+                label='Reference Method (Magnitude-Proportional ICP)'
+            )
+            b_prop = ax_picp.bar(
+                x + width / 2, disp['PICP_%'], width,
+                color='#1E8449', edgecolor='#145A32', linewidth=0.95, alpha=0.95,
+                label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
+            )
+            for bar in b_ref:
+                h = bar.get_height()
+                if not np.isnan(h):
+                    ax_picp.text(bar.get_x() + bar.get_width() / 2.0, h + 0.9, f"{h:.0f}",
+                                 ha='center', va='bottom', fontsize=8.8, color='#566573', fontweight='bold')
+        else:
+            b_prop = ax_picp.bar(
+                x, disp['PICP_%'], width,
+                color='#1E8449', edgecolor='#145A32', linewidth=1.0, alpha=0.95,
+                label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
+            )
+
+        ax_picp.axhline(conf_pct, color='#1F618D', linestyle='--', linewidth=1.6,
                         label=f'Nominal {conf_pct}% Credibility Target')
 
-        for bar in b_base:
-            h = bar.get_height()
-            if not np.isnan(h):
-                ax_picp.text(bar.get_x() + bar.get_width() / 2.0, h + 0.9, f"{h:.0f}",
-                             ha='center', va='bottom', fontsize=7.6, color='#566573', fontweight='bold')
         for bar in b_prop:
             h = bar.get_height()
             if not np.isnan(h):
                 ax_picp.text(bar.get_x() + bar.get_width() / 2.0, h + 0.9, f"{h:.0f}",
-                             ha='center', va='bottom', fontsize=8.0, color='#145A32', fontweight='bold')
+                             ha='center', va='bottom', fontsize=9.2, color='#145A32', fontweight='bold')
 
-        ax_picp.set_ylim(52, 108)
-        ax_picp.set_ylabel(f"{short_target}\nPICP [%]", fontsize=10.2, fontweight='bold')
+        ax_picp.set_ylim(52, 109)
+        ax_picp.set_ylabel(f"{short_target}\nPICP [%]", fontsize=11.8, fontweight='bold')
+        ax_picp.tick_params(axis='y', labelsize=10.8)
         ax_picp.grid(True, axis='y')
         ax_picp.text(0.015, 0.93, f"({chr(97 + 2 * row_idx)})", transform=ax_picp.transAxes,
-                     fontsize=11, fontweight='bold', va='top',
+                     fontsize=12.5, fontweight='bold', va='top',
                      bbox=dict(boxstyle='round,pad=0.18', facecolor='white', alpha=0.88, edgecolor='none'))
         if row_idx == 0:
-            ax_picp.legend(loc='lower left', ncol=1, fontsize=8.4, framealpha=0.94)
+            ax_picp.legend(loc='lower left', ncol=1, fontsize=9.6, framealpha=0.95)
 
         # Right Column: Interval Sharpness (MPIW)
-        m_base = ax_mpiw.bar(
-            x - width / 2, mag['MPIW'], width,
-            color='#D5D8DC', edgecolor='#566573', linewidth=0.9, hatch='///', alpha=0.88,
-            label='Benchmark Baseline (Magnitude-Proportional ICP)'
-        )
-        m_prop = ax_mpiw.bar(
-            x + width / 2, disp['MPIW'], width,
-            color='#1E8449', edgecolor='#145A32', linewidth=0.9, alpha=0.95,
-            label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
-        )
+        if include_magnitude_icp:
+            m_ref = ax_mpiw.bar(
+                x - width / 2, mag['MPIW'], width,
+                color='#D5D8DC', edgecolor='#566573', linewidth=0.95, hatch='///', alpha=0.88,
+                label='Reference Method (Magnitude-Proportional ICP)'
+            )
+            m_prop = ax_mpiw.bar(
+                x + width / 2, disp['MPIW'], width,
+                color='#1E8449', edgecolor='#145A32', linewidth=0.95, alpha=0.95,
+                label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
+            )
+            for bar in m_ref:
+                h = bar.get_height()
+                if not np.isnan(h) and h > 0:
+                    lbl = f"{h:.0f}" if h >= 20 else f"{h:.1f}"
+                    ax_mpiw.text(bar.get_x() + bar.get_width() / 2.0, h * 1.08, lbl,
+                                 ha='center', va='bottom', fontsize=8.5, color='#566573', fontweight='bold')
+            max_w = max(mag['MPIW'].max(), disp['MPIW'].max())
+            min_w = min(mag['MPIW'].min(), disp['MPIW'].min())
+        else:
+            m_prop = ax_mpiw.bar(
+                x, disp['MPIW'], width,
+                color='#1E8449', edgecolor='#145A32', linewidth=1.0, alpha=0.95,
+                label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
+            )
+            max_w = disp['MPIW'].max()
+            min_w = disp['MPIW'].min()
+
         ax_mpiw.set_yscale('log')
 
-        for bar in m_base:
-            h = bar.get_height()
-            if not np.isnan(h) and h > 0:
-                lbl = f"{h:.0f}" if h >= 20 else f"{h:.1f}"
-                ax_mpiw.text(bar.get_x() + bar.get_width() / 2.0, h * 1.08, lbl,
-                             ha='center', va='bottom', fontsize=7.4, color='#566573', fontweight='bold')
         for bar in m_prop:
             h = bar.get_height()
             if not np.isnan(h) and h > 0:
                 lbl = f"{h:.0f}" if h >= 20 else f"{h:.1f}"
                 ax_mpiw.text(bar.get_x() + bar.get_width() / 2.0, h * 1.08, lbl,
-                             ha='center', va='bottom', fontsize=7.8, color='#145A32', fontweight='bold')
+                             ha='center', va='bottom', fontsize=9.0, color='#145A32', fontweight='bold')
 
-        max_w = max(mag['MPIW'].max(), disp['MPIW'].max())
-        min_w = min(mag['MPIW'].min(), disp['MPIW'].min())
-        ax_mpiw.set_ylim(max(0.8, min_w * 0.5), max_w * 2.9)
-        ax_mpiw.set_ylabel(f"{short_target}\nMPIW [%, log]", fontsize=10.2, fontweight='bold')
+        ax_mpiw.set_ylim(max(0.8, min_w * 0.5), max_w * 3.1)
+        ax_mpiw.set_ylabel(f"{short_target}\nMPIW [%, log]", fontsize=11.8, fontweight='bold')
+        ax_mpiw.tick_params(axis='y', labelsize=10.8)
         ax_mpiw.grid(True, axis='y', which='both', alpha=0.45)
         ax_mpiw.text(0.015, 0.93, f"({chr(97 + 2 * row_idx + 1)})", transform=ax_mpiw.transAxes,
-                     fontsize=11, fontweight='bold', va='top',
+                     fontsize=12.5, fontweight='bold', va='top',
                      bbox=dict(boxstyle='round,pad=0.18', facecolor='white', alpha=0.88, edgecolor='none'))
 
     for col_idx in range(2):
         axes[3, col_idx].set_xticks(x)
-        axes[3, col_idx].set_xticklabels(short_cats, fontsize=9.2, fontweight='bold')
+        axes[3, col_idx].set_xticklabels(short_cats, fontsize=10.5, fontweight='bold')
 
     if include_titles:
         fig.suptitle(f"Fault-Category Empirical Coverage (PICP) and Sharpness (MPIW) at {conf_pct}% Nominal Credibility",
-                     fontsize=13.5, fontweight='bold', y=0.995)
+                     fontsize=14.0, fontweight='bold', y=0.995)
 
     plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
@@ -1277,8 +1349,8 @@ def plot_fig8_interaction_map(
     zg_labels = ['Stuck VAV\nDamper', 'Leaky VAV\nDamper', 'Stuck-Open\nRadiant', 'Stuck-Closed\nRadiant']
 
     fig, axes = plt.subplots(
-        2, 4, figsize=(21.0, 14.5), dpi=300,
-        gridspec_kw={'height_ratios': [1.15, 1.0], 'hspace': 0.34, 'wspace': 0.18}
+        2, 4, figsize=(22.0, 14.5), dpi=300,
+        gridspec_kw={'height_ratios': [1.15, 1.0], 'hspace': 0.28, 'wspace': 0.16}
     )
     cmap = sns.diverging_palette(240, 15, s=85, l=50, as_cmap=True)
     cmap.set_bad(color='#EAECEE')
@@ -1303,19 +1375,19 @@ def plot_fig8_interaction_map(
                 if not np.isnan(val):
                     tc = 'white' if abs(val) > 0.45 * vmax3 else '#1C2833'
                     ax.text(j, i, f"{val:+.0f}", ha='center', va='center',
-                            color=tc, fontsize=6.3, fontweight='bold')
+                            color=tc, fontsize=7.0, fontweight='bold')
 
         ax.set_xticks(np.arange(len(short_sys)))
-        ax.set_xticklabels(short_sys, fontsize=7.8, fontweight='bold', rotation=45, ha='right')
+        ax.set_xticklabels(short_sys, fontsize=8.8, fontweight='bold', rotation=45, ha='right')
         ax.set_yticks(np.arange(len(short_sys)))
-        ax.set_yticklabels(short_sys if idx == 0 else [], fontsize=8.0, fontweight='bold')
+        ax.set_yticklabels(short_sys if idx == 0 else [], fontsize=9.0, fontweight='bold')
         ax.grid(False)
 
         short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
         ax.set_xlabel(f"{PANEL_TAGS[idx]} Dual System–System: {short_lbl} $\\Delta Y$ [%]",
-                      fontsize=10.0, fontweight='bold', labelpad=8)
+                      fontsize=11.0, fontweight='bold', labelpad=8)
         cbar3 = fig.colorbar(im3, ax=ax, orientation='horizontal', pad=0.23, fraction=0.045)
-        cbar3.ax.tick_params(labelsize=7.8)
+        cbar3.ax.tick_params(labelsize=8.8)
 
     for idx, target in enumerate(TARGET_COLS):
         ax = axes[1, idx]
@@ -1335,28 +1407,28 @@ def plot_fig8_interaction_map(
             for j in range(mat5.shape[1]):
                 val = mat5.iloc[i, j]
                 if np.isnan(val):
-                    ax.text(j, i, "—", ha='center', va='center', color='#95A5A6', fontsize=8.5)
+                    ax.text(j, i, "—", ha='center', va='center', color='#95A5A6', fontsize=9.5)
                 else:
                     tc = 'white' if abs(val) > 0.58 * vmax5 else '#1C2833'
                     ax.text(j, i, f"{val:+.1f}%", ha='center', va='center',
-                            color=tc, fontsize=8.2, fontweight='bold')
+                            color=tc, fontsize=9.2, fontweight='bold')
 
         ax.set_xticks(np.arange(len(zg_labels)))
-        ax.set_xticklabels(zg_labels, fontsize=8.8, fontweight='bold', rotation=20, ha='right')
+        ax.set_xticklabels(zg_labels, fontsize=9.8, fontweight='bold', rotation=20, ha='right')
         ax.set_yticks(np.arange(len(full_sys)))
-        ax.set_yticklabels(full_sys if idx == 0 else [], fontsize=8.5, fontweight='bold')
+        ax.set_yticklabels(full_sys if idx == 0 else [], fontsize=9.5, fontweight='bold')
         ax.grid(False)
 
         short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
         ax.set_xlabel(f"{PANEL_TAGS[idx + 4]} System–Zone: {short_lbl} $\\Delta Y$ [%]",
-                      fontsize=10.0, fontweight='bold', labelpad=10)
+                      fontsize=11.0, fontweight='bold', labelpad=10)
         cbar5 = fig.colorbar(im5, ax=ax, orientation='horizontal', pad=0.24, fraction=0.045)
-        cbar5.ax.tick_params(labelsize=7.8)
-        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=8.0)
+        cbar5.ax.tick_params(labelsize=8.8)
+        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=9.2, fontweight='bold')
 
     if include_titles:
         fig.suptitle("Non-Linear Fault Interaction Maps: Dual System–System (a–d) and Cross-Domain System–Zone (e–h)",
-                     fontsize=14, fontweight='bold', y=0.995)
+                     fontsize=14.5, fontweight='bold', y=0.995)
 
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
@@ -1374,10 +1446,9 @@ def plot_fig8_5_category_interaction_map(
 ):
     """
     Generates Fig 8.5: Simplified Subsystem Category-Level Interaction Index Map
-    (2 rows x 4 columns):
+    (2 rows x 4 columns) with compact vertical spacing (`hspace=0.14`) and enlarged
+    publication typography:
       - Top Row (a)–(d): 6 System Fault Categories x 6 System Fault Categories (Tier 3).
-        Eliminates intra-category mutually-exclusive empty cells so 100% of off-diagonal
-        cells are populated, leaving only the main diagonal blank.
       - Bottom Row (e)–(h): 6 System Fault Categories x 4 Zone Fault Types (Tier 5).
     """
     set_publication_style()
@@ -1388,8 +1459,8 @@ def plot_fig8_5_category_interaction_map(
     zg_labels = ['Stuck VAV\nDamper', 'Leaky VAV\nDamper', 'Stuck-Open\nRadiant', 'Stuck-Closed\nRadiant']
 
     fig, axes = plt.subplots(
-        2, 4, figsize=(19.5, 12.2), dpi=300,
-        gridspec_kw={'height_ratios': [1.08, 1.0], 'hspace': 0.44, 'wspace': 0.16}
+        2, 4, figsize=(20.5, 9.8), dpi=300,
+        gridspec_kw={'height_ratios': [1.05, 1.0], 'hspace': 0.22, 'wspace': 0.14}
     )
     cmap = sns.diverging_palette(240, 15, s=85, l=50, as_cmap=True)
     cmap.set_bad(color='#EAECEE')
@@ -1418,23 +1489,23 @@ def plot_fig8_5_category_interaction_map(
             for j in range(mat_cat3.shape[1]):
                 val = mat_cat3.iloc[i, j]
                 if i == j:
-                    ax.text(j, i, "—", ha='center', va='center', color='#7F8C8D', fontsize=10, fontweight='bold')
+                    ax.text(j, i, "—", ha='center', va='center', color='#7F8C8D', fontsize=11.0, fontweight='bold')
                 elif not np.isnan(val):
                     tc = 'white' if abs(val) > 0.45 * vmax3 else '#1C2833'
                     ax.text(j, i, f"{val:+.1f}%", ha='center', va='center',
-                            color=tc, fontsize=8.8, fontweight='bold')
+                            color=tc, fontsize=9.8, fontweight='bold')
 
         ax.set_xticks(np.arange(len(sys_cat_names)))
-        ax.set_xticklabels(sys_cat_names, fontsize=9.0, fontweight='bold', rotation=28, ha='right')
+        ax.set_xticklabels(sys_cat_names, fontsize=10.2, fontweight='bold', rotation=25, ha='right')
         ax.set_yticks(np.arange(len(sys_cat_names)))
-        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=9.5, fontweight='bold')
+        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=10.5, fontweight='bold')
         ax.grid(False)
 
         short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
         ax.set_xlabel(f"{PANEL_TAGS[idx]} System Category Pairs: {short_lbl} $\\Delta Y$ [%]",
-                      fontsize=10.0, fontweight='bold', labelpad=10)
-        cbar3 = fig.colorbar(im3, ax=ax, orientation='horizontal', pad=0.31, fraction=0.048)
-        cbar3.ax.tick_params(labelsize=8.0)
+                      fontsize=10.8, fontweight='bold', labelpad=10)
+        cbar3 = fig.colorbar(im3, ax=ax, orientation='horizontal', pad=0.33, fraction=0.050)
+        cbar3.ax.tick_params(labelsize=9.2)
 
     # --- BOTTOM ROW (e)–(h): 6 System Categories x 4 Zone Fault Types (Tier 5) ---
     for idx, target in enumerate(TARGET_COLS):
@@ -1459,28 +1530,28 @@ def plot_fig8_5_category_interaction_map(
             for j in range(mat_cat5.shape[1]):
                 val = mat_cat5.iloc[i, j]
                 if np.isnan(val):
-                    ax.text(j, i, "—", ha='center', va='center', color='#95A5A6', fontsize=9.5)
+                    ax.text(j, i, "—", ha='center', va='center', color='#95A5A6', fontsize=10.5)
                 else:
                     tc = 'white' if abs(val) > 0.58 * vmax5 else '#1C2833'
                     ax.text(j, i, f"{val:+.1f}%", ha='center', va='center',
-                            color=tc, fontsize=9.0, fontweight='bold')
+                            color=tc, fontsize=10.0, fontweight='bold')
 
         ax.set_xticks(np.arange(len(zg_labels)))
-        ax.set_xticklabels(zg_labels, fontsize=9.0, fontweight='bold', rotation=20, ha='right')
+        ax.set_xticklabels(zg_labels, fontsize=10.2, fontweight='bold', rotation=20, ha='right')
         ax.set_yticks(np.arange(len(sys_cat_names)))
-        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=9.5, fontweight='bold')
+        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=10.5, fontweight='bold')
         ax.grid(False)
 
         short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
         ax.set_xlabel(f"{PANEL_TAGS[idx + 4]} System–Zone Categories: {short_lbl} $\\Delta Y$ [%]",
-                      fontsize=10.0, fontweight='bold', labelpad=10)
-        cbar5 = fig.colorbar(im5, ax=ax, orientation='horizontal', pad=0.31, fraction=0.048)
-        cbar5.ax.tick_params(labelsize=8.0)
-        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=8.2)
+                      fontsize=10.8, fontweight='bold', labelpad=10)
+        cbar5 = fig.colorbar(im5, ax=ax, orientation='horizontal', pad=0.33, fraction=0.050)
+        cbar5.ax.tick_params(labelsize=9.2)
+        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=9.5, fontweight='bold')
 
     if include_titles:
         fig.suptitle("Subsystem Category Interaction Index Maps: System–System (a–d) and System–Zone (e–h)",
-                     fontsize=14, fontweight='bold', y=0.995)
+                     fontsize=14.5, fontweight='bold', y=0.995)
 
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
@@ -1504,17 +1575,7 @@ def plot_fig9_shap_beeswarm(
 ):
     """
     Generates Fig 9: Complete 18-Fault SHAP summary plots (2x2 publication grid) across
-    all 4 targets.
-
-    By default (`aggregate_zone_orientations=True`), the 16 canonical zone-orientation
-    columns are aggregated by exact SHAP additivity into the 4 Zone Fault Types:
-      phi_{zone_type} = phi_core + phi_south + phi_north + phi_east
-      x_{zone_type}   = max(x_core, x_south, x_north, x_east)
-    yielding the exact 18 Fault Types (14 Central System Faults + 4 Zone Fault Types).
-    All 18 faults are displayed in every subplot (`max_display=18`) with zero omitted
-    faults and no "Sum of other features" bar, overlaying:
-      1. Directional SHAP beeswarm scatter distributions (foreground, bottom x-axis)
-      2. Global Mean |SHAP| Feature Importance horizontal bars (translucent background, top x-axis)
+    all 4 targets with enlarged publication typography.
     """
     if not SHAP_AVAILABLE or shap is None:
         print("Warning: `shap` package is not available. Skipping Fig 9.")
@@ -1529,7 +1590,7 @@ def plot_fig9_shap_beeswarm(
     X_test_raw = results[active_targets[0]]['X_test'].copy()
     raw_cols = list(X_test_raw.columns)
 
-    fig, axes = plt.subplots(2, 2, figsize=(17.5, 13.8), dpi=300)
+    fig, axes = plt.subplots(2, 2, figsize=(18.5, 14.8), dpi=300)
 
     for idx, (ax, target) in enumerate(zip(axes.flat, active_targets)):
         model = results[target]['base_model']
@@ -1537,7 +1598,6 @@ def plot_fig9_shap_beeswarm(
         sv_full = explainer(X_test_raw)
 
         if aggregate_zone_orientations:
-            # Construct exact 18-fault SHAP Explanation object
             shap_18 = np.zeros((len(X_test_raw), len(FAULT_18_COLS)), dtype=float)
             data_18 = np.zeros((len(X_test_raw), len(FAULT_18_COLS)), dtype=float)
             names_18 = [READABLE_NAMES.get(c, c) for c in FAULT_18_COLS]
@@ -1550,9 +1610,7 @@ def plot_fig9_shap_beeswarm(
                 else:
                     z_cols = ZONE_FAULT_GROUPS[f_col]
                     z_idxs = [raw_cols.index(zc) for zc in z_cols]
-                    # Exact additive SHAP contribution of the zone fault type
                     shap_18[:, j] = sv_full.values[:, z_idxs].sum(axis=1)
-                    # Active severity across orientations for color mapping
                     data_18[:, j] = X_test_raw[z_cols].max(axis=1).values
 
             sv_plot = shap.Explanation(
@@ -1584,22 +1642,22 @@ def plot_fig9_shap_beeswarm(
         ax_top = ax.twiny()
         ax_top.barh(
             yticks, bar_vals, height=0.62,
-            color='#BDC3C7', edgecolor='#7F8C8D', linewidth=0.65, alpha=0.34, zorder=0,
+            color='#BDC3C7', edgecolor='#7F8C8D', linewidth=0.70, alpha=0.35, zorder=0,
             label='Global Mean |SHAP| Importance'
         )
         ax_top.set_xlim(0, max(bar_vals) * 1.22 if max(bar_vals) > 0 else 1.0)
         ax_top.set_xlabel("Global Feature Importance (Mean |SHAP| [%])",
-                          fontsize=9.5, fontweight='bold', color='#566573')
-        ax_top.tick_params(axis='x', labelsize=8.8, colors='#566573')
+                          fontsize=10.8, fontweight='bold', color='#566573', labelpad=6)
+        ax_top.tick_params(axis='x', labelsize=10.0, colors='#566573')
         ax_top.grid(False)
 
         short_lbl = TARGET_LABELS[target]
         ax.set_xlabel(f"{PANEL_TAGS[idx]} Directional SHAP Value (Impact on {short_lbl})",
-                      fontsize=10.5, fontweight='bold')
-        ax.tick_params(axis='y', labelsize=9.4)
-        ax.tick_params(axis='x', labelsize=9.2)
+                      fontsize=11.5, fontweight='bold', labelpad=6)
+        ax.tick_params(axis='y', labelsize=10.5)
+        ax.tick_params(axis='x', labelsize=10.2)
         if include_titles:
-            ax.set_title(short_lbl, fontsize=11.5, fontweight='bold')
+            ax.set_title(short_lbl, fontsize=12.5, fontweight='bold')
 
     plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
@@ -1727,7 +1785,7 @@ def plot_supp_single_fault_comparison(
     m_base = extract_yearly_metrics(baseline_csv)
     m_fault = extract_yearly_metrics(fault_csv_or_dir)
 
-    fig = plt.figure(figsize=(15, 9.5), dpi=300)
+    fig = plt.figure(figsize=(15.5, 9.8), dpi=300)
     gs = fig.add_gridspec(3, 2, width_ratios=[1.65, 1.0], hspace=0.28, wspace=0.25)
 
     ax_sat = fig.add_subplot(gs[0, 0])
@@ -1739,27 +1797,28 @@ def plot_supp_single_fault_comparison(
     fan_c = 'AHUSCH:Schedule Value [](TimeStep)'
     ax_sat.fill_between(sub_b['timestamp'], -10, 40, where=(sub_b[fan_c] < 0.5),
                         color='#D5D8DC', alpha=0.35, step='post', label='Unoccupied (Fan OFF)')
-    ax_sat.plot(sub_b['timestamp'], sub_b[sat_c], color='#2980B9', linewidth=1.35, label='Baseline SAT')
-    ax_sat.plot(sub_f['timestamp'], sub_f[sat_c], color='#C0392B', linestyle='--', linewidth=1.35, label='Faulted SAT')
+    ax_sat.plot(sub_b['timestamp'], sub_b[sat_c], color='#2980B9', linewidth=1.4, label='Baseline SAT')
+    ax_sat.plot(sub_f['timestamp'], sub_f[sat_c], color='#C0392B', linestyle='--', linewidth=1.4, label='Faulted SAT')
     ax_sat.set_ylim(min(sub_b[sat_c].min(), sub_f[sat_c].min()) - 1.5,
-                    max(sub_b[sat_c].max(), sub_f[sat_c].max()) + 2.0)
+                    max(sub_b[sat_c].max(), sub_f[sat_c].max()) + 2.5)
     ax_sat.set_ylabel("SAT [°C]", fontweight='bold')
-    ax_sat.legend(loc='upper right', fontsize=9)
+    ax_sat.legend(loc='upper right', fontsize=9.8)
     ax_sat.grid(True)
     ax_sat.text(0.015, 0.90, "(a)", transform=ax_sat.transAxes, fontweight='bold')
 
-    ax_oa.plot(sub_b['timestamp'], sub_b['oa_fraction_pct'], color='#27AE60', linewidth=1.3, label='Baseline OA Fraction')
-    ax_oa.plot(sub_f['timestamp'], sub_f['oa_fraction_pct'], color='#D35400', linestyle='--', linewidth=1.3, label='Faulted OA Fraction')
+    ax_oa.plot(sub_b['timestamp'], sub_b['oa_fraction_pct'], color='#27AE60', linewidth=1.35, label='Baseline OA Fraction')
+    ax_oa.plot(sub_f['timestamp'], sub_f['oa_fraction_pct'], color='#D35400', linestyle='--', linewidth=1.35, label='Faulted OA Fraction')
     ax_oa.set_ylabel("OA Fraction [%]", fontweight='bold')
-    ax_oa.set_ylim(-5, 108)
-    ax_oa.legend(loc='upper right', fontsize=9)
+    ax_oa.set_ylim(-5, 118)
+    ax_oa.set_yticks([0, 20, 40, 60, 80, 100])
+    ax_oa.legend(loc='upper right', fontsize=9.8)
     ax_oa.grid(True)
     ax_oa.text(0.015, 0.90, "(b)", transform=ax_oa.transAxes, fontweight='bold')
 
-    ax_zt.plot(sub_b['timestamp'], sub_b['max_zone_temp'], color='#1F618D', linewidth=1.3, label='Baseline Max Zone Temp.')
-    ax_zt.plot(sub_f['timestamp'], sub_f['max_zone_temp'], color='#922B21', linestyle='--', linewidth=1.3, label='Faulted Max Zone Temp.')
+    ax_zt.plot(sub_b['timestamp'], sub_b['max_zone_temp'], color='#1F618D', linewidth=1.35, label='Baseline Max Zone Temp.')
+    ax_zt.plot(sub_f['timestamp'], sub_f['max_zone_temp'], color='#922B21', linestyle='--', linewidth=1.35, label='Faulted Max Zone Temp.')
     ax_zt.set_ylabel("Max Zone Temp. [°C]", fontweight='bold')
-    ax_zt.legend(loc='upper right', fontsize=9)
+    ax_zt.legend(loc='upper right', fontsize=9.8)
     ax_zt.grid(True)
     ax_zt.text(0.015, 0.90, "(c)", transform=ax_zt.transAxes, fontweight='bold')
     format_time_axis(ax_zt, sub_b, full_b, show_xlabel=True)
@@ -1784,17 +1843,17 @@ def plot_supp_single_fault_comparison(
     for bar in list(b1) + list(b2):
         h = bar.get_height()
         ax_bar.text(bar.get_x() + bar.get_width() / 2.0, h + max(v_b + v_f) * 0.015,
-                    f"{h:.1f}", ha='center', va='bottom', fontsize=8.8, fontweight='bold')
+                    f"{h:.1f}", ha='center', va='bottom', fontsize=9.5, fontweight='bold')
     ax_bar.set_xticks(x)
     ax_bar.set_xticklabels(cats, fontweight='bold')
     ax_bar.set_ylabel("Annual Cumulative Metric", fontweight='bold')
-    ax_bar.legend(loc='upper right', fontsize=9.5)
+    ax_bar.legend(loc='upper right', fontsize=10.0)
     ax_bar.grid(True, axis='y')
     ax_bar.text(0.02, 0.96, "(d)", transform=ax_bar.transAxes, fontweight='bold')
 
     if include_titles:
         fig.suptitle(f"Single-Fault Operational & Annual Impact Comparison ({basename})",
-                     fontsize=13.5, fontweight='bold', y=0.995)
+                     fontsize=14.0, fontweight='bold', y=0.995)
 
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
@@ -1811,8 +1870,8 @@ def parse_args():
     )
     parser.add_argument(
         "--figures", nargs='+', default=['all'],
-        choices=['all', 'fig3', 'fig3.5', 'fig4', 'fig6', 'fig7', 'fig8', 'fig8.5', 'fig9', 'supp'],
-        help="Which figures to generate (default: all -> fig3 fig3.5 fig4 fig6 fig7 fig8 fig8.5 fig9)."
+        choices=['all', 'fig3', 'fig3.5', 'fig4', 'fig6', 'fig7', 'fig7.5', 'fig8', 'fig8.5', 'fig9', 'supp'],
+        help="Which figures to generate (default: all -> fig3 fig3.5 fig4 fig6 fig7 fig7.5 fig8 fig8.5 fig9)."
     )
     parser.add_argument("--baseline-csv", default=DEFAULT_BASELINE_CSV,
                         help="Path to 15m x 15m fault-free baseline eplusout.csv for Fig 3 & Fig 3.5.")
@@ -1830,8 +1889,8 @@ def parse_args():
     # Parametric Window Controls for Fig 3 and Fig 3.5
     parser.add_argument("--window", default="05-31:06-07",
                         help="Synchronized date window for all 3 panes of Fig 3 (default: '05-31:06-07').")
-    parser.add_argument("--zone-window", default="05-04:05-11",
-                        help="Date window for Fig 3.5 9-Zone Temperatures vs Setpoints (default: '05-04:05-11').")
+    parser.add_argument("--zone-window", default="01-01:12-31",
+                        help="Date window for Fig 3.5 9-Zone Temperatures vs Setpoints (default: '01-01:12-31' annual).")
     parser.add_argument("--smooth-steps", type=int, default=3,
                         help="Rolling window steps (15-min) for smoothing damper step jitter in Fig 3(a,b) (default: 3).")
 
@@ -1840,6 +1899,8 @@ def parse_args():
                         help="Severity filter for Fig 4 single-fault heatmap ('high' >= 0.75 or 'all'; default: 'high').")
     parser.add_argument("--confidence", type=float, default=0.90,
                         help="Nominal conformal prediction confidence level (default: 0.90).")
+    parser.add_argument("--fig7-dispersion-only", action="store_true",
+                        help="If set, Fig 7 omits the Magnitude-Proportional ICP reference bars and shows only Error-Dispersion ICP.")
     parser.add_argument("--shap-split-orientations", action="store_true",
                         help="If set, Fig 9 displays the 16 canonical zone orientations separately instead of the 18 fault types.")
     parser.add_argument("--with-titles", action="store_true",
@@ -1891,7 +1952,6 @@ def main():
             basename='Fig3_G36_Operational_Verification',
             formats=args.formats
         )
-        # Also export a full-year synchronized view so seasonal SAT reset (18°C in Jan-Feb/Dec) is available
         if str(args.window).lower() not in ('year', 'annual', 'full', '01-01:12-31'):
             plot_fig3_g36_verification(
                 csv_path=args.baseline_csv,
@@ -1904,7 +1964,7 @@ def main():
             )
 
     if run_all or 'fig3.5' in figs:
-        print("\n[Generating Fig 3.5] Dedicated 9-zone air temperatures vs. setpoints figure...")
+        print("\n[Generating Fig 3.5] Annual 9-zone air temperatures vs. occupied/unoccupied setpoints...")
         plot_fig3_5_zone_temperatures(
             csv_path=args.baseline_csv,
             save_dir=args.output_dir,
@@ -1939,7 +1999,7 @@ def main():
                 formats=args.formats
             )
 
-    # 2. Dataset & Surrogate Prediction Visuals (Figs 4, 6, 7, 8, 8.5, 9)
+    # 2. Dataset & Surrogate Prediction Visuals (Figs 4, 6, 7, 7.5, 8, 8.5, 9)
     if run_all or 'fig4' in figs:
         print(f"\n[Generating Fig 4] Heatmap summary of single-fault impacts (severity_filter={args.severity_filter})...")
         plot_fig4_single_fault_heatmap(
@@ -1952,7 +2012,7 @@ def main():
             formats=args.formats
         )
 
-    need_icp_eval = run_all or bool(figs.intersection({'fig6', 'fig7', 'fig9'}))
+    need_icp_eval = run_all or bool(figs.intersection({'fig6', 'fig7', 'fig7.5', 'fig9'}))
     cached_eval = None
     if need_icp_eval:
         print("\n[Evaluating Surrogates] Computing holdout test predictions and adaptive ICP intervals...")
@@ -1977,14 +2037,29 @@ def main():
         )
 
     if run_all or 'fig7' in figs:
-        print("\n[Generating Fig 7] Empirical coverage (PICP) & sharpness (MPIW) across fault categories...")
+        print("\n[Generating Fig 7] Empirical coverage (PICP) & sharpness (MPIW) comparison...")
         plot_fig7_picp_mpiw_categories(
             data_path=args.dataset,
             model_dir=args.models,
             save_dir=args.output_dir,
             confidence_level=args.confidence,
+            include_magnitude_icp=not args.fig7_dispersion_only,
             include_titles=include_titles,
             basename='Fig7_Category_PICP_MPIW_Comparison',
+            formats=args.formats,
+            cached_eval=cached_eval
+        )
+
+    if run_all or 'fig7.5' in figs:
+        print("\n[Generating Fig 7.5] Dispersion-only empirical coverage (PICP) & sharpness (MPIW)...")
+        plot_fig7_picp_mpiw_categories(
+            data_path=args.dataset,
+            model_dir=args.models,
+            save_dir=args.output_dir,
+            confidence_level=args.confidence,
+            include_magnitude_icp=False,
+            include_titles=include_titles,
+            basename='Fig7_5_Category_PICP_MPIW_DispersionOnly',
             formats=args.formats,
             cached_eval=cached_eval
         )
