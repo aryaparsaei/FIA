@@ -9,40 +9,46 @@ Provides:
 2. Single-Simulation Engineering & Paper Visualizations:
    - Fig 3 (`plot_fig3_g36_verification`): 4-pane operational verification of ASHRAE
      Guideline 36 (G36) sequences with parametric date/time window control per pane or shared:
-       (a) System air loop temperatures (RAT, SAT, SAT SP, MAT, OAT)
-       (b) All 9 zone air temperatures vs. heating/cooling setpoints (HSP/CSP)
-       (c) Volume flow fractions & economizer operating regions (OA/SA flow fraction)
+       (a) System air loop temperatures (RAT, SAT, SAT SP [Cooling Coil Setpoint], MAT, OAT)
+           with dead-duct periods masked cleanly so SAT reset and economizer states
+           (MAT = OAT during 100% OA free cooling + mech cooling, and SAT ~ MAT during
+           modulating economizer) are crystal clear without step-jumps or dead-duct drift.
+       (b) All 9 zone air temperatures vs. heating/cooling setpoints (HSP/CSP).
+       (c) Volume flow fractions & economizer operating regions (OA/SA flow fraction).
        (d) Fan state vs. critical (maximum) zone temperature showing night setup mode
            activation outside operating hours and regular operation during occupied hours.
-   - Supplementary Single-Fault Injection Validation (`plot_single_fault_validation`,
+   - Supplementary Single-Fault Injection Validation (`plot_supp_single_fault_comparison`,
      `plot_single_simulation_validation`): Time-series and annual energy/comfort impact
      comparisons between a single fault injection and the 15m x 15m fault-free baseline.
 3. Multi-Archetype Dataset & Surrogate Prediction Paper Visualizations:
-   - Fig 4 (`plot_fig4_single_fault_heatmap`): Heatmap summary of single-fault impacts
-     across the four target metrics relative to the baseline.
+   - Fig 4 (`plot_fig4_single_fault_heatmap`): High-severity single-fault impact heatmap
+     across the four target metrics relative to the baseline, with tight colorbar layout.
    - Fig 6 (`plot_fig6_conformal_parity`): 1:1 Parity plots (2x2 grid) depicting point
-     predictions and calibrated 90% Inductive Conformal Prediction (ICP) intervals.
+     predictions and calibrated 90% Error-Dispersion Adaptive ICP intervals.
    - Fig 7 (`plot_fig7_picp_mpiw_categories`): Empirical coverage (PICP) and interval
-     sharpness (MPIW) comparison across individual fault categories.
-   - Fig 8 (`plot_fig8_interaction_map`): Interaction index map showing compounding
-     (synergistic amplification) and masking (antagonistic) behaviors across system-zone
-     fault pairings (14 x 4 aggregated and 14 x 16 canonical zone orientation views).
-   - Fig 9 (`plot_fig9_shap_beeswarm`): SHAP summary beeswarm plots (2x2 grid and
-     individual panels) for global feature importance across energy and comfort targets.
+     sharpness (MPIW) comparison across individual fault categories, visually distinguishing
+     the Proposed Surrogate (Error-Dispersion Adaptive ICP) from the Benchmark Baseline
+     (Magnitude-Proportional ICP).
+   - Fig 8 (`plot_fig8_interaction_map`): Two-part composite interaction index map showing
+     compounding (synergistic amplification) and masking (antagonistic) behaviors across:
+       Part (a) Concurrent Dual System–System fault pairings (Tier 3, 14 x 14)
+       Part (b) Concurrent Cross-Domain System–Zone fault pairings (Tier 5, 14 x 4)
+   - Fig 9 (`plot_fig9_shap_beeswarm`): Fault-only SHAP summary beeswarm plots overlaid
+     on global mean |SHAP| feature importance bars across all four energy and comfort
+     surrogates (preserving canonical zone orientations to reveal solar/directional zone
+     differences).
 
 Note on Publication Styling:
 - By default (`include_titles=False`), figures are generated WITHOUT top figure titles or
   subplot titles so they can be dropped directly into journal manuscripts where captions
   and sub-captions are handled in the text. Clean panel identifiers `(a)`, `(b)`, `(c)`, `(d)`
-  are placed discreetly in the upper-left corner of each subplot.
+  are placed discreetly in each subplot.
 """
 
 import os
 import sys
 import gc
-import json
 import argparse
-import warnings
 import joblib
 import numpy as np
 import pandas as pd
@@ -51,8 +57,6 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import matplotlib.colors as mcolors
-from matplotlib.patches import Patch
-from matplotlib.lines import Line2D
 import seaborn as sns
 
 try:
@@ -62,7 +66,6 @@ except (ImportError, Exception):
     shap = None  # type: ignore
     SHAP_AVAILABLE = False
 
-# Ensure project root is on sys.path for direct CLI execution
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
@@ -72,7 +75,7 @@ if PROJECT_ROOT not in sys.path:
 # ----------------------------------------------------------------------
 DEFAULT_BASELINE_CSV = os.path.join('output', 'baseline_default', 'eplusout.csv')
 DEFAULT_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
-DEFAULT_EPW_PATH = os.path.join('models', 'weather', 'CAN_ON_Ottawa.716280_CWEC.epw')
+DEFAULT_EPW_PATH = os.path.join('models', 'building', 'CAN_ON_Ottawa.716280_CWEC.epw')
 DEFAULT_DATASET_CSV = os.path.join('data', 'multi_archetype_outputs_final.csv')
 DEFAULT_MODEL_DIR = os.path.join('models', '20261013_combined_srgts')
 DEFAULT_FIGURES_DIR = os.path.join('visualizations', 'paper_figures')
@@ -99,6 +102,8 @@ ZONE_FAULT_COLS = [
     'stuck_vav_damper_north', 'leaky_vav_damper_north', 'stuck_closed_radiant_north', 'stuck_open_radiant_north',
     'stuck_vav_damper_east', 'leaky_vav_damper_east', 'stuck_closed_radiant_east', 'stuck_open_radiant_east'
 ]
+
+ALL_FAULT_COLS = SYSTEM_FAULT_COLS + ZONE_FAULT_COLS
 
 ZONE_FAULT_GROUPS = {
     'stuck_vav_damper': [
@@ -171,6 +176,23 @@ READABLE_NAMES = {
     'stuck_closed_radiant_east': 'Radiant Stuck Closed (East)',
 }
 
+SHORT_SYS_LABELS = {
+    'leaky_damper': 'OA Dmp Leaky',
+    'stuck_damper': 'OA Dmp Stuck',
+    'clg_valve_stuck_open': 'Clg Vlv Open',
+    'clg_valve_stuck_closed': 'Clg Vlv Clsd',
+    'htg_valve_stuck_open': 'Htg Vlv Open',
+    'htg_valve_stuck_closed': 'Htg Vlv Clsd',
+    'no_eco_clg': 'No Eco Clg',
+    'high_htg_limit_tmp': 'High Htg Lmt',
+    'manual_sat_reset': 'Inv SAT Rst',
+    'fixed_sat': 'Fixed SAT',
+    'always_on': 'Fan 24/7 ON',
+    'no_setup': 'No Setup',
+    'unocc_clg_sp_too_low': 'Unocc SP Low',
+    'unocc_clg_sp_too_high': 'Unocc SP High'
+}
+
 TARGET_COLS = [
     'pct_delta_cooling',
     'pct_delta_heating',
@@ -226,7 +248,7 @@ def save_publication_figure(fig, save_dir, basename, formats=('png', 'svg', 'pdf
         out_path = os.path.join(save_dir, f"{basename}.{ext}")
         fig.savefig(out_path, dpi=dpi, bbox_inches='tight', format=ext)
         saved_paths.append(out_path)
-    print(f"  [Saved] { saved_paths[0] } (+ {', '.join(formats[1:])})")
+    print(f"  [Saved] {saved_paths[0]} (+ {', '.join(formats[1:])})")
     return saved_paths
 
 
@@ -277,7 +299,7 @@ def extract_yearly_metrics(output_dir):
     the core annual metrics needed for the surrogate training dataset,
     along with an isolated heating loop breakdown by individual zones.
     """
-    csv_path = output_dir if output_dir.endswith('.csv') else os.path.join(output_dir, 'eplusout.csv')
+    csv_path = output_dir if str(output_dir).endswith('.csv') else os.path.join(output_dir, 'eplusout.csv')
 
     results = {
         "annual_cooling_coil_energy_gj": 0.0,
@@ -299,17 +321,14 @@ def extract_yearly_metrics(output_dir):
         df = pd.read_csv(csv_path)
         df.columns = [c.strip() for c in df.columns]
 
-        # 1. Cooling Coil Energy
         clg_cols = [c for c in df.columns if "Cooling Coil Total Cooling Energy" in c]
         if clg_cols:
             results["annual_cooling_coil_energy_gj"] = float(df[clg_cols].sum().sum() / 1e9)
 
-        # 2. Central AHU Heating Coil Energy
         htg_coil_cols = [c for c in df.columns if "Heating Coil Heating Energy" in c]
         if htg_coil_cols:
             results["annual_heating_coil_only_gj"] = float(df[htg_coil_cols].sum().sum() / 1e9)
 
-        # 3. Individual and Total Zone Radiant Panels
         radiant_cols = [c for c in df.columns if "Baseboard Total Heating Energy" in c]
         total_radiant_j = 0.0
         for col in radiant_cols:
@@ -319,7 +338,6 @@ def extract_yearly_metrics(output_dir):
             total_radiant_j += zone_energy_j
         results["annual_radiant_panels_only_gj"] = total_radiant_j / 1e9
 
-        # 3b. Parasitic Fault Heating Gains (OtherEquipment / Radiant Fault Injection)
         oe_energy_cols = [
             c for c in df.columns
             if "Zone Other Equipment Total Heating Energy" in c or "Other Equipment Total Heating Energy" in c
@@ -349,12 +367,10 @@ def extract_yearly_metrics(output_dir):
             + results["annual_fault_radiant_heat_gj"]
         )
 
-        # 4. Fan Electricity Consumption
         fan_cols = [c for c in df.columns if "Fan Electricity Energy" in c]
         if fan_cols:
             results["annual_fan_electricity_gj"] = float(df[fan_cols].sum().sum() / 1e9)
 
-        # 5. Unmet Hours (Total vs Occupied)
         temp_cols = [c for c in df.columns if "Zone Mean Air Temperature" in c]
         my_zones = [col.split(":")[0] for col in temp_cols]
         manual_comfort = calculate_unmet_hours(
@@ -392,17 +408,16 @@ def load_simulation_timeseries(csv_or_dir, year=2026):
     df.columns = [c.strip() for c in df.columns]
 
     n_rows = len(df)
-    if n_rows >= 35000:
-        freq = '15min'
-    elif n_rows >= 8700:
-        freq = 'h'
-    else:
-        freq = '15min'
+    freq = '15min' if n_rows >= 35000 else ('h' if n_rows >= 8700 else '15min')
+    timestamps = pd.date_range(
+        start=f"{year}-01-01 00:15:00" if freq == '15min' else f"{year}-01-01 01:00:00",
+        periods=n_rows, freq=freq
+    )
 
-    timestamps = pd.date_range(start=f"{year}-01-01 00:15:00" if freq == '15min' else f"{year}-01-01 01:00:00",
-                               periods=n_rows, freq=freq)
-
-    zone_t_cols = [f"{z}:Zone Mean Air Temperature [C](TimeStep)" for z in ZONES_9 if f"{z}:Zone Mean Air Temperature [C](TimeStep)" in df.columns]
+    zone_t_cols = [
+        f"{z}:Zone Mean Air Temperature [C](TimeStep)"
+        for z in ZONES_9 if f"{z}:Zone Mean Air Temperature [C](TimeStep)" in df.columns
+    ]
     sa_col = 'AHU1 SUPPLY FAN OUTLET:System Node Standard Density Volume Flow Rate [m3/s](TimeStep)'
     oa_col = 'AHU1 OUTSIDE AIR INLET:System Node Standard Density Volume Flow Rate [m3/s](TimeStep)'
     occ_col = 'OCCUPANCY:Schedule Value [](TimeStep)'
@@ -424,9 +439,8 @@ def load_simulation_timeseries(csv_or_dir, year=2026):
         occ_v = df[occ_col].values
         fan_v = df[fan_col].values
         max_t_v = derived['max_zone_temp'].values
-        # Night Setup (Mode 5): outside occupied hours, fan ON, and zone temperature elevated (>24.5°C, i.e., not morning heating warmup)
         derived['is_night_setup'] = ((occ_v == 0.0) & (fan_v > 0.5) & (max_t_v >= 24.5)).astype(int)
-        derived['is_warmup_or_cooldown'] = ((occ_v == 0.0) & (fan_v > 0.5) & (max_t_v < 24.5)).astype(int)
+        derived['is_preocc_cooldown'] = ((occ_v == 0.0) & (fan_v > 0.5) & (max_t_v < 24.5)).astype(int)
 
     df = pd.concat([df, pd.DataFrame(derived, index=df.index)], axis=1)
     return df
@@ -437,7 +451,6 @@ def slice_by_window(df, window_str=None, year=2026):
     Slices a dataframe with a `timestamp` column using a flexible window string:
     - None or 'year' or 'annual' or 'full': Full year (01-01 to 12-31)
     - 'MM-DD:MM-DD' or 'MM/DD:MM/DD' or 'YYYY-MM-DD:YYYY-MM-DD': Inclusive date range
-    - Single date 'MM-DD': Single day (00:00 to 23:59)
     """
     if not window_str or str(window_str).strip().lower() in ('all', 'year', 'annual', 'full', '01-01:12-31'):
         return df.copy(), True
@@ -497,28 +510,29 @@ def plot_fig3_g36_verification(
     csv_path=DEFAULT_BASELINE_CSV,
     save_dir=DEFAULT_FIGURES_DIR,
     window=None,
-    window_a='01-01:12-31',
+    window_a='05-04:05-11',
     window_b='05-04:05-11',
     window_c='05-04:05-11',
     window_d='05-31:06-07',
-    daily_smooth_annual_a=True,
     include_titles=False,
     basename='Fig3_G36_Operational_Verification',
     formats=('png', 'svg', 'pdf')
 ):
     """
     Generates Fig 3: 4-pane operational verification of ASHRAE Guideline 36 sequences:
-      (a) System air loop temperatures: RAT, SAT, SAT SP, MAT, and OAT.
-      (b) Zone temperatures vs. setpoints (all 9 zone temperatures and CSP/HSP comfort deadband).
-      (c) Volume flow rates & Outdoor Air fraction (V_oa / V_sa) showing economizer activations.
+      (a) System air loop temperatures: RAT, SAT, SAT SP (Cooling Coil Setpoint), MAT, and OAT.
+          Dead-duct periods (`AHUSCH == 0`) are masked with `np.nan` on active air-stream nodes
+          (`RAT`, `MAT`, `SAT`, `SAT SP`) so there are zero artificial step-jumps or dead-duct
+          drift, clearly demonstrating:
+            1. Dynamic SAT_SP Trim & Respond resets (18°C down to 12°C),
+            2. MAT = OAT (100% OA free cooling) when SAT_SP <= OAT <= RAT, and
+            3. SAT ~ MAT when modulating economizer maintains SAT_SP without mechanical cooling.
+      (b) Zone temperatures vs. setpoints (all 9 zone temperatures and CSP/HSP comfort deadband),
+          with zero morning AHU fan short-cycling.
+      (c) Volume flow fractions (OA/SA ratio, Supply Fan flow fraction, and absolute OA flow fraction)
+          showing economizer activations.
       (d) Fan state vs. critical (max) zone temperature showing night setup mode activation
-          outside operating hours (>27°C trigger, 25°C release) and regular daytime operation.
-
-    Parameters
-    ----------
-    window : str or None
-        If provided (e.g. '05-04:05-11' or 'year'), overrides `window_a..d` so all 4 panes
-        share the exact same time window. If None, each pane uses its own `window_a..d`.
+          outside operating hours (>27°C trigger, 25°C hysteresis release) and regular daytime operation.
     """
     set_publication_style()
     df = load_simulation_timeseries(csv_path)
@@ -532,46 +546,58 @@ def plot_fig3_g36_verification(
     sub_d, full_d = slice_by_window(df, window_d)
 
     share_x = (window_a == window_b == window_c == window_d)
-    fig, axes = plt.subplots(4, 1, figsize=(14, 13.5), dpi=300, sharex=share_x)
+    fig, axes = plt.subplots(4, 1, figsize=(14.5, 13.8), dpi=300, sharex=share_x)
 
     # ------------------------------------------------------------------
-    # PANE (a): System Temperatures (RAT, SAT, SAT SP, MAT, OAT)
+    # PANE (a): System Temperatures (RAT, SAT, SAT SP [Clg Coil], MAT, OAT)
     # ------------------------------------------------------------------
     ax_a = axes[0]
     oat_col = 'Environment:Site Outdoor Air Drybulb Temperature [C](TimeStep)'
     rat_col = 'AHU1 RETURN FAN OUTLET:System Node Temperature [C](TimeStep)'
     mat_col = 'AHU1 MIXED AIR OUTLET:System Node Temperature [C](TimeStep)'
     sat_col = 'AHU1 SUPPLY FAN OUTLET:System Node Temperature [C](TimeStep)'
-    sat_sp_col = 'AHU1 SUPPLY FAN OUTLET:System Node Setpoint Temperature [C](TimeStep)'
+    # Use the actual Cooling Coil Outlet Setpoint Temperature overridden by SAT_SP_c
+    sat_sp_col = 'AHU1 COOLING COIL OUTLET:System Node Setpoint Temperature [C](TimeStep)'
     fan_col = 'AHUSCH:Schedule Value [](TimeStep)'
 
-    if full_a and daily_smooth_annual_a:
-        # For full-year view, filter to active fan hours so unoccupied duct drift doesn't obscure SAT tracking,
-        # and plot both 15-min envelope and daytime daily mean for crystal-clear seasonal reset visibility
-        occ_mask = sub_a[fan_col] > 0.5
-        df_occ = sub_a[occ_mask].copy()
-        df_daily = df_occ.set_index('timestamp')[[oat_col, rat_col, mat_col, sat_col, sat_sp_col]].resample('1D').mean().dropna()
-
-        ax_a.plot(sub_a['timestamp'], sub_a[oat_col], color='#7F8C8D', alpha=0.35, linewidth=0.55)
-        ax_a.plot(df_daily.index, df_daily[oat_col], color='#566573', linewidth=1.3, label='OAT')
-        ax_a.plot(df_daily.index, df_daily[rat_col], color='#E67E22', linewidth=1.4, label='RAT')
-        ax_a.plot(df_daily.index, df_daily[mat_col], color='#27AE60', linewidth=1.3, alpha=0.9, label='MAT')
-        ax_a.plot(df_daily.index, df_daily[sat_col], color='#2980B9', linewidth=1.5, label='SAT')
-        ax_a.plot(df_daily.index, df_daily[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.6, label='SAT SP (G36 Reset: 12–18°C)')
-        # Also show raw occupied SAT_SP min/max envelope lightly
-        sp_min = df_occ.set_index('timestamp')[sat_sp_col].resample('1D').min()
-        sp_max = df_occ.set_index('timestamp')[sat_sp_col].resample('1D').max()
-        ax_a.fill_between(sp_min.index, sp_min.values, sp_max.values, color='#C0392B', alpha=0.14, label='Daily Active SAT SP Range')
+    if full_a:
+        # For a full-year view, sample actual daily mid-day occupied state (14:00) so actual
+        # physical temperatures are plotted without averaging distortion or night dead-duct jumps
+        midday = sub_a[(sub_a['timestamp'].dt.hour == 14) & (sub_a['timestamp'].dt.minute == 0) & (sub_a[fan_col] > 0.5)]
+        if len(midday) < 50:
+            midday = sub_a[sub_a[fan_col] > 0.5]
+        ax_a.plot(midday['timestamp'], midday[oat_col], color='#566573', linewidth=1.2, alpha=0.85, label='OAT')
+        ax_a.plot(midday['timestamp'], midday[rat_col], color='#E67E22', linewidth=1.35, label='RAT')
+        ax_a.plot(midday['timestamp'], midday[mat_col], color='#27AE60', linewidth=1.4, label='MAT')
+        ax_a.plot(midday['timestamp'], midday[sat_col], color='#2980B9', linewidth=1.45, label='SAT')
+        ax_a.plot(midday['timestamp'], midday[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.6,
+                  label='SAT SP (Clg Coil Setpoint: 12–18°C)')
     else:
-        ax_a.plot(sub_a['timestamp'], sub_a[oat_col], color='#566573', linewidth=1.2, alpha=0.85, label='OAT')
-        ax_a.plot(sub_a['timestamp'], sub_a[rat_col], color='#E67E22', linewidth=1.3, label='RAT')
-        ax_a.plot(sub_a['timestamp'], sub_a[mat_col], color='#27AE60', linewidth=1.3, label='MAT')
-        ax_a.plot(sub_a['timestamp'], sub_a[sat_col], color='#2980B9', linewidth=1.4, label='SAT')
-        ax_a.plot(sub_a['timestamp'], sub_a[sat_sp_col], color='#C0392B', linestyle='--', linewidth=1.6, label='SAT SP')
+        # Mask dead-duct periods (AHUSCH == 0) with NaN so active air stream temperatures
+        # break cleanly when the fan is OFF instead of jumping to stagnant zone air (~24°C)
+        fan_on = sub_a[fan_col].values > 0.5
+        rat_active = np.where(fan_on, sub_a[rat_col].values, np.nan)
+        mat_active = np.where(fan_on, sub_a[mat_col].values, np.nan)
+        sat_active = np.where(fan_on, sub_a[sat_col].values, np.nan)
+        sat_sp_active = np.where(fan_on, sub_a[sat_sp_col].values, np.nan)
+
+        # Lightly shade active AHU operating intervals
+        ax_a.fill_between(sub_a['timestamp'], -30, 40, where=fan_on, color='#EBEDEF', alpha=0.45,
+                          step='post', label='AHU Fan Active')
+        ax_a.plot(sub_a['timestamp'], sub_a[oat_col], color='#566573', linewidth=1.3, alpha=0.85, label='OAT (Continuous)')
+        ax_a.plot(sub_a['timestamp'], rat_active, color='#E67E22', linewidth=1.5, label='RAT')
+        ax_a.plot(sub_a['timestamp'], mat_active, color='#27AE60', linewidth=2.0, alpha=0.92, label='MAT (Economizer Mix)')
+        ax_a.plot(sub_a['timestamp'], sat_active, color='#2980B9', linewidth=1.55, label='SAT')
+        ax_a.plot(sub_a['timestamp'], sat_sp_active, color='#C0392B', linestyle='--', linewidth=1.7,
+                  label='SAT SP (Clg Coil Setpoint)')
+
+        y_vals = np.concatenate([sub_a[oat_col].values, sub_a[rat_col].values[fan_on], sub_a[sat_col].values[fan_on]])
+        if len(y_vals) > 0:
+            ax_a.set_ylim(np.nanmin(y_vals) - 2.0, np.nanmax(y_vals) + 3.2)
 
     ax_a.set_ylabel("Air Loop Temp. [°C]", fontsize=11, fontweight='bold')
     ax_a.grid(True)
-    ax_a.legend(loc='lower right', ncol=6, fontsize=9.0, framealpha=0.92)
+    ax_a.legend(loc='upper right', ncol=6, fontsize=8.8, framealpha=0.92)
     ax_a.text(0.012, 0.92, "(a)", transform=ax_a.transAxes, fontsize=12, fontweight='bold', va='top',
               bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.85, edgecolor='none'))
     format_time_axis(ax_a, sub_a, full_a, show_xlabel=False)
@@ -585,7 +611,7 @@ def plot_fig3_g36_verification(
         t_col = f"{z}:Zone Mean Air Temperature [C](TimeStep)"
         if t_col in sub_b.columns:
             lw = 1.35 if z in ('CORE', 'SOUTH', 'NORTH') else 0.9
-            alpha = 0.9 if z in ('CORE', 'SOUTH', 'NORTH') else 0.6
+            alpha = 0.9 if z in ('CORE', 'SOUTH', 'NORTH') else 0.65
             ax_b.plot(sub_b['timestamp'], sub_b[t_col], color=zone_palette[idx],
                       linewidth=lw, alpha=alpha, label=z.title())
 
@@ -642,7 +668,6 @@ def plot_fig3_g36_verification(
     ax_d = axes[3]
     ax_d_fan = ax_d.twinx()
 
-    # Plot critical (maximum) zone temperature on left y-axis
     ax_d.plot(sub_d['timestamp'], sub_d['max_zone_temp'], color='#C0392B', linewidth=1.6,
               label='Critical (Max) Zone Temp. [°C]', zorder=4)
     ax_d.axhline(27.0, color='#922B21', linestyle='--', linewidth=1.25,
@@ -652,7 +677,6 @@ def plot_fig3_g36_verification(
     ax_d.axhline(24.0, color='#2874A6', linestyle='-.', linewidth=1.1, alpha=0.75,
                  label='Occupied Cooling Setpoint (24.0°C)', zorder=3)
 
-    # Highlight Night Setup activation intervals with distinct shaded bands
     setup_active = sub_d['is_night_setup'] > 0
     if setup_active.any():
         ax_d.fill_between(
@@ -661,7 +685,6 @@ def plot_fig3_g36_verification(
             label='Mode 5: Night Setup Active (Unoccupied Fan ON)', zorder=1
         )
 
-    # Plot AHU Fan State on right y-axis
     ax_d_fan.step(sub_d['timestamp'], sub_d[fan_col], where='post', color='#2C3E50',
                   linewidth=1.25, alpha=0.85, label='AHU Fan State (0=OFF, 1=ON)')
     ax_d_fan.fill_between(sub_d['timestamp'], 0, sub_d[fan_col], step='post',
@@ -676,7 +699,6 @@ def plot_fig3_g36_verification(
     ax_d_fan.grid(False)
     ax_d.grid(True)
 
-    # Combine legends cleanly
     lines_1, labels_1 = ax_d.get_legend_handles_labels()
     lines_2, labels_2 = ax_d_fan.get_legend_handles_labels()
     ax_d.legend(lines_1 + lines_2, labels_1 + labels_2, loc='upper right', ncol=3,
@@ -703,6 +725,7 @@ def plot_fig3_g36_verification(
 def plot_fig4_single_fault_heatmap(
     data_path=DEFAULT_DATASET_CSV,
     save_dir=DEFAULT_FIGURES_DIR,
+    severity_filter='high',
     include_canonical_zones=False,
     include_titles=False,
     basename='Fig4_Single_Fault_Impact_Heatmap',
@@ -712,18 +735,19 @@ def plot_fig4_single_fault_heatmap(
     Generates Fig 4: Heatmap summary of single-fault impacts across the 4 target metrics
     (`pct_delta_cooling`, `pct_delta_heating`, `pct_delta_fan`, `pct_delta_unmet_hours`)
     relative to the fault-free G36 baseline across all 18 fault types (14 Central System
-    faults in Tier 1 + 4 Zone Fault types in Tier 2, or all 30 canonical fault features if
-    `include_canonical_zones=True`).
+    faults in Tier 1 + 4 Zone Fault types in Tier 2).
 
-    Uses column-wise symmetrical log normalization (`SymLogNorm`) so extreme coil-stuck-open
-    penalties (+971% cooling) and subtle setpoint/damper shifts (-3% to +50%) are both
-    legible and color-differentiated, with exact percentage values annotated in every cell.
+    Parameters
+    ----------
+    severity_filter : str, default 'high'
+        - 'high': Evaluates continuous faults at high severity (>= 0.75, matching binary
+          faults at 1.0) so all 18 faults are compared on an equal high-severity footing.
+        - 'all': Averages across all sampled severity strata (0.10 to 0.98).
     """
     set_publication_style()
     df = pd.read_csv(data_path)
     df.columns = [c.strip() for c in df.columns]
 
-    # Ensure pct_delta_unmet_hours is computed relative to each archetype's baseline
     b_map = df[df['scenario_type'] == 'baseline'].set_index('archetype_id')['unmet_occupied_hours']
     df['baseline_unmet_hours'] = df['archetype_id'].map(b_map)
     safe_b = df['baseline_unmet_hours'].replace(0, np.nan)
@@ -732,83 +756,79 @@ def plot_fig4_single_fault_heatmap(
     t1 = df[df['tier'] == 'Tier 1: Single System']
     t2 = df[df['tier'] == 'Tier 2: Single Zone']
 
-    rows = []
-    row_labels = []
-    category_tags = []
+    thresh = 0.75 if str(severity_filter).lower() == 'high' else 0.01
 
-    # 14 Central System Faults
-    sys_cat_map = {
-        'leaky_damper': 'Mixing Box', 'stuck_damper': 'Mixing Box',
-        'clg_valve_stuck_open': 'Cooling Coil', 'clg_valve_stuck_closed': 'Cooling Coil',
-        'htg_valve_stuck_open': 'Heating Coil', 'htg_valve_stuck_closed': 'Heating Coil',
-        'no_eco_clg': 'Economizer', 'high_htg_limit_tmp': 'Economizer',
-        'manual_sat_reset': 'SAT Reset', 'fixed_sat': 'SAT Reset',
-        'always_on': 'Operating Mode', 'no_setup': 'Operating Mode',
-        'unocc_clg_sp_too_low': 'Operating Mode', 'unocc_clg_sp_too_high': 'Operating Mode'
+    sys_cat_prefix = {
+        'leaky_damper': '[Mixing Box]  ', 'stuck_damper': '[Mixing Box]  ',
+        'clg_valve_stuck_open': '[Clg Coil]  ', 'clg_valve_stuck_closed': '[Clg Coil]  ',
+        'htg_valve_stuck_open': '[Htg Coil]  ', 'htg_valve_stuck_closed': '[Htg Coil]  ',
+        'no_eco_clg': '[Economizer]  ', 'high_htg_limit_tmp': '[Economizer]  ',
+        'manual_sat_reset': '[SAT Reset]  ', 'fixed_sat': '[SAT Reset]  ',
+        'always_on': '[Oper. Mode]  ', 'no_setup': '[Oper. Mode]  ',
+        'unocc_clg_sp_too_low': '[Oper. Mode]  ', 'unocc_clg_sp_too_high': '[Oper. Mode]  '
     }
 
+    rows = []
+    row_labels = []
+
     for sf in SYSTEM_FAULT_COLS:
-        sub = t1[t1[sf] > 0]
+        sub = t1[t1[sf] >= thresh]
+        if len(sub) == 0:
+            sub = t1[t1[sf] > 0]
         if len(sub) > 0:
             rows.append([sub[m].mean() for m in TARGET_COLS])
-            row_labels.append(READABLE_NAMES.get(sf, sf))
-            category_tags.append(f"System: {sys_cat_map.get(sf, 'AHU')}")
+            row_labels.append(f"{sys_cat_prefix.get(sf, '')}{READABLE_NAMES.get(sf, sf)}")
 
     if include_canonical_zones:
         for zf in ZONE_FAULT_COLS:
-            sub = t2[t2[zf] > 0]
+            sub = t2[t2[zf] >= thresh]
+            if len(sub) == 0:
+                sub = t2[t2[zf] > 0]
             if len(sub) > 0:
                 rows.append([sub[m].mean() for m in TARGET_COLS])
-                row_labels.append(READABLE_NAMES.get(zf, zf))
-                category_tags.append("Zone Terminal")
+                row_labels.append(f"[Zone Term.]  {READABLE_NAMES.get(zf, zf)}")
     else:
         for zg_key, z_cols in ZONE_FAULT_GROUPS.items():
-            sub = t2[t2[z_cols].sum(axis=1) > 0]
+            max_z_sev = t2[z_cols].max(axis=1)
+            sub = t2[max_z_sev >= thresh]
+            if len(sub) == 0:
+                sub = t2[max_z_sev > 0]
             if len(sub) > 0:
                 rows.append([sub[m].mean() for m in TARGET_COLS])
-                row_labels.append(READABLE_NAMES.get(zg_key, zg_key))
-                category_tags.append("Zone: VAV" if 'vav' in zg_key else "Zone: Radiant")
+                z_tag = "[Zone VAV]  " if 'vav' in zg_key else "[Zone Rad.]  "
+                row_labels.append(f"{z_tag}{READABLE_NAMES.get(zg_key, zg_key)}")
 
     mat = pd.DataFrame(rows, index=row_labels, columns=[TARGET_SHORT_LABELS[m] for m in TARGET_COLS])
 
-    fig_h = 9.5 if not include_canonical_zones else 13.5
-    fig, ax = plt.subplots(figsize=(10.2, fig_h), dpi=300)
+    fig_h = 9.2 if not include_canonical_zones else 13.0
+    fig, ax = plt.subplots(figsize=(9.5, fig_h), dpi=300)
 
-    # Symmetrical log color normalization so both ±5% and +900% are clearly shaded
     norm = mcolors.SymLogNorm(linthresh=10.0, linscale=1.0, vmin=-150.0, vmax=1500.0, base=10)
     cmap = sns.diverging_palette(240, 15, s=85, l=50, as_cmap=True)
 
     im = ax.imshow(mat.values, cmap=cmap, norm=norm, aspect='auto')
 
-    # Annotate exact values in each cell
     for i in range(mat.shape[0]):
         for j in range(mat.shape[1]):
             val = mat.iloc[i, j]
-            abs_v = abs(val)
-            txt_color = 'white' if abs_v > 120.0 else '#1C2833'
-            txt = f"{val:+.1f}%"
-            ax.text(j, i, txt, ha='center', va='center', color=txt_color,
+            txt_color = 'white' if abs(val) > 120.0 else '#1C2833'
+            ax.text(j, i, f"{val:+.1f}%", ha='center', va='center', color=txt_color,
                     fontsize=9.5, fontweight='bold')
 
-    # Horizontal divider between Central System faults (top 14) and Zone faults (bottom 4)
-    ax.axhline(len(SYSTEM_FAULT_COLS) - 0.5, color='#1C2833', linewidth=2.0, linestyle='-')
+    # Subtle subsystem dividers and bold divider between Central System (top 14) and Zone (bottom 4)
+    for div_idx in (1.5, 3.5, 5.5, 7.5, 9.5):
+        ax.axhline(div_idx, color='#7F8C8D', linewidth=0.6, linestyle=':')
+    ax.axhline(len(SYSTEM_FAULT_COLS) - 0.5, color='#1C2833', linewidth=2.2, linestyle='-')
 
     ax.set_xticks(np.arange(len(TARGET_COLS)))
     ax.set_xticklabels(mat.columns, fontsize=10.5, fontweight='bold')
     ax.set_yticks(np.arange(len(row_labels)))
-    ax.set_yticklabels(row_labels, fontsize=10.0)
+    ax.set_yticklabels(row_labels, fontsize=9.8, fontweight='bold')
     ax.tick_params(top=True, bottom=False, labeltop=True, labelbottom=False)
     ax.grid(False)
 
-    # Add subsystem group labels on the right margin
-    ax_right = ax.twinx()
-    ax_right.set_ylim(ax.get_ylim())
-    ax_right.set_yticks(np.arange(len(row_labels)))
-    ax_right.set_yticklabels(category_tags, fontsize=8.8, color='#566573', fontstyle='italic')
-    ax_right.tick_params(axis='y', length=0)
-    ax_right.grid(False)
-
-    cbar = fig.colorbar(im, ax=[ax, ax_right], pad=0.22, fraction=0.042)
+    # Flush colorbar right next to the 4th column (zero empty space)
+    cbar = fig.colorbar(im, ax=ax, pad=0.025, fraction=0.045)
     cbar.set_label("Mean Relative Change vs. Baseline [%]", fontsize=10.5, fontweight='bold')
     cbar.set_ticks([-100, -50, -10, 0, 10, 50, 100, 500, 1000])
     cbar.set_ticklabels(['-100%', '-50%', '-10%', '0%', '+10%', '+50%', '+100%', '+500%', '+1000%'])
@@ -817,6 +837,7 @@ def plot_fig4_single_fault_heatmap(
         ax.set_title("Single-Fault Relative Impact Summary Across Energy and Comfort Targets",
                      fontsize=13, fontweight='bold', pad=25)
 
+    plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
     return saved
@@ -860,7 +881,7 @@ def _evaluate_icp_on_holdout(data_path=DEFAULT_DATASET_CSV, model_dir=DEFAULT_MO
         f_cal = base_model.predict(X_cal)
         f_test = base_model.predict(X_test)
 
-        # Magnitude-Proportional ICP
+        # Benchmark Baseline: Magnitude-Proportional ICP
         s_mag_cal = np.abs(y_cal - f_cal) / (np.abs(f_cal) + epsilon)
         q_mag = calculate_conformal_quantile(s_mag_cal, alpha)
         scale_mag_test = np.abs(f_test) + epsilon
@@ -868,7 +889,7 @@ def _evaluate_icp_on_holdout(data_path=DEFAULT_DATASET_CSV, model_dir=DEFAULT_MO
         y_up_mag = f_test + q_mag * scale_mag_test
         metrics_mag = evaluate_conformal_intervals(y_test, f_test, y_low_mag, y_up_mag, confidence_level, epsilon)
 
-        # Error-Dispersion Adaptive ICP
+        # Proposed Surrogate: Error-Dispersion Adaptive ICP
         sigma_cal = np.maximum(disp_model.predict(X_cal), 0.0)
         sigma_test = np.maximum(disp_model.predict(X_test), 0.0)
         s_disp_cal = np.abs(y_cal - f_cal) / (sigma_cal + epsilon)
@@ -920,8 +941,7 @@ def plot_fig6_conformal_parity(
 ):
     """
     Generates Fig 6: 1:1 Parity plots (2x2 grid) depicting point predictions and
-    calibrated 90% Inductive Conformal Prediction (ICP) intervals across all 4 target metrics,
-    without top figure or subplot titles by default.
+    calibrated 90% Error-Dispersion Adaptive ICP intervals across all 4 target metrics.
     """
     set_publication_style()
     if cached_eval is None:
@@ -959,7 +979,7 @@ def plot_fig6_conformal_parity(
             y_true[idx_sub], y_pred[idx_sub],
             yerr=[yerr_low, yerr_up],
             fmt='none', ecolor='#7F8C8D', elinewidth=0.8, alpha=0.8, capsize=1.8,
-            label=f'{conf_pct}% ICP Interval', zorder=1
+            label=f'{conf_pct}% Adaptive ICP Interval', zorder=1
         )
         ax.scatter(
             y_true[in_interval], y_pred[in_interval],
@@ -1019,12 +1039,12 @@ def plot_fig7_picp_mpiw_categories(
 ):
     """
     Generates Fig 7: Empirical coverage (PICP) and interval sharpness (MPIW) comparison
-    across all 8 individual fault categories (Mixing Box, Cooling Coil, Heating Coil,
-    State of Operation, SAT Reset, Mode of Operation, VAV Damper, Radiant Panel) for
-    all 4 target metrics.
+    across all 8 individual fault categories for all 4 target metrics.
 
-    Layout: 4 rows (Targets) x 2 columns (Left: PICP [%], Right: MPIW [%, log scale]),
-    comparing Magnitude-Proportional ICP vs. Error-Dispersion Adaptive ICP.
+    Visual Hierarchy:
+    - Proposed Surrogate (Error-Dispersion Adaptive ICP): Solid bold emerald green bars.
+    - Benchmark Baseline (Magnitude-Proportional ICP): Muted grey hatched bars (`///`)
+      to clearly indicate it is a reference benchmark rather than the deployed surrogate.
     """
     set_publication_style()
     conf_pct = int(round(confidence_level * 100))
@@ -1047,9 +1067,9 @@ def plot_fig7_picp_mpiw_categories(
         'SAT\nReset', 'Operating\nMode', 'Zone VAV\nDamper', 'Zone Radiant\nPanel'
     ]
 
-    fig, axes = plt.subplots(4, 2, figsize=(15.5, 13.5), dpi=300, sharex='col')
+    fig, axes = plt.subplots(4, 2, figsize=(15.5, 13.8), dpi=300, sharex='col')
     x = np.arange(len(categories))
-    width = 0.36
+    width = 0.37
 
     for row_idx, target in enumerate(active_targets):
         ax_picp = axes[row_idx, 0]
@@ -1061,50 +1081,74 @@ def plot_fig7_picp_mpiw_categories(
         disp = sub[sub['Method'] == 'Dispersion_Adaptive'].set_index('Fault_Category').reindex(categories)
 
         # Left Column: Empirical Coverage (PICP)
-        b1 = ax_picp.bar(x - width / 2, mag['PICP_%'], width, color='#2980B9', alpha=0.88,
-                         label='Magnitude-Proportional ICP')
-        b2 = ax_picp.bar(x + width / 2, disp['PICP_%'], width, color='#27AE60', alpha=0.88,
-                         label='Error-Dispersion Adaptive ICP')
-        ax_picp.axhline(conf_pct, color='#1F618D', linestyle='--', linewidth=1.35, label=f'Nominal {conf_pct}% Target')
-        ax_picp.axhline(72.0, color='#C0392B', linestyle=':', linewidth=1.35, label='Safety Floor (72%)')
+        b_base = ax_picp.bar(
+            x - width / 2, mag['PICP_%'], width,
+            color='#D5D8DC', edgecolor='#566573', linewidth=0.9, hatch='///', alpha=0.88,
+            label='Benchmark Baseline (Magnitude-Proportional ICP)'
+        )
+        b_prop = ax_picp.bar(
+            x + width / 2, disp['PICP_%'], width,
+            color='#1E8449', edgecolor='#145A32', linewidth=0.9, alpha=0.95,
+            label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
+        )
+        ax_picp.axhline(conf_pct, color='#1F618D', linestyle='--', linewidth=1.4, label=f'Nominal {conf_pct}% Target')
+        ax_picp.axhline(72.0, color='#C0392B', linestyle=':', linewidth=1.4, label='Safety Floor (72%)')
 
-        for bar in list(b1) + list(b2):
+        for bar in b_base:
+            h = bar.get_height()
+            if not np.isnan(h):
+                clr = '#C0392B' if h < 72.0 else '#566573'
+                ax_picp.text(bar.get_x() + bar.get_width() / 2.0, h + 0.9, f"{h:.0f}",
+                             ha='center', va='bottom', fontsize=7.6, color=clr, fontweight='bold')
+        for bar in b_prop:
             h = bar.get_height()
             if not np.isnan(h):
                 ax_picp.text(bar.get_x() + bar.get_width() / 2.0, h + 0.9, f"{h:.0f}",
-                             ha='center', va='bottom', fontsize=7.8, fontweight='bold')
+                             ha='center', va='bottom', fontsize=8.0, color='#145A32', fontweight='bold')
 
-        ax_picp.set_ylim(52, 107)
+        ax_picp.set_ylim(52, 108)
         ax_picp.set_ylabel(f"{short_target}\nPICP [%]", fontsize=10.2, fontweight='bold')
         ax_picp.grid(True, axis='y')
         ax_picp.text(0.015, 0.93, f"({chr(97 + 2 * row_idx)})", transform=ax_picp.transAxes,
                      fontsize=11, fontweight='bold', va='top',
-                     bbox=dict(boxstyle='round,pad=0.18', facecolor='white', alpha=0.85, edgecolor='none'))
+                     bbox=dict(boxstyle='round,pad=0.18', facecolor='white', alpha=0.88, edgecolor='none'))
         if row_idx == 0:
-            ax_picp.legend(loc='lower left', ncol=2, fontsize=8.3, framealpha=0.92)
+            ax_picp.legend(loc='lower left', ncol=2, fontsize=8.1, framealpha=0.94)
 
         # Right Column: Interval Sharpness (MPIW)
-        m1 = ax_mpiw.bar(x - width / 2, mag['MPIW'], width, color='#2980B9', alpha=0.88,
-                         label='Magnitude-Proportional ICP')
-        m2 = ax_mpiw.bar(x + width / 2, disp['MPIW'], width, color='#27AE60', alpha=0.88,
-                         label='Error-Dispersion Adaptive ICP')
+        m_base = ax_mpiw.bar(
+            x - width / 2, mag['MPIW'], width,
+            color='#D5D8DC', edgecolor='#566573', linewidth=0.9, hatch='///', alpha=0.88,
+            label='Benchmark Baseline (Magnitude-Proportional ICP)'
+        )
+        m_prop = ax_mpiw.bar(
+            x + width / 2, disp['MPIW'], width,
+            color='#1E8449', edgecolor='#145A32', linewidth=0.9, alpha=0.95,
+            label='Proposed Surrogate (Error-Dispersion Adaptive ICP)'
+        )
         ax_mpiw.set_yscale('log')
 
-        for bar in list(m1) + list(m2):
+        for bar in m_base:
             h = bar.get_height()
             if not np.isnan(h) and h > 0:
                 lbl = f"{h:.0f}" if h >= 20 else f"{h:.1f}"
                 ax_mpiw.text(bar.get_x() + bar.get_width() / 2.0, h * 1.08, lbl,
-                             ha='center', va='bottom', fontsize=7.6, fontweight='bold')
+                             ha='center', va='bottom', fontsize=7.4, color='#566573', fontweight='bold')
+        for bar in m_prop:
+            h = bar.get_height()
+            if not np.isnan(h) and h > 0:
+                lbl = f"{h:.0f}" if h >= 20 else f"{h:.1f}"
+                ax_mpiw.text(bar.get_x() + bar.get_width() / 2.0, h * 1.08, lbl,
+                             ha='center', va='bottom', fontsize=7.8, color='#145A32', fontweight='bold')
 
         max_w = max(mag['MPIW'].max(), disp['MPIW'].max())
         min_w = min(mag['MPIW'].min(), disp['MPIW'].min())
-        ax_mpiw.set_ylim(max(0.8, min_w * 0.5), max_w * 2.8)
+        ax_mpiw.set_ylim(max(0.8, min_w * 0.5), max_w * 2.9)
         ax_mpiw.set_ylabel(f"{short_target}\nMPIW [%, log]", fontsize=10.2, fontweight='bold')
         ax_mpiw.grid(True, axis='y', which='both', alpha=0.45)
         ax_mpiw.text(0.015, 0.93, f"({chr(97 + 2 * row_idx + 1)})", transform=ax_mpiw.transAxes,
                      fontsize=11, fontweight='bold', va='top',
-                     bbox=dict(boxstyle='round,pad=0.18', facecolor='white', alpha=0.85, edgecolor='none'))
+                     bbox=dict(boxstyle='round,pad=0.18', facecolor='white', alpha=0.88, edgecolor='none'))
 
     for col_idx in range(2):
         axes[3, col_idx].set_xticks(x)
@@ -1121,29 +1165,24 @@ def plot_fig7_picp_mpiw_categories(
 
 
 # ----------------------------------------------------------------------
-# 7. FIG 8: INTERACTION INDEX MAP ACROSS SYSTEM-ZONE FAULT PAIRINGS
+# 7. FIG 8: TWO-PART CONCURRENT FAULT INTERACTION INDEX MAP
+#    PART (a): DUAL SYSTEM-SYSTEM (TIER 3) & PART (b): SYSTEM-ZONE (TIER 5)
 # ----------------------------------------------------------------------
 
 def plot_fig8_interaction_map(
     data_path=DEFAULT_DATASET_CSV,
     model_dir=DEFAULT_MODEL_DIR,
     save_dir=DEFAULT_FIGURES_DIR,
-    detailed_orientations=False,
     include_titles=False,
     basename='Fig8_System_Zone_Interaction_Map',
     formats=('png', 'svg', 'pdf')
 ):
     """
-    Generates Fig 8: Interaction index map showing compounding (synergistic amplification,
-    ΔY_interact > 0) and masking/sub-additive (antagonistic, ΔY_interact < 0) behaviors
-    across Tier 5 system-zone fault pairings:
-      ΔY_interact = Y_combined(f_sys, f_zone) - [Y_single(f_sys) + Y_single(f_zone)]
-
-    Generates:
-    1. A 1x4 multi-panel heatmap across all 4 targets for the 14 Central System Faults
-       x 4 Zone Fault Types (`Fig8_System_Zone_Interaction_Map`).
-    2. If `detailed_orientations=True` (or automatically as an auxiliary figure), a 2x2 grid
-       of the full 14 x 16 canonical zone-orientation pairings (`Fig8_System_Zone_Interaction_14x16_Detailed`).
+    Generates Fig 8 as a comprehensive two-part (2 rows x 4 columns) composite figure
+    showing compounding (synergistic amplification, ΔY > 0) and masking (antagonistic, ΔY < 0)
+    behaviors across all 4 target metrics:
+      - Top Row (a)–(d): Concurrent Dual System–System Fault Interactions (Tier 3, 14 x 14 symmetric matrix)
+      - Bottom Row (e)–(h): Concurrent Cross-Domain System–Zone Fault Interactions (Tier 5, 14 x 4 matrix)
     """
     set_publication_style()
     df = pd.read_csv(data_path)
@@ -1154,149 +1193,153 @@ def plot_fig8_interaction_map(
     safe_b = df['baseline_unmet_hours'].replace(0, np.nan)
     df['pct_delta_unmet_hours'] = ((df['delta_unmet_hours'] / safe_b) * 100.0).fillna(0.0)
 
+    t3 = df[df['tier'] == 'Tier 3: Dual System'].copy()
     t5 = df[df['tier'] == 'Tier 5: System-Zone Interaction'].copy()
 
-    # Load feature names from trained base model to evaluate exact counterfactual single-fault expectations
     m0 = joblib.load(os.path.join(model_dir, f"base_model_{TARGET_COLS[0]}.joblib"))
     feature_cols = list(m0.get_booster().feature_names)
 
-    X_sys_only = t5[feature_cols].copy()
-    X_sys_only[ZONE_FAULT_COLS] = 0.0
+    # --- Compute Tier 3 (Dual System) Counterfactual Single-Fault Expectations ---
+    # Each row in Tier 3 has exactly 2 active system faults: f_a and f_b
+    sys_vals = t3[SYSTEM_FAULT_COLS].values
+    active_idx_t3 = [np.where(row > 0)[0] for row in sys_vals]
+    X_t3_f1 = t3[feature_cols].copy()
+    X_t3_f2 = t3[feature_cols].copy()
+    for row_i, idxs in enumerate(active_idx_t3):
+        if len(idxs) >= 2:
+            f1_col = SYSTEM_FAULT_COLS[idxs[0]]
+            f2_col = SYSTEM_FAULT_COLS[idxs[1]]
+            X_t3_f1.iloc[row_i, X_t3_f1.columns.get_loc(f2_col)] = 0.0
+            X_t3_f2.iloc[row_i, X_t3_f2.columns.get_loc(f1_col)] = 0.0
 
-    X_zone_only = t5[feature_cols].copy()
-    X_zone_only[SYSTEM_FAULT_COLS] = 0.0
+    # --- Compute Tier 5 (System-Zone) Counterfactual Single-Fault Expectations ---
+    X_t5_sys = t5[feature_cols].copy()
+    X_t5_sys[ZONE_FAULT_COLS] = 0.0
+    X_t5_zone = t5[feature_cols].copy()
+    X_t5_zone[SYSTEM_FAULT_COLS] = 0.0
 
     for target in TARGET_COLS:
         model = joblib.load(os.path.join(model_dir, f"base_model_{target}.joblib"))
-        y_comb = t5[target].values
-        y_sys = model.predict(X_sys_only)
-        y_zone = model.predict(X_zone_only)
-        t5[f"interact_{target}"] = y_comb - (y_sys + y_zone)
+        t3[f"interact_{target}"] = t3[target].values - (model.predict(X_t3_f1) + model.predict(X_t3_f2))
+        t5[f"interact_{target}"] = t5[target].values - (model.predict(X_t5_sys) + model.predict(X_t5_zone))
 
-    sys_labels = [READABLE_NAMES.get(sf, sf) for sf in SYSTEM_FAULT_COLS]
-
-    # --- A. 14 System x 4 Zone Fault Types (1x4 Horizontal Publication Grid) ---
+    short_sys = [SHORT_SYS_LABELS.get(sf, sf) for sf in SYSTEM_FAULT_COLS]
+    full_sys = [READABLE_NAMES.get(sf, sf) for sf in SYSTEM_FAULT_COLS]
     zg_keys = list(ZONE_FAULT_GROUPS.keys())
     zg_labels = ['Stuck VAV\nDamper', 'Leaky VAV\nDamper', 'Stuck-Open\nRadiant', 'Stuck-Closed\nRadiant']
 
-    fig, axes = plt.subplots(1, 4, figsize=(16.5, 7.8), dpi=300, sharey=True)
+    fig, axes = plt.subplots(
+        2, 4, figsize=(21.0, 14.5), dpi=300,
+        gridspec_kw={'height_ratios': [1.15, 1.0], 'hspace': 0.34, 'wspace': 0.18}
+    )
     cmap = sns.diverging_palette(240, 15, s=85, l=50, as_cmap=True)
     cmap.set_bad(color='#EAECEE')
 
-    for idx, (ax, target) in enumerate(zip(axes, TARGET_COLS)):
-        mat = pd.DataFrame(np.nan, index=SYSTEM_FAULT_COLS, columns=zg_keys)
+    # --- TOP ROW (a)–(d): Tier 3 Dual System–System Interaction Matrix (14 x 14) ---
+    for idx, target in enumerate(TARGET_COLS):
+        ax = axes[0, idx]
+        mat3 = pd.DataFrame(np.nan, index=SYSTEM_FAULT_COLS, columns=SYSTEM_FAULT_COLS)
+        for i, f1 in enumerate(SYSTEM_FAULT_COLS):
+            for j, f2 in enumerate(SYSTEM_FAULT_COLS):
+                if i != j:
+                    sub = t3[(t3[f1] > 0) & (t3[f2] > 0)]
+                    if len(sub) > 0:
+                        mat3.loc[f1, f2] = sub[f"interact_{target}"].mean()
+
+        vmax3 = max(abs(np.nanpercentile(mat3.values, 5)), abs(np.nanpercentile(mat3.values, 95)), 5.0)
+        norm3 = mcolors.SymLogNorm(linthresh=5.0, linscale=0.8, vmin=-vmax3 * 1.3, vmax=vmax3 * 1.3, base=10)
+        im3 = ax.imshow(mat3.values, cmap=cmap, norm=norm3, aspect='auto')
+
+        for i in range(mat3.shape[0]):
+            for j in range(mat3.shape[1]):
+                val = mat3.iloc[i, j]
+                if not np.isnan(val):
+                    tc = 'white' if abs(val) > 0.45 * vmax3 else '#1C2833'
+                    ax.text(j, i, f"{val:+.0f}", ha='center', va='center',
+                            color=tc, fontsize=6.3, fontweight='bold')
+
+        ax.set_xticks(np.arange(len(short_sys)))
+        ax.set_xticklabels(short_sys, fontsize=7.8, fontweight='bold', rotation=45, ha='right')
+        ax.set_yticks(np.arange(len(short_sys)))
+        ax.set_yticklabels(short_sys if idx == 0 else [], fontsize=8.0, fontweight='bold')
+        ax.grid(False)
+
+        short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
+        ax.set_xlabel(f"{PANEL_TAGS[idx]} Dual System–System: {short_lbl} $\\Delta Y$ [%]",
+                      fontsize=10.0, fontweight='bold', labelpad=8)
+        cbar3 = fig.colorbar(im3, ax=ax, orientation='horizontal', pad=0.23, fraction=0.045)
+        cbar3.ax.tick_params(labelsize=7.8)
+
+    # --- BOTTOM ROW (e)–(h): Tier 5 Cross-Domain System–Zone Interaction Matrix (14 x 4) ---
+    for idx, target in enumerate(TARGET_COLS):
+        ax = axes[1, idx]
+        mat5 = pd.DataFrame(np.nan, index=SYSTEM_FAULT_COLS, columns=zg_keys)
         for sf in SYSTEM_FAULT_COLS:
             for zg in zg_keys:
                 zcols = ZONE_FAULT_GROUPS[zg]
                 sub = t5[(t5[sf] > 0) & (t5[zcols].sum(axis=1) > 0)]
                 if len(sub) > 0:
-                    mat.loc[sf, zg] = sub[f"interact_{target}"].mean()
+                    mat5.loc[sf, zg] = sub[f"interact_{target}"].mean()
 
-        vmax = max(abs(np.nanmin(mat.values)), abs(np.nanmax(mat.values)), 2.0)
-        norm = mcolors.TwoSlopeNorm(vmin=-vmax, vcenter=0.0, vmax=vmax)
+        vmax5 = max(abs(np.nanmin(mat5.values)), abs(np.nanmax(mat5.values)), 2.0)
+        norm5 = mcolors.TwoSlopeNorm(vmin=-vmax5, vcenter=0.0, vmax=vmax5)
+        im5 = ax.imshow(mat5.values, cmap=cmap, norm=norm5, aspect='auto')
 
-        im = ax.imshow(mat.values, cmap=cmap, norm=norm, aspect='auto')
-
-        for i in range(mat.shape[0]):
-            for j in range(mat.shape[1]):
-                val = mat.iloc[i, j]
+        for i in range(mat5.shape[0]):
+            for j in range(mat5.shape[1]):
+                val = mat5.iloc[i, j]
                 if np.isnan(val):
-                    ax.text(j, i, "—", ha='center', va='center', color='#95A5A6', fontsize=9.0)
+                    ax.text(j, i, "—", ha='center', va='center', color='#95A5A6', fontsize=8.5)
                 else:
-                    tc = 'white' if abs(val) > 0.58 * vmax else '#1C2833'
+                    tc = 'white' if abs(val) > 0.58 * vmax5 else '#1C2833'
                     ax.text(j, i, f"{val:+.1f}%", ha='center', va='center',
-                            color=tc, fontsize=8.6, fontweight='bold')
+                            color=tc, fontsize=8.2, fontweight='bold')
 
         ax.set_xticks(np.arange(len(zg_labels)))
-        ax.set_xticklabels(zg_labels, fontsize=9.2, fontweight='bold', rotation=25, ha='right')
-        if idx == 0:
-            ax.set_yticks(np.arange(len(sys_labels)))
-            ax.set_yticklabels(sys_labels, fontsize=9.5)
+        ax.set_xticklabels(zg_labels, fontsize=8.8, fontweight='bold', rotation=20, ha='right')
+        ax.set_yticks(np.arange(len(full_sys)))
+        ax.set_yticklabels(full_sys if idx == 0 else [], fontsize=8.5, fontweight='bold')
         ax.grid(False)
 
         short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
-        ax.set_xlabel(f"{PANEL_TAGS[idx]} {short_lbl} Interaction $\\Delta Y$ [%]",
-                      fontsize=10.2, fontweight='bold', labelpad=8)
-
-        cbar = fig.colorbar(im, ax=ax, orientation='horizontal', pad=0.16, fraction=0.046)
-        cbar.ax.tick_params(labelsize=8.2)
-        cbar.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=8.2)
+        ax.set_xlabel(f"{PANEL_TAGS[idx + 4]} System–Zone: {short_lbl} $\\Delta Y$ [%]",
+                      fontsize=10.0, fontweight='bold', labelpad=10)
+        cbar5 = fig.colorbar(im5, ax=ax, orientation='horizontal', pad=0.24, fraction=0.045)
+        cbar5.ax.tick_params(labelsize=7.8)
+        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=8.0)
 
     if include_titles:
-        fig.suptitle("System–Zone Fault Interaction Index Map (Compounding vs. Masking Behavior)",
-                     fontsize=13.5, fontweight='bold', y=1.01)
+        fig.suptitle("Non-Linear Fault Interaction Maps: Dual System–System (a–d) and Cross-Domain System–Zone (e–h)",
+                     fontsize=14, fontweight='bold', y=0.995)
 
-    plt.tight_layout()
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
-
-    # --- B. Detailed 14 System x 16 Canonical Zone Orientations (2x2 Grid) ---
-    if detailed_orientations:
-        z16_ordered = (
-            ZONE_FAULT_GROUPS['stuck_vav_damper']
-            + ZONE_FAULT_GROUPS['leaky_vav_damper']
-            + ZONE_FAULT_GROUPS['stuck_open_radiant']
-            + ZONE_FAULT_GROUPS['stuck_closed_radiant']
-        )
-        z16_labels = [
-            f"{zf.split('_')[-1].title()} ({'Stuck VAV' if 'stuck_vav' in zf else 'Leaky VAV' if 'leaky_vav' in zf else 'Open Rad' if 'open_rad' in zf else 'Clsd Rad'})"
-            for zf in z16_ordered
-        ]
-        fig2, axes2 = plt.subplots(2, 2, figsize=(18, 13.5), dpi=300, sharey='row', sharex='col')
-        for idx, (ax, target) in enumerate(zip(axes2.flat, TARGET_COLS)):
-            mat16 = pd.DataFrame(np.nan, index=SYSTEM_FAULT_COLS, columns=z16_ordered)
-            for sf in SYSTEM_FAULT_COLS:
-                for zf in z16_ordered:
-                    sub = t5[(t5[sf] > 0) & (t5[zf] > 0)]
-                    if len(sub) > 0:
-                        mat16.loc[sf, zf] = sub[f"interact_{target}"].mean()
-            vmax = max(abs(np.nanmin(mat16.values)), abs(np.nanmax(mat16.values)), 2.0)
-            norm = mcolors.TwoSlopeNorm(vmin=-vmax, vcenter=0.0, vmax=vmax)
-            im2 = ax.imshow(mat16.values, cmap=cmap, norm=norm, aspect='auto')
-            for i in range(mat16.shape[0]):
-                for j in range(mat16.shape[1]):
-                    v = mat16.iloc[i, j]
-                    if not np.isnan(v):
-                        tc = 'white' if abs(v) > 0.58 * vmax else '#1C2833'
-                        ax.text(j, i, f"{v:+.0f}", ha='center', va='center', color=tc, fontsize=7.2)
-            for sep in (3.5, 7.5, 11.5):
-                ax.axvline(sep, color='#2C3E50', linewidth=1.2, linestyle='--')
-            ax.set_yticks(np.arange(len(sys_labels)))
-            ax.set_yticklabels(sys_labels, fontsize=8.8)
-            ax.set_xticks(np.arange(len(z16_labels)))
-            ax.set_xticklabels(z16_labels, rotation=45, ha='right', fontsize=8.2)
-            ax.grid(False)
-            short_lbl = TARGET_LABELS[target].replace(' Change [%]', '')
-            ax.text(0.015, 0.96, f"{PANEL_TAGS[idx]} {short_lbl}", transform=ax.transAxes,
-                    fontsize=10.5, fontweight='bold', va='top',
-                    bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.88))
-            fig2.colorbar(im2, ax=ax, fraction=0.035, pad=0.02)
-        plt.tight_layout()
-        save_publication_figure(fig2, save_dir, f"{basename}_14x16_Detailed", formats=formats)
-        plt.close(fig2)
-
     return saved
 
 
 # ----------------------------------------------------------------------
-# 8. FIG 9: SHAP SUMMARY BEESWARM PLOTS FOR GLOBAL FEATURE IMPORTANCE
+# 8. FIG 9: FAULT-ONLY SHAP SUMMARY BEESWARM + GLOBAL IMPORTANCE BARS
 # ----------------------------------------------------------------------
 
 def plot_fig9_shap_beeswarm(
     data_path=DEFAULT_DATASET_CSV,
     model_dir=DEFAULT_MODEL_DIR,
     save_dir=DEFAULT_FIGURES_DIR,
-    max_display=15,
-    faults_only=False,
+    max_display=20,
+    faults_only=True,
     include_titles=False,
     basename='Fig9_SHAP_Beeswarm_Summary',
     formats=('png', 'svg', 'pdf'),
     cached_eval=None
 ):
     """
-    Generates Fig 9: SHAP summary beeswarm plots (2x2 publication grid + individual panels)
-    for global feature importance across the 4 energy and comfort targets using the
-    final 36-feature XGBoost models and clean human-readable feature labels.
+    Generates Fig 9: Fault-only SHAP summary plots (2x2 publication grid) across all 4 targets.
+    Combines:
+      1. Directional SHAP beeswarm scatter distributions (foreground, bottom x-axis)
+      2. Global Mean |SHAP| Feature Importance horizontal bar chart (translucent background, top x-axis)
+    Preserves the 4 canonical zone orientations (Core, South, North, East) alongside the 14
+    central system faults so reviewers can see both central AHU fault dominance and directional
+    zone-level fault differences.
     """
     if not SHAP_AVAILABLE or shap is None:
         print("Warning: `shap` package is not available. Skipping Fig 9.")
@@ -1310,34 +1353,62 @@ def plot_fig9_shap_beeswarm(
 
     X_test_raw = results[active_targets[0]]['X_test'].copy()
     if faults_only:
-        keep_cols = [c for c in X_test_raw.columns if c in SYSTEM_FAULT_COLS or c in ZONE_FAULT_COLS]
+        keep_cols = [c for c in X_test_raw.columns if c in ALL_FAULT_COLS]
     else:
         keep_cols = list(X_test_raw.columns)
 
+    col_indices = [list(X_test_raw.columns).index(c) for c in keep_cols]
     readable_feature_names = [READABLE_NAMES.get(c, c) for c in keep_cols]
 
-    fig, axes = plt.subplots(2, 2, figsize=(16.5, 13.5), dpi=300)
+    fig, axes = plt.subplots(2, 2, figsize=(17.5, 14.5), dpi=300)
 
     for idx, (ax, target) in enumerate(zip(axes.flat, active_targets)):
         model = results[target]['base_model']
         explainer = shap.TreeExplainer(model)
-        sv = explainer(X_test_raw)
-
-        if faults_only:
-            col_indices = [list(X_test_raw.columns).index(c) for c in keep_cols]
-            sv = sv[:, col_indices]
-
+        sv_full = explainer(X_test_raw)
+        sv = sv_full[:, col_indices]
         sv.feature_names = readable_feature_names
+
+        # Compute mean |SHAP| for each kept feature to overlay global importance bars on top axis
+        mean_abs_shap = np.abs(sv.values).mean(axis=0)
+        order = np.argsort(mean_abs_shap)
 
         plt.sca(ax)
         shap.plots.beeswarm(
             sv, max_display=max_display, show=False, plot_size=None, color_bar=True
         )
+
+        # Overlay global Mean |SHAP| horizontal bars on a secondary top x-axis
+        yticks = ax.get_yticks()
+        ytick_labels = [t.get_text() for t in ax.get_yticklabels()]
+        name_to_mean = dict(zip(readable_feature_names, mean_abs_shap))
+        bar_vals = []
+        for lbl in ytick_labels:
+            if "Sum of" in lbl:
+                # Sum of remaining features
+                shown_names = {l for l in ytick_labels if "Sum of" not in l}
+                rem = [v for k, v in name_to_mean.items() if k not in shown_names]
+                bar_vals.append(float(np.sum(rem)))
+            else:
+                bar_vals.append(float(name_to_mean.get(lbl, 0.0)))
+
+        ax_top = ax.twiny()
+        ax_top.barh(
+            yticks, bar_vals, height=0.62,
+            color='#BDC3C7', edgecolor='#7F8C8D', linewidth=0.6, alpha=0.32, zorder=0,
+            label='Global Mean |SHAP| Importance'
+        )
+        ax_top.set_xlim(0, max(bar_vals) * 1.25 if max(bar_vals) > 0 else 1.0)
+        ax_top.set_xlabel("Global Feature Importance (Mean |SHAP| [%])",
+                          fontsize=9.5, fontweight='bold', color='#566573')
+        ax_top.tick_params(axis='x', labelsize=8.8, colors='#566573')
+        ax_top.grid(False)
+
         short_lbl = TARGET_LABELS[target]
-        ax.set_xlabel(f"{PANEL_TAGS[idx]} SHAP Value (Impact on {short_lbl})",
+        ax.set_xlabel(f"{PANEL_TAGS[idx]} Directional SHAP Value (Impact on {short_lbl})",
                       fontsize=10.5, fontweight='bold')
-        ax.tick_params(axis='y', labelsize=9.5)
-        ax.tick_params(axis='x', labelsize=9.5)
+        ax.tick_params(axis='y', labelsize=9.2)
+        ax.tick_params(axis='x', labelsize=9.2)
         if include_titles:
             ax.set_title(short_lbl, fontsize=11.5, fontweight='bold')
 
@@ -1370,8 +1441,7 @@ def plot_single_simulation_validation(output_dir, start_row=0, end_row=None):
 
     fig, axs = plt.subplots(3, 2, figsize=(16, 12), dpi=300)
 
-    # 1. Zone Temperatures
-    for idx, z in enumerate(ZONES_9):
+    for z in ZONES_9:
         col = f"{z}:Zone Mean Air Temperature [C](TimeStep)"
         if col in df_slice.columns:
             axs[0, 0].plot(df_slice['timestamp'], df_slice[col], label=z.title(), alpha=0.65, linewidth=0.9)
@@ -1379,12 +1449,11 @@ def plot_single_simulation_validation(output_dir, start_row=0, end_row=None):
     axs[0, 0].grid(True)
     format_time_axis(axs[0, 0], df_slice, is_full_year)
 
-    # 2. AHU Air Loop Temperatures
     oat_c = 'Environment:Site Outdoor Air Drybulb Temperature [C](TimeStep)'
     rat_c = 'AHU1 RETURN FAN OUTLET:System Node Temperature [C](TimeStep)'
     mat_c = 'AHU1 MIXED AIR OUTLET:System Node Temperature [C](TimeStep)'
     sat_c = 'AHU1 SUPPLY FAN OUTLET:System Node Temperature [C](TimeStep)'
-    sat_sp_c = 'AHU1 SUPPLY FAN OUTLET:System Node Setpoint Temperature [C](TimeStep)'
+    sat_sp_c = 'AHU1 COOLING COIL OUTLET:System Node Setpoint Temperature [C](TimeStep)'
     for c, lbl, clr in [
         (oat_c, 'OAT', '#7F8C8D'), (rat_c, 'RAT', '#E67E22'),
         (mat_c, 'MAT', '#27AE60'), (sat_c, 'SAT', '#2980B9'), (sat_sp_c, 'SAT SP', '#C0392B')
@@ -1397,7 +1466,6 @@ def plot_single_simulation_validation(output_dir, start_row=0, end_row=None):
     axs[0, 1].grid(True)
     format_time_axis(axs[0, 1], df_slice, is_full_year)
 
-    # 3. Airflow Rates
     sa_c = 'AHU1 SUPPLY FAN OUTLET:System Node Standard Density Volume Flow Rate [m3/s](TimeStep)'
     oa_c = 'AHU1 OUTSIDE AIR INLET:System Node Standard Density Volume Flow Rate [m3/s](TimeStep)'
     if sa_c in df_slice.columns:
@@ -1409,7 +1477,6 @@ def plot_single_simulation_validation(output_dir, start_row=0, end_row=None):
     axs[1, 0].grid(True)
     format_time_axis(axs[1, 0], df_slice, is_full_year)
 
-    # 4. Fan & Occupancy Schedules
     occ_c = 'OCCUPANCY:Schedule Value [](TimeStep)'
     fan_c = 'AHUSCH:Schedule Value [](TimeStep)'
     if fan_c in df_slice.columns:
@@ -1422,7 +1489,6 @@ def plot_single_simulation_validation(output_dir, start_row=0, end_row=None):
     axs[1, 1].grid(True)
     format_time_axis(axs[1, 1], df_slice, is_full_year)
 
-    # 5. Annual Energy & Comfort Summary Bar Chart
     yearly = extract_yearly_metrics(output_dir)
     labels = ['Cooling\n[GJ]', 'AHU Htg\n[GJ]', 'Radiant Htg\n[GJ]', 'Fan Elec.\n[GJ]', 'Unmet Occ.\n[hrs]']
     vals = [
@@ -1460,8 +1526,7 @@ def plot_supp_single_fault_comparison(
 ):
     """
     Supplementary Visualization: Compares a single fault injection simulation against the
-    fault-free 15m x 15m baseline over any selected date window (left column: SAT, OA Fraction,
-    Critical Zone Temp) alongside the annual energy & unmet hours comparison (right column).
+    fault-free 15m x 15m baseline over any selected date window alongside annual totals.
     """
     set_publication_style()
     df_base = load_simulation_timeseries(baseline_csv)
@@ -1482,9 +1547,13 @@ def plot_supp_single_fault_comparison(
     ax_bar = fig.add_subplot(gs[:, 1])
 
     sat_c = 'AHU1 SUPPLY FAN OUTLET:System Node Temperature [C](TimeStep)'
-    ax_sat.plot(sub_b['timestamp'], sub_b[sat_c], color='#2980B9', linewidth=1.3, label='Baseline SAT')
-    ax_sat.plot(sub_f['timestamp'], sub_f[sat_c], color='#C0392B', linestyle='--', linewidth=1.3, label='Faulted SAT')
-    ax_sat.set_ylabel("SAT [°C]", fontweight='bold')
+    fan_c = 'AHUSCH:Schedule Value [](TimeStep)'
+    sat_b_act = np.where(sub_b[fan_c] > 0.5, sub_b[sat_c], np.nan)
+    sat_f_act = np.where(sub_f[fan_c] > 0.5, sub_f[sat_c], np.nan)
+
+    ax_sat.plot(sub_b['timestamp'], sat_b_act, color='#2980B9', linewidth=1.35, label='Baseline SAT')
+    ax_sat.plot(sub_f['timestamp'], sat_f_act, color='#C0392B', linestyle='--', linewidth=1.35, label='Faulted SAT')
+    ax_sat.set_ylabel("Active SAT [°C]", fontweight='bold')
     ax_sat.legend(loc='upper right', fontsize=9)
     ax_sat.grid(True)
     ax_sat.text(0.015, 0.90, "(a)", transform=ax_sat.transAxes, fontweight='bold')
@@ -1505,7 +1574,6 @@ def plot_supp_single_fault_comparison(
     ax_zt.text(0.015, 0.90, "(c)", transform=ax_zt.transAxes, fontweight='bold')
     format_time_axis(ax_zt, sub_b, full_b, show_xlabel=True)
 
-    # Right column: Annual sums comparison
     cats = ['Cooling\n[GJ]', 'Total Heating\n[GJ]', 'Fan Elec.\n[GJ]', 'Unmet Occ.\n[hrs]']
     v_b = [
         m_base['annual_cooling_coil_energy_gj'],
@@ -1526,7 +1594,7 @@ def plot_supp_single_fault_comparison(
     for bar in list(b1) + list(b2):
         h = bar.get_height()
         ax_bar.text(bar.get_x() + bar.get_width() / 2.0, h + max(v_b + v_f) * 0.015,
-                    f"{h:.1f}", ha='center', va='bottom', fontsize=8.8, fontweight='semibold')
+                    f"{h:.1f}", ha='center', va='bottom', fontsize=8.8, fontweight='bold')
     ax_bar.set_xticks(x)
     ax_bar.set_xticklabels(cats, fontweight='bold')
     ax_bar.set_ylabel("Annual Cumulative Metric", fontweight='bold')
@@ -1572,8 +1640,8 @@ def parse_args():
     # Parametric Window Controls for Fig 3
     parser.add_argument("--window", default=None,
                         help="Shared date window for all 4 panes of Fig 3 (e.g. '05-04:05-11' or 'year'). Overrides --window-a..d.")
-    parser.add_argument("--window-a", default="01-01:12-31",
-                        help="Date window for Fig 3(a) System Temps (default: '01-01:12-31' full year).")
+    parser.add_argument("--window-a", default="05-04:05-11",
+                        help="Date window for Fig 3(a) System Temps (default: '05-04:05-11' shoulder week).")
     parser.add_argument("--window-b", default="05-04:05-11",
                         help="Date window for Fig 3(b) 9-Zone Temps vs Setpoints (default: '05-04:05-11').")
     parser.add_argument("--window-c", default="05-04:05-11",
@@ -1582,14 +1650,14 @@ def parse_args():
                         help="Date window for Fig 3(d) Fan State vs Critical Zone Temp / Setup Mode (default: '05-31:06-07').")
 
     # Parametric Surrogate & Formatting Controls
+    parser.add_argument("--severity-filter", default="high", choices=['high', 'all'],
+                        help="Severity filter for Fig 4 single-fault heatmap ('high' >= 0.75 or 'all'; default: 'high').")
     parser.add_argument("--confidence", type=float, default=0.90,
                         help="Nominal conformal prediction confidence level (default: 0.90).")
-    parser.add_argument("--shap-max-display", type=int, default=15,
-                        help="Maximum number of top features to display in Fig 9 SHAP beeswarm plots (default: 15).")
-    parser.add_argument("--shap-faults-only", action="store_true",
-                        help="If set, Fig 9 displays only fault features (excluding climate/building context features).")
-    parser.add_argument("--detailed-fig8", action="store_true",
-                        help="Also generate the 14x16 canonical zone-orientation interaction map alongside the 14x4 map.")
+    parser.add_argument("--shap-max-display", type=int, default=20,
+                        help="Maximum number of fault features to display in Fig 9 SHAP beeswarm plots (default: 20).")
+    parser.add_argument("--shap-include-context", action="store_true",
+                        help="If set, Fig 9 includes building/climate context features alongside fault features.")
     parser.add_argument("--with-titles", action="store_true",
                         help="Include figure suptitles/titles (default is False for journal manuscript inclusion).")
 
@@ -1623,14 +1691,12 @@ def main():
             out_dir = os.path.dirname(args.baseline_csv) or os.path.join('output', 'baseline_default')
             print(f"\n[Simulating] Running 15m x 15m fault-free baseline in {out_dir}...")
             run_single_simulation(
-                epw_path=DEFAULT_EPW_PATH,
-                idf_path=DEFAULT_IDF_PATH,
-                output_dir=out_dir,
-                generate_plots=False
+                epw_file=DEFAULT_EPW_PATH,
+                idf_file=DEFAULT_IDF_PATH,
+                output_dir=out_dir
             )
 
         print("\n[Generating Fig 3] Multi-pane operational verification of G36 sequences...")
-        # Generate composite view (Year-round SAT reset in (a), shoulder week in (b)-(c), setup week in (d))
         plot_fig3_g36_verification(
             csv_path=args.baseline_csv,
             save_dir=args.output_dir,
@@ -1643,14 +1709,17 @@ def main():
             basename='Fig3_G36_Operational_Verification',
             formats=args.formats
         )
-        # If no single shared window was forced, also save a synchronized 1-week shoulder/setup window version
+        # Also generate the version with full-year SAT reset in pane (a) for comparison
         if args.window is None:
             plot_fig3_g36_verification(
                 csv_path=args.baseline_csv,
                 save_dir=args.output_dir,
-                window='05-04:05-11',
+                window_a='01-01:12-31',
+                window_b=args.window_b,
+                window_c=args.window_c,
+                window_d=args.window_d,
                 include_titles=include_titles,
-                basename='Fig3_G36_Operational_Verification_SharedWeek_May04_May11',
+                basename='Fig3_G36_Operational_Verification_AnnualPaneA',
                 formats=args.formats
             )
 
@@ -1661,11 +1730,10 @@ def main():
             supp_dir = os.path.join('output', f"supp_{args.run_supp_fault}_sev{args.supp_severity:.2f}")
             print(f"\n[Simulating] Running supplementary single fault '{args.run_supp_fault}' (sev={args.supp_severity})...")
             run_single_simulation(
-                epw_path=DEFAULT_EPW_PATH,
-                idf_path=DEFAULT_IDF_PATH,
+                epw_file=DEFAULT_EPW_PATH,
+                idf_file=DEFAULT_IDF_PATH,
                 output_dir=supp_dir,
-                fault_To_Inject={args.run_supp_fault: args.supp_severity},
-                generate_plots=False
+                fault_config={args.run_supp_fault: args.supp_severity}
             )
             fault_csv = os.path.join(supp_dir, 'eplusout.csv')
         if fault_csv and os.path.exists(fault_csv):
@@ -1682,10 +1750,11 @@ def main():
 
     # 2. Dataset & Surrogate Prediction Visuals (Figs 4, 6, 7, 8, 9)
     if run_all or 'fig4' in figs:
-        print("\n[Generating Fig 4] Heatmap summary of single-fault impacts across 4 targets...")
+        print(f"\n[Generating Fig 4] Heatmap summary of single-fault impacts (severity_filter={args.severity_filter})...")
         plot_fig4_single_fault_heatmap(
             data_path=args.dataset,
             save_dir=args.output_dir,
+            severity_filter=args.severity_filter,
             include_canonical_zones=False,
             include_titles=include_titles,
             basename='Fig4_Single_Fault_Impact_Heatmap',
@@ -1730,25 +1799,24 @@ def main():
         )
 
     if run_all or 'fig8' in figs:
-        print("\n[Generating Fig 8] Interaction index map across system-zone fault pairings...")
+        print("\n[Generating Fig 8] Two-part System-System (a-d) & System-Zone (e-h) interaction map...")
         plot_fig8_interaction_map(
             data_path=args.dataset,
             model_dir=args.models,
             save_dir=args.output_dir,
-            detailed_orientations=True,
             include_titles=include_titles,
             basename='Fig8_System_Zone_Interaction_Map',
             formats=args.formats
         )
 
     if run_all or 'fig9' in figs:
-        print("\n[Generating Fig 9] SHAP summary beeswarm plots across all 4 targets...")
+        print("\n[Generating Fig 9] Fault-only SHAP beeswarm + global importance bar plots...")
         plot_fig9_shap_beeswarm(
             data_path=args.dataset,
             model_dir=args.models,
             save_dir=args.output_dir,
             max_display=args.shap_max_display,
-            faults_only=args.shap_faults_only,
+            faults_only=not args.shap_include_context,
             include_titles=include_titles,
             basename='Fig9_SHAP_Beeswarm_Summary',
             formats=args.formats,

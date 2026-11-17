@@ -130,23 +130,23 @@ def mode_of_operation(
             avg_temp = sum(zone_temperatures) / len(zone_temperatures)
 
             if current_mode == 2:
-                # Mode 2 (Warm-Up) Latch: Remain active until heating setpoint satisfied
-                if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.2):
-                    mode = 2
-                else:
-                    mode = 0  # Targets satisfied, coast until occupancy
+                # Mode 2 (Warm-Up) Latch: Remain latched in pre-occupancy warm-up
+                # until occupancy starts so target_hsp stays at occ_hsp (21°C)
+                # instead of dropping back to unocc_hsp (18°C) and short-cycling.
+                mode = 2
             elif current_mode == 3:
-                # Mode 3 (Cool-Down) Latch: Remain active until cooling setpoint satisfied
-                if avg_temp > occ_csp or max_temp > (occ_csp + 0.2):
+                # Mode 3 (Cool-Down) Latch: Remain active until cooling setpoint is
+                # satisfied with hysteresis (max_temp <= occ_csp - 0.5°C and avg_temp <= occ_csp - 0.5°C).
+                if avg_temp > (occ_csp - 0.5) or max_temp > (occ_csp - 0.5):
                     mode = 3
                 else:
-                    mode = 0  # Targets satisfied, coast until occupancy
+                    mode = 0  # Targets satisfied with hysteresis, coast until occupancy
             else:
                 # Initial entry triggers
                 if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.5):
-                    mode = 2  # Warm-Up (Heating required)
+                    mode = 2  # Warm-Up (Heating required via zone radiant panels)
                 elif avg_temp > occ_csp or max_temp > (occ_csp + 0.5):
-                    mode = 3  # Cool-Down (Cooling required)
+                    mode = 3  # Cool-Down (Pre-occupancy AHU cooling required)
                 else:
                     # Within comfort deadband, coast until occupancy starts
                     mode = 0
@@ -226,29 +226,31 @@ def get_mode_setpoints_and_schedules(
     else:
         clg_available = 1.0
 
+    sync_sat_sp = sat_sp if sat_sp is not None else 18.0
+
     if ahu_mode == 1:  # Occupied Mode
         ahu_sch = 1.0
         htg_sch = htg_available
         clg_sch = clg_available
         target_hsp = occ_hsp
         target_csp = occ_csp
-        htg_sat_sp = 10.0
+        htg_sat_sp = sync_sat_sp
 
-    elif ahu_mode == 2:  # Warm-Up Mode (Pre-Occupancy Heating)
-        ahu_sch = 1.0
-        htg_sch = 1.0  # Heating always active during warmup
+    elif ahu_mode == 2:  # Warm-Up Mode (Pre-Occupancy Heating via Zone Radiant Panels)
+        ahu_sch = 0.0  # AHU fan stays OFF; zone radiant baseboards warm up zones to occ_hsp
+        htg_sch = 1.0  # Zone radiant heating active during warmup
         clg_sch = 0.0  # Physically lock cooling coil OFF during warmup
         target_hsp = occ_hsp
         target_csp = unocc_csp
-        htg_sat_sp = occ_hsp  # Central AHU heating coil active for warm-up
+        htg_sat_sp = sync_sat_sp
 
-    elif ahu_mode == 3:  # Cool-Down Mode (Pre-Occupancy Cooling)
+    elif ahu_mode == 3:  # Cool-Down Mode (Pre-Occupancy Cooling via Central AHU)
         ahu_sch = 1.0
         htg_sch = 0.0  # Physically lock heating OFF during cooldown
         clg_sch = clg_available
         target_hsp = unocc_hsp
         target_csp = occ_csp
-        htg_sat_sp = 10.0
+        htg_sat_sp = sync_sat_sp
 
     elif ahu_mode == 4:  # Unoccupied Night Setback Heating Override
         ahu_sch = 0.0  # AHU off; radiant baseboards provide setback heating
@@ -256,15 +258,15 @@ def get_mode_setpoints_and_schedules(
         clg_sch = 0.0
         target_hsp = unocc_hsp + 2.0
         target_csp = unocc_csp
-        htg_sat_sp = 10.0
+        htg_sat_sp = sync_sat_sp
 
     elif ahu_mode == 5:  # Unoccupied Night Setup Cooling Override
-        ahu_sch = 1.0  # AHU fan on to provide night setup cooling
+        ahu_sch = 1.0  # AHU fan on to provide night setup cooling (with economizer if OAT <= RAT)
         htg_sch = 0.0
         clg_sch = clg_available
         target_hsp = unocc_hsp
         target_csp = unocc_csp - 2.0
-        htg_sat_sp = 10.0
+        htg_sat_sp = sync_sat_sp
 
     else:  # Mode 0: Unoccupied
         ahu_sch = 0.0
@@ -272,7 +274,7 @@ def get_mode_setpoints_and_schedules(
         clg_sch = 0.0
         target_hsp = unocc_hsp
         target_csp = unocc_csp
-        htg_sat_sp = 10.0
+        htg_sat_sp = sync_sat_sp
 
     return {
         'ahu_sch': ahu_sch,

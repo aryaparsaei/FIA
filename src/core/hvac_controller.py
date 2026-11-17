@@ -385,8 +385,10 @@ class HVACController:
 
         ############################### Economizer Control ###############################
         if self.baseline_conf.get('economizer', False):
-            # G36 Rule: Outdoor air dampers remain closed during Warm-up, Setup, and Unoccupied modes
-            if ahu_mode != 1:
+            # G36 Rule: Outdoor air dampers remain closed during Unoccupied (0), Warm-up (2), and Setback (4).
+            # During Pre-Occupancy Cool-Down (3) and Night Setup (5), allow free-cooling economizer
+            # when OAT <= RAT (min_oa = 0.0 since occupancy is 0), and close to 100% recirculation when OAT > RAT.
+            if ahu_mode not in (1, 3, 5):
                 control_actions['target_oa'] = 0.0
             else:
                 oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
@@ -396,7 +398,11 @@ class HVACController:
                 rho = self.api.exchange.get_variable_value(state, self.var_handles["system"]["rho"]) # kg/m3
 
                 if rho > 0:
-                    min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s
+                    if ahu_mode == 1:
+                        min_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["min_oa"]) / rho # m3/s
+                    else:
+                        # Unoccupied cooling modes (Cool-Down 3 / Night Setup 5): zero minimum ventilation requirement
+                        min_oa = 0.0
                     max_oa = self.api.exchange.get_internal_variable_value(state, self.var_handles["system"]["max_oa"]) / rho # m3/s
                     htg_lockout = self.baseline_conf.get('htg_lockout', -25.0)
                     target_oa_vol = economizer_flow_2(htg_lockout, oat, rat, mat, temp_sat_sp, sa_flow, min_oa, max_oa, self.last_oa_flow) # m3/s
@@ -574,7 +580,7 @@ class HVACController:
                 zone: {'htg_sp': faulty_mode_actions['target_hsp'], 'clg_sp': faulty_mode_actions['target_csp']}
                 for zone in self.zone_names
             }
-            if faulty_mode != 1 and "leaky_damper" not in self.active_faults and "stuck_damper" not in self.active_faults:
+            if faulty_mode not in (1, 3, 5) and "leaky_damper" not in self.active_faults and "stuck_damper" not in self.active_faults:
                 fault_results["target_oa"] = 0.0
 
         # =========================================================================
