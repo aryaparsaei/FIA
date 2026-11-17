@@ -135,12 +135,10 @@ def mode_of_operation(
                 # instead of dropping back to unocc_hsp (18°C) and short-cycling.
                 mode = 2
             elif current_mode == 3:
-                # Mode 3 (Cool-Down) Latch: Remain active until cooling setpoint is
-                # satisfied with hysteresis (max_temp <= occ_csp - 0.5°C and avg_temp <= occ_csp - 0.5°C).
-                if avg_temp > (occ_csp - 0.5) or max_temp > (occ_csp - 0.5):
-                    mode = 3
-                else:
-                    mode = 0  # Targets satisfied with hysteresis, coast until occupancy
+                # Mode 3 (Cool-Down) Latch: Remain latched in pre-occupancy cool-down
+                # until occupancy starts so target_csp stays at occ_csp (24°C) and the
+                # AHU fan does not turn on and off during the 2-hour pre-occupancy window.
+                mode = 3
             else:
                 # Initial entry triggers
                 if avg_temp < occ_hsp or min_temp < (occ_hsp - 0.5):
@@ -167,8 +165,9 @@ def mode_of_operation(
                     mode = 0  # Setback recovery satisfied
             elif current_mode == 5:
                 # Mode 5 (Night Setup Cooling) Latch:
-                # Remain active until zones cool down to setup target - 2.0 °C deadband
-                if max_zone_temp > (unocc_csp - 2.0):
+                # Remain active until critical zone cools down to occ_csp (24.0 °C = unocc_csp - 3.0 °C)
+                # so building thermal mass is cooled enough to prevent immediate surface-rebound cycling.
+                if max_zone_temp > occ_csp:
                     mode = 5
                 else:
                     mode = 0  # Setup recovery satisfied
@@ -265,7 +264,7 @@ def get_mode_setpoints_and_schedules(
         htg_sch = 0.0
         clg_sch = clg_available
         target_hsp = unocc_hsp
-        target_csp = unocc_csp - 2.0
+        target_csp = occ_csp  # Cool down to occ_csp (24.0°C) before releasing setup mode
         htg_sat_sp = sync_sat_sp
 
     else:  # Mode 0: Unoccupied

@@ -3230,7 +3230,7 @@ HVACTemplate:System:PackagedVAV,
     Electric,                !- Heating Coil Type
     heatingSch,              !- Heating Coil Availability Schedule Name
     SAT_SP_h,                !- Heating Coil Setpoint Schedule Name
-    ,                        !- Heating Coil Design Setpoint {C}
+    18.0,                    !- Heating Coil Design Setpoint {C}
     autosize,                !- Heating Coil Capacity {W}
     0.8,                     !- Gas Heating Coil Efficiency
     ,                        !- Gas Heating Coil Parasitic Electric Load {W}
