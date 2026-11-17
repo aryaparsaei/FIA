@@ -656,7 +656,6 @@ def plot_fig3_g36_verification(
     # PANE (c): Fan State vs. Critical Zone Temperature (Setup Mode Verification)
     # ------------------------------------------------------------------
     ax_c = axes[2]
-    ax_c_fan = ax_c.twinx()
 
     ax_c.plot(sub['timestamp'], sub['max_zone_temp'], color='#C0392B', linewidth=1.7,
               label='Critical (Max) Zone Temp. [°C]', zorder=4)
@@ -681,24 +680,28 @@ def plot_fig3_g36_verification(
             label='Mode 3: Pre-Occupancy Cool-Down Active', zorder=1
         )
 
-    ax_c_fan.step(sub['timestamp'], sub[fan_col], where='post', color='#2C3E50',
-                  linewidth=1.3, alpha=0.85, label='AHU Fan State (0=OFF, 1=ON)')
-    ax_c_fan.fill_between(sub['timestamp'], 0, sub[fan_col], step='post',
-                          color='#D5D8DC', alpha=0.28, zorder=0)
-
     ax_c.set_ylabel("Critical Zone Temp. [°C]", fontsize=12.5, fontweight='bold', color='#922B21')
     ax_c.set_ylim(19.5, 30.2)
     ax_c.tick_params(axis='both', labelsize=11.0)
-    ax_c_fan.set_ylabel("Fan State [0/1]", fontsize=12.5, fontweight='bold', color='#2C3E50')
-    ax_c_fan.set_ylim(-0.08, 1.42)
-    ax_c_fan.set_yticks([0.0, 1.0])
-    ax_c_fan.set_yticklabels(['OFF (0)', 'ON (1)'], fontsize=11.0)
-    ax_c_fan.grid(False)
     ax_c.grid(True)
 
     lines_1, labels_1 = ax_c.get_legend_handles_labels()
-    lines_2, labels_2 = ax_c_fan.get_legend_handles_labels()
-    ax_c.legend(lines_1 + lines_2, labels_1 + labels_2, loc='upper right', ncol=3,
+    if not is_full_year:
+        ax_c_fan = ax_c.twinx()
+        ax_c_fan.step(sub['timestamp'], sub[fan_col], where='post', color='#2C3E50',
+                      linewidth=1.3, alpha=0.85, label='AHU Fan State (0=OFF, 1=ON)')
+        ax_c_fan.fill_between(sub['timestamp'], 0, sub[fan_col], step='post',
+                              color='#D5D8DC', alpha=0.28, zorder=0)
+        ax_c_fan.set_ylabel("Fan State [0/1]", fontsize=12.5, fontweight='bold', color='#2C3E50')
+        ax_c_fan.set_ylim(-0.08, 1.42)
+        ax_c_fan.set_yticks([0.0, 1.0])
+        ax_c_fan.set_yticklabels(['OFF (0)', 'ON (1)'], fontsize=11.0)
+        ax_c_fan.grid(False)
+        lines_2, labels_2 = ax_c_fan.get_legend_handles_labels()
+        lines_1 = lines_1 + lines_2
+        labels_1 = labels_1 + labels_2
+
+    ax_c.legend(lines_1, labels_1, loc='upper right', ncol=3,
                 fontsize=9.8, framealpha=0.94)
 
     ax_c.text(0.012, 0.92, "(c)", transform=ax_c.transAxes, fontsize=13.5, fontweight='bold', va='top',
@@ -738,6 +741,12 @@ def plot_fig3_5_zone_temperatures(
     set_publication_style()
     df = load_simulation_timeseries(csv_path)
     sub, is_full_year = slice_by_window(df, window)
+
+    if is_full_year and 'min_zone_temp' in sub.columns:
+        # Exclude the initial Jan 1 cold-start anchor transient before zones reach normal operating range
+        warm_indices = np.flatnonzero(sub['min_zone_temp'].values >= 17.5)
+        if len(warm_indices) > 0 and warm_indices[0] > 0:
+            sub = sub.iloc[warm_indices[0]:].copy()
 
     fig, ax = plt.subplots(figsize=(15.0, 5.8), dpi=300)
 
@@ -1120,12 +1129,59 @@ def plot_fig6_conformal_parity(
 # 6. FIG 7 & FIG 7.5: EMPIRICAL COVERAGE (PICP) AND INTERVAL SHARPNESS (MPIW)
 # ----------------------------------------------------------------------
 
+def _build_all_runs_category_strat_df(results, active_targets, categories, confidence_level=0.90, epsilon=1.0):
+    """
+    Evaluates PICP and MPIW for each fault category across ALL holdout test runs
+    (Single + Dual) where at least one fault in that category is active.
+    """
+    from src.ml.surrogate_trainer_adaptive_conformal import (
+        FAULT_CATEGORY_MAP,
+        evaluate_conformal_intervals
+    )
+
+    records = []
+    for target in active_targets:
+        res = results[target]
+        X_test = res['X_test']
+        y_true = res['y_true']
+        y_pred = res['y_pred']
+
+        for cat in categories:
+            cat_cols = [c for c, v in FAULT_CATEGORY_MAP.items() if v == cat and c in X_test.columns]
+            if not cat_cols:
+                continue
+            mask = (X_test[cat_cols].sum(axis=1) > 0).values
+            if not np.any(mask):
+                continue
+
+            for method_key, method_label in [
+                ('magnitude', 'Magnitude_Adaptive'),
+                ('dispersion', 'Dispersion_Adaptive')
+            ]:
+                m_res = res[method_key]
+                metrics = evaluate_conformal_intervals(
+                    y_true[mask], y_pred[mask],
+                    m_res['y_lower'][mask], m_res['y_upper'][mask],
+                    confidence_level, epsilon
+                )
+                records.append({
+                    'Target_Metric': target,
+                    'Method': method_label,
+                    'Fault_Category': cat,
+                    'N': int(np.sum(mask)),
+                    'PICP_%': metrics['PICP_%'],
+                    'MPIW': metrics['MPIW']
+                })
+    return pd.DataFrame(records)
+
+
 def plot_fig7_picp_mpiw_categories(
     data_path=DEFAULT_DATASET_CSV,
     model_dir=DEFAULT_MODEL_DIR,
     save_dir=DEFAULT_FIGURES_DIR,
     confidence_level=0.90,
     include_magnitude_icp=True,
+    include_dual=True,
     include_titles=False,
     basename='Fig7_Category_PICP_MPIW_Comparison',
     formats=('png', 'svg', 'pdf'),
@@ -1140,21 +1196,14 @@ def plot_fig7_picp_mpiw_categories(
     - Labels the two methods as:
         * `Proposed Surrogate (Error-Dispersion Adaptive ICP)`
         * `Reference Method (Magnitude-Proportional ICP)`
+    - When `include_dual=True` (default), each category is evaluated across ALL holdout
+      test runs (Single + Dual) where any fault in that category is active (N=286–972).
+      When `include_dual=False`, only single-fault holdout runs are included.
     - When `include_magnitude_icp=False` (Fig 7.5), plots only the Proposed Surrogate
       (Error-Dispersion Adaptive ICP) as single centered emerald bars.
     """
     set_publication_style()
     conf_pct = int(round(confidence_level * 100))
-    report_csv = os.path.join(model_dir, f"conformal_fault_stratified_report_{conf_pct}pct.csv")
-
-    if cached_eval is not None:
-        _, strat_df, _, active_targets = cached_eval
-    elif os.path.exists(report_csv):
-        strat_df = pd.read_csv(report_csv)
-        active_targets = TARGET_COLS
-    else:
-        _, strat_df, _, active_targets = _evaluate_icp_on_holdout(data_path, model_dir, confidence_level)
-
     categories = [
         'Mixing Box', 'Cooling Coil', 'Heating Coil', 'State of Operation',
         'SAT Reset', 'Mode of Operation', 'VAV Damper', 'Radiant Panel'
@@ -1163,6 +1212,23 @@ def plot_fig7_picp_mpiw_categories(
         'Mixing\nBox', 'Cooling\nCoil', 'Heating\nCoil', 'Economizer\nState',
         'SAT\nReset', 'Operating\nMode', 'Zone VAV\nDamper', 'Zone Radiant\nPanel'
     ]
+
+    if include_dual:
+        if cached_eval is None:
+            cached_eval = _evaluate_icp_on_holdout(data_path, model_dir, confidence_level)
+        results, _, _, active_targets = cached_eval
+        strat_df = _build_all_runs_category_strat_df(
+            results, active_targets, categories, confidence_level=confidence_level
+        )
+    else:
+        report_csv = os.path.join(model_dir, f"conformal_fault_stratified_report_{conf_pct}pct.csv")
+        if cached_eval is not None:
+            _, strat_df, _, active_targets = cached_eval
+        elif os.path.exists(report_csv):
+            strat_df = pd.read_csv(report_csv)
+            active_targets = TARGET_COLS
+        else:
+            _, strat_df, _, active_targets = _evaluate_icp_on_holdout(data_path, model_dir, confidence_level)
 
     fig, axes = plt.subplots(4, 2, figsize=(16.5, 14.5), dpi=300, sharex='col')
     x = np.arange(len(categories))
@@ -1901,6 +1967,8 @@ def parse_args():
                         help="Nominal conformal prediction confidence level (default: 0.90).")
     parser.add_argument("--fig7-dispersion-only", action="store_true",
                         help="If set, Fig 7 omits the Magnitude-Proportional ICP reference bars and shows only Error-Dispersion ICP.")
+    parser.add_argument("--fig7-single-only", action="store_true",
+                        help="If set, Fig 7 and Fig 7.5 stratify each category using only single-fault holdout runs instead of all active runs (Single + Dual).")
     parser.add_argument("--shap-split-orientations", action="store_true",
                         help="If set, Fig 9 displays the 16 canonical zone orientations separately instead of the 18 fault types.")
     parser.add_argument("--with-titles", action="store_true",
@@ -2044,6 +2112,7 @@ def main():
             save_dir=args.output_dir,
             confidence_level=args.confidence,
             include_magnitude_icp=not args.fig7_dispersion_only,
+            include_dual=not args.fig7_single_only,
             include_titles=include_titles,
             basename='Fig7_Category_PICP_MPIW_Comparison',
             formats=args.formats,
@@ -2058,6 +2127,7 @@ def main():
             save_dir=args.output_dir,
             confidence_level=args.confidence,
             include_magnitude_icp=False,
+            include_dual=not args.fig7_single_only,
             include_titles=include_titles,
             basename='Fig7_5_Category_PICP_MPIW_DispersionOnly',
             formats=args.formats,

@@ -316,3 +316,29 @@ Run an isolated annual EnergyPlus simulation (baseline fault-free, central syste
 ```powershell
 .venv\Scripts\python.exe -m pytest tests/ -v
 ```
+
+### Workflow 8: Post-Analysis & Publication Visualization Suite (`src/analysis/post_analysis.py`)
+Generates publication-ready figures (`PNG`, `SVG`, `PDF` in `visualizations/paper_figures/`) organized into two groups:
+
+1. **Single-Simulation Operational Visuals** (from `output/baseline_default/eplusout.csv` or `--run-baseline`):
+   - **Fig 3 (`fig3`)**: 3-pane synchronized operational verification of ASHRAE Guideline 36 sequences — *(a)* system temperatures (`OAT`, `RAT`, `MAT`, `SAT`, `SAT SP` via Cooling Coil Setpoint) with unoccupied shading, *(b)* economizer outdoor/return/exhaust air flow fractions (`OAF`, `RAF`, `EAF`), and *(c)* critical (max) zone temperature vs. `27.0°C` Night Setup trigger / `24.0°C` release (plus `AHU Fan State` in weekly view; omitted in annual view for clarity). Generates both a selected weekly window (`--window`, default `05-31:06-07`) and an annual overview (`Fig3_G36_Operational_Verification_Annual`).
+   - **Fig 3.5 (`fig3.5`)**: Annual 9-zone air temperatures vs. occupied/unoccupied heating and cooling setpoints (excluding the initial Jan 1 cold-start transient, with occupied hours in vivid solid colors and unoccupied hours in lighter pastel shades).
+   - **Supplementary (`supp`)**: Single-fault vs. fault-free baseline timeseries comparison (`--supp-fault-csv` or `--run-supp-fault <fault> --supp-severity <val>`).
+
+2. **Dataset & Surrogate Prediction Visuals** (from `data/multi_archetype_outputs_final.csv` and `models/20261013_combined_srgts/`):
+   - **Fig 4 (`fig4`)**: Heatmap summary of single-fault impacts across all 4 target metrics (`--severity-filter high|all`).
+   - **Fig 6 (`fig6`)**: 1:1 parity plots with calibrated 90% Error-Dispersion Adaptive ICP intervals (`--confidence 0.90`).
+   - **Fig 7 (`fig7`) & Fig 7.5 (`fig7.5`)**: Empirical coverage (`PICP`) and interval sharpness (`MPIW`) across all 8 fault categories evaluated over all active holdout runs (`Single + Dual`; use `--fig7-single-only` for single-fault runs only). `Fig 7` compares the Proposed Surrogate (`Error-Dispersion Adaptive ICP`) against the Reference Method (`Magnitude-Proportional ICP`); `Fig 7.5` shows the Proposed Surrogate only.
+   - **Fig 8 (`fig8`) & Fig 8.5 (`fig8.5`)**: Counterfactual Tier 3 (system–system) and Tier 5 (system–zone) interaction maps (full $14\times 14$ / $14\times 4$ matrix in `Fig 8`; simplified $6\times 6$ / $6\times 4$ category map in `Fig 8.5`).
+   - **Fig 9 (`fig9`)**: Complete 18-fault SHAP beeswarm and global importance summary (`--shap-split-orientations` to expand canonical zone orientations).
+
+```powershell
+# Generate the full publication figure suite (journal mode: no suptitles)
+.venv\Scripts\python.exe src/analysis/post_analysis.py
+
+# Generate specific figures with custom windows or options
+.venv\Scripts\python.exe src/analysis/post_analysis.py --figures fig3 fig3.5 --window 05-31:06-07
+.venv\Scripts\python.exe src/analysis/post_analysis.py --figures fig7 fig7.5 --confidence 0.90
+.venv\Scripts\python.exe src/analysis/post_analysis.py --figures fig4 --severity-filter all
+.venv\Scripts\python.exe src/analysis/post_analysis.py --figures supp --run-supp-fault clg_valve_stuck_open --supp-severity 1.0
+```
