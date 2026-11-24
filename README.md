@@ -251,10 +251,10 @@ To prevent data leakage between point-model training and uncertainty calibration
 ### 3. Production In-Domain Holdout Test Performance ($N_{\text{test}} = 2,358$, Nominal $90\%$ Confidence)
 | Target Metric | Base Point $R^2$ | Base MAE [%] | Base RMSE [%] | Dispersion $\text{PICP}_{90}$ [%] | Coverage Deficit [%] | Mean Width ($\text{MPIW}_{90}$) [%] |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`pct_delta_cooling`** | **0.9902** | 6.75% | 23.49% | **90.20%** | +0.20% | 20.80% |
-| **`pct_delta_heating`** | **0.9681** | 3.98% | 12.16% | **89.27%** | -0.73% | 11.68% |
-| **`pct_delta_fan`** | **0.9759** | 2.09% | 3.92% | **89.91%** | -0.09% | 7.67% |
-| **`pct_delta_unmet_hours`**| **0.9005** | 97.15% | 230.03% | **90.50%** | +0.50% | 321.51% |
+| **`pct_delta_cooling`** | **0.9930** | 5.92% | 20.64% | **89.31%** | -0.69% | 18.61% |
+| **`pct_delta_heating`** | **0.9794** | 3.39% | 10.05% | **89.78%** | -0.22% | 10.57% |
+| **`pct_delta_fan`** | **0.9764** | 2.09% | 3.92% | **89.78%** | -0.22% | 7.73% |
+| **`pct_delta_unmet_hours`**| **0.9415** | 86.80% | 183.21% | **90.50%** | +0.50% | 298.30% |
 
 ---
 

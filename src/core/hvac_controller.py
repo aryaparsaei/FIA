@@ -489,14 +489,23 @@ class HVACController:
                     htg_limit_temp, oat, rat, mat, sat_sp_clg, actual_sa_flow, min_oa, max_oa, self.last_oa_flow
                 ) * rho
 
+            # Re-enforce physical OA damper hardware faults over economizer software commands
+            if "leaky_damper" in self.active_faults:
+                severity = self.active_faults["leaky_damper"]
+                fault_results["target_oa"] = leaky_damper_fault(fault_results.get("target_oa", 0.0), sa_mass_flow, severity)
+            if "stuck_damper" in self.active_faults:
+                severity = self.active_faults["stuck_damper"]
+                fault_results["target_oa"] = stuck_damper_fault(sa_mass_flow, severity)
+
         # =========================================================================
         # 4. SAT Reset Faults (Manual / Fixed)
         # =========================================================================
         if "manual_sat_reset" in self.active_faults:
             current_month = self.api.exchange.month(state)
             sat_sp = manual_sat_reset_fault(current_month)
-            fault_results["sat_sp"]["clg_sp"] = sat_sp
-            if current_mode == 2:
+            if "clg_valve_stuck_open" not in self.active_faults and "clg_valve_stuck_closed" not in self.active_faults:
+                fault_results["sat_sp"]["clg_sp"] = sat_sp
+            if current_mode == 2 and "htg_valve_stuck_open" not in self.active_faults and "htg_valve_stuck_closed" not in self.active_faults:
                 fault_results["sat_sp"]["htg_sp"] = self.occ_hsp
             if current_mode == 1 and "clg_valve_stuck_open" not in self.active_faults and "clg_valve_stuck_closed" not in self.active_faults:
                 oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
@@ -506,8 +515,9 @@ class HVACController:
         if "fixed_sat" in self.active_faults:
             severity = self.active_faults["fixed_sat"]
             sat_sp = fixed_sat_sp_fault(severity)
-            fault_results["sat_sp"]["clg_sp"] = sat_sp
-            if current_mode == 2:
+            if "clg_valve_stuck_open" not in self.active_faults and "clg_valve_stuck_closed" not in self.active_faults:
+                fault_results["sat_sp"]["clg_sp"] = sat_sp
+            if current_mode == 2 and "htg_valve_stuck_open" not in self.active_faults and "htg_valve_stuck_closed" not in self.active_faults:
                 fault_results["sat_sp"]["htg_sp"] = self.occ_hsp
             if current_mode == 1 and "clg_valve_stuck_open" not in self.active_faults and "clg_valve_stuck_closed" not in self.active_faults:
                 oat = self.api.exchange.get_variable_value(state, self.var_handles["system"]["oat"])
@@ -574,8 +584,14 @@ class HVACController:
             )
             self.current_clg_available = faulty_mode_actions.get('clg_available', 1.0)
             fault_results["ahu_sch"] = faulty_mode_actions["ahu_sch"]
+            if "always_on" in self.active_faults:
+                fault_results["ahu_sch"] = 1.0
             fault_results["htg_sch"] = faulty_mode_actions["htg_sch"]
             fault_results["clg_sch"] = faulty_mode_actions["clg_sch"]
+            if "clg_valve_stuck_open" in self.active_faults and fault_results.get("ahu_sch", 0.0) == 1.0:
+                fault_results["clg_sch"] = 1.0
+            if "htg_valve_stuck_open" in self.active_faults and fault_results.get("ahu_sch", 0.0) == 1.0:
+                fault_results["htg_sch"] = 1.0
             fault_results["zone_setpoints"] = {
                 zone: {'htg_sp': faulty_mode_actions['target_hsp'], 'clg_sp': faulty_mode_actions['target_csp']}
                 for zone in self.zone_names
