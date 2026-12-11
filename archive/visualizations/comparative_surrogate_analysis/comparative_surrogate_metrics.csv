@@ -1,5 +1,0 @@
-Target Metric,Label,Detr_R2,Prob_Median_R2,Detr_MAE,Prob_Median_MAE,Detr_RMSE,Prob_Median_RMSE,Detr_CV_RMSE_%,Prob_CV_RMSE_%,Detr_NMBE_%,PICP_80%,Deficit_80%,MPIW_80,RMPIW_80%,PICP_90%,MPIW_90,Uncertainty_Error_Concordance_Rho
-pct_delta_cooling,Cooling Energy Change [%],0.9914,0.8424,5.082,23.345,22.499,96.286,25.44,108.87,-1.14,84.54,4.54,76.037,451.02,98.24,143.246,0.4166
-pct_delta_heating,Heating Energy Change [%],0.9971,0.9182,1.811,6.842,3.572,18.833,10.46,55.16,-0.85,84.02,4.02,26.763,281.55,94.29,50.44,0.5602
-pct_delta_fan,Fan Energy Use Change [%],0.9911,0.9049,1.28,2.743,2.578,8.437,18.15,59.39,0.19,80.6,0.6,9.972,193.9,94.92,21.043,0.4252
-pct_delta_unmet_hours,Unmet Occupied Hours Change [%],0.9837,0.8427,26.456,75.052,74.018,229.909,28.33,87.99,-2.39,81.22,1.22,247.586,1214.86,92.43,482.716,0.5416

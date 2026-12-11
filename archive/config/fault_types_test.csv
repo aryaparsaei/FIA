@@ -1,4 +1,0 @@
-fault_id,category,fault_name,is_continuous
-1,mixing_box,leaky_damper,True
-2,mixing_box,stuck_damper,True
-3,cooling_coil,clg_valve_stuck_open,False
