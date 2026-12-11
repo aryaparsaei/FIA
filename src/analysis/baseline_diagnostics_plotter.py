@@ -240,7 +240,7 @@ def plot_ahu_temperatures(df: pd.DataFrame, output_file: str, title_suffix: str 
     print(f"[SUCCESS] AHU temperatures figure saved: {output_file}")
 
 
-def generate_all_diagnostic_plots(sim_output_dir: str, output_dir: str = "visualizations/single_baseline_diagnostics", title_suffix: str = ""):
+def generate_all_diagnostic_plots(sim_output_dir: str, output_dir: str = "output/figures/single_baseline_diagnostics", title_suffix: str = ""):
     """Generates all 3 diagnostic figures for a given simulation output directory."""
     csv_path = os.path.join(sim_output_dir, 'eplusout.csv') if os.path.isdir(sim_output_dir) else sim_output_dir
     if not os.path.exists(csv_path):
@@ -265,8 +265,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate Single Baseline Diagnostic Plots for HVAC Simulation")
     parser.add_argument("-i", "--input-dir", type=str, default="output/diag_updated_g36",
                         help="Path to simulation output directory containing eplusout.csv (default: output/diag_updated_g36)")
-    parser.add_argument("-o", "--output-dir", type=str, default="visualizations/single_baseline_diagnostics",
-                        help="Target directory for PNG figures (default: visualizations/single_baseline_diagnostics)")
+    parser.add_argument("-o", "--output-dir", type=str, default="output/figures/single_baseline_diagnostics",
+                        help="Target directory for PNG figures (default: output/figures/single_baseline_diagnostics)")
     parser.add_argument("-t", "--title-suffix", type=str, default="Ottawa Sized Baseline (G36 Optimized)",
                         help="Optional title suffix for figures")
 

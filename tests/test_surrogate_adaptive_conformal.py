@@ -108,7 +108,7 @@ def test_conformal_marginal_coverage_synthetic_guarantee():
 
 def test_three_way_partition_shapes_and_disjointness():
     """Verifies that 3-way partition produces mutually exclusive and collectively exhaustive splits."""
-    csv_path = 'data/multi_archetype_outputs_final.csv'
+    csv_path = 'output_sim_data/multi_archetype_outputs_final.csv'
     (
         X_train, Y_train, Meta_train,
         X_cal, Y_cal, Meta_cal,

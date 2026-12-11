@@ -81,11 +81,11 @@ if PROJECT_ROOT not in sys.path:
 # DEFAULT PATHS & CONSTANTS
 # ----------------------------------------------------------------------
 DEFAULT_BASELINE_CSV = os.path.join('output', 'baseline_default', 'eplusout.csv')
-DEFAULT_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
-DEFAULT_EPW_PATH = os.path.join('models', 'building', 'CAN_ON_Ottawa.716280_CWEC.epw')
-DEFAULT_DATASET_CSV = os.path.join('data', 'multi_archetype_outputs_final.csv')
-DEFAULT_MODEL_DIR = os.path.join('models', '20261013_combined_srgts')
-DEFAULT_FIGURES_DIR = os.path.join('visualizations', 'paper_figures')
+DEFAULT_IDF_PATH = os.path.join('inputs', '9_zones_API_fixed_V26-1.idf')
+DEFAULT_EPW_PATH = os.path.join('inputs', 'climates', 'CAN_ON_Ottawa.716280_CWEC.epw')
+DEFAULT_DATASET_CSV = os.path.join('output_sim_data', 'multi_archetype_outputs_final.csv')
+DEFAULT_MODEL_DIR = os.path.join('output_surrogates')
+DEFAULT_FIGURES_DIR = os.path.join('output', 'figures', 'paper')
 
 ZONES_9 = [
     'NORTHWEST', 'NORTH', 'NORTHEAST',
@@ -1538,8 +1538,8 @@ def plot_fig8_5_category_interaction_map(
     zg_labels = ['Stuck VAV\nDamper', 'Leaky VAV\nDamper', 'Stuck-Open\nRadiant', 'Stuck-Closed\nRadiant']
 
     fig, axes = plt.subplots(
-        2, 4, figsize=(20.5, 11.4), dpi=300,
-        gridspec_kw={'height_ratios': [1.05, 1.0], 'hspace': 0.34, 'wspace': 0.14}
+        2, 4, figsize=(21.8, 12.4), dpi=300,
+        gridspec_kw={'height_ratios': [1.05, 1.0], 'hspace': 0.20, 'wspace': 0.17}
     )
     cmap = sns.diverging_palette(240, 15, s=85, l=50, as_cmap=True)
     cmap.set_bad(color='#EAECEE')
@@ -1576,22 +1576,26 @@ def plot_fig8_5_category_interaction_map(
                             color=tc, fontsize=11.8, fontweight='bold')
 
         ax.set_xticks(np.arange(len(sys_cat_names)))
-        ax.set_xticklabels(sys_cat_names, fontsize=12.5, fontweight='bold', rotation=28, ha='right')
+        ax.set_xticklabels(sys_cat_names, fontsize=15.0, fontweight='bold',
+                           rotation=40, ha='right', rotation_mode='anchor')
         ax.set_yticks(np.arange(len(sys_cat_names)))
-        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=13.0, fontweight='bold')
+        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=15.5, fontweight='bold')
         ax.grid(False)
 
-        short_lbl = TARGET_LABELS[target].replace(' Change [%]', '').replace('Unmet Occupied Hours', 'Unmet Hours')
+        short_lbl = (TARGET_LABELS[target]
+                     .replace(' Energy Change [%]', '')
+                     .replace(' Electricity Change [%]', '')
+                     .replace('Unmet Occupied Hours Change [%]', 'Unmet Hours'))
         ax.set_xlabel(f"{PANEL_TAGS[idx]} System Pairs: {short_lbl} $\\Delta Y$ [%]",
-                      fontsize=13.0, fontweight='bold', labelpad=10)
-        cbar3 = fig.colorbar(im3, ax=ax, orientation='horizontal', pad=0.38, fraction=0.052)
+                      fontsize=15.6, fontweight='bold', labelpad=7)
+        cbar3 = fig.colorbar(im3, ax=ax, orientation='horizontal', pad=0.435, fraction=0.054)
         symlog_ticks = [t for t in [-100, -10, 0, 10, 100] if -vmax3 * 1.25 <= t <= vmax3 * 1.25]
         cbar3.set_ticks(symlog_ticks)
         cbar3.set_ticklabels([
             '$-10^2$' if t == -100 else ('$-10^1$' if t == -10 else ('$0$' if t == 0 else ('$10^1$' if t == 10 else '$10^2$')))
             for t in symlog_ticks
         ])
-        cbar3.ax.tick_params(labelsize=11.5)
+        cbar3.ax.tick_params(labelsize=14.2)
 
     # --- BOTTOM ROW (e)–(h): 6 System Categories x 4 Zone Fault Types (Tier 5) ---
     for idx, target in enumerate(TARGET_COLS):
@@ -1623,17 +1627,21 @@ def plot_fig8_5_category_interaction_map(
                             color=tc, fontsize=12.5, fontweight='bold')
 
         ax.set_xticks(np.arange(len(zg_labels)))
-        ax.set_xticklabels(zg_labels, fontsize=12.5, fontweight='bold', rotation=22, ha='right')
+        ax.set_xticklabels(zg_labels, fontsize=15.0, fontweight='bold',
+                           rotation=38, ha='right', rotation_mode='anchor')
         ax.set_yticks(np.arange(len(sys_cat_names)))
-        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=13.0, fontweight='bold')
+        ax.set_yticklabels(sys_cat_names if idx == 0 else [], fontsize=15.5, fontweight='bold')
         ax.grid(False)
 
-        short_lbl = TARGET_LABELS[target].replace(' Change [%]', '').replace('Unmet Occupied Hours', 'Unmet Hours')
+        short_lbl = (TARGET_LABELS[target]
+                     .replace(' Energy Change [%]', '')
+                     .replace(' Electricity Change [%]', '')
+                     .replace('Unmet Occupied Hours Change [%]', 'Unmet Hours'))
         ax.set_xlabel(f"{PANEL_TAGS[idx + 4]} System–Zone: {short_lbl} $\\Delta Y$ [%]",
-                      fontsize=13.0, fontweight='bold', labelpad=10)
-        cbar5 = fig.colorbar(im5, ax=ax, orientation='horizontal', pad=0.38, fraction=0.052)
-        cbar5.ax.tick_params(labelsize=11.2)
-        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=11.8, fontweight='bold')
+                      fontsize=15.6, fontweight='bold', labelpad=7)
+        cbar5 = fig.colorbar(im5, ax=ax, orientation='horizontal', pad=0.425, fraction=0.054)
+        cbar5.ax.tick_params(labelsize=14.2)
+        cbar5.set_label("Masking (<0) vs. Compounding (>0) [%]", fontsize=15.0, fontweight='bold', labelpad=6)
 
     if include_titles:
         fig.suptitle("Subsystem Category Interaction Index Maps: System–System (a–d) and System–Zone (e–h)",
@@ -1676,7 +1684,7 @@ def plot_fig9_shap_beeswarm(
     X_test_raw = results[active_targets[0]]['X_test'].copy()
     raw_cols = list(X_test_raw.columns)
 
-    fig, axes = plt.subplots(2, 2, figsize=(18.5, 14.8), dpi=300)
+    fig, axes = plt.subplots(2, 2, figsize=(16.6, 14.8), dpi=300)
 
     for idx, (ax, target) in enumerate(zip(axes.flat, active_targets)):
         model = results[target]['base_model']
@@ -1733,25 +1741,25 @@ def plot_fig9_shap_beeswarm(
         )
         ax_top.set_xlim(0, max(bar_vals) * 1.22 if max(bar_vals) > 0 else 1.0)
         ax_top.set_xlabel("Global Feature Importance (Mean |SHAP| [%])",
-                          fontsize=13.0, fontweight='bold', color='#566573', labelpad=8)
-        ax_top.tick_params(axis='x', labelsize=11.8, colors='#566573')
+                          fontsize=16.0, fontweight='bold', color='#566573', labelpad=9)
+        ax_top.tick_params(axis='x', labelsize=14.6, colors='#566573')
         ax_top.grid(False)
 
-        short_lbl = TARGET_LABELS[target]
-        ax.set_xlabel(f"{PANEL_TAGS[idx]} Directional SHAP Value (Impact on {short_lbl})",
-                      fontsize=13.2, fontweight='bold', labelpad=8)
-        ax.tick_params(axis='y', labelsize=12.4)
-        ax.tick_params(axis='x', labelsize=11.8)
+        short_lbl = TARGET_LABELS[target].replace('Unmet Occupied Hours', 'Unmet Hours')
+        ax.set_xlabel(f"{PANEL_TAGS[idx]} SHAP Value ({short_lbl})",
+                      fontsize=15.8, fontweight='bold', labelpad=10)
+        ax.tick_params(axis='y', labelsize=15.4)
+        ax.tick_params(axis='x', labelsize=14.4)
         if include_titles:
-            ax.set_title(short_lbl, fontsize=13.5, fontweight='bold')
+            ax.set_title(short_lbl, fontsize=16.0, fontweight='bold')
 
     # Enlarge SHAP colorbar labels ("Feature value", "High", "Low")
     for extra_ax in fig.axes:
         if extra_ax not in axes.flat and extra_ax.get_ylabel() == 'Feature value':
-            extra_ax.set_ylabel('Feature value', fontsize=12.5, fontweight='bold')
-            extra_ax.tick_params(labelsize=11.8)
+            extra_ax.set_ylabel('Feature value', fontsize=15.2, fontweight='bold')
+            extra_ax.tick_params(labelsize=14.0)
 
-    plt.tight_layout(pad=1.5, w_pad=2.4, h_pad=2.2)
+    plt.tight_layout(pad=1.2, w_pad=2.0, h_pad=2.2)
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
     return saved
@@ -1950,6 +1958,143 @@ def plot_supp_single_fault_comparison(
     saved = save_publication_figure(fig, save_dir, basename, formats=formats)
     plt.close(fig)
     return saved
+
+
+def plot_sample_fault_impact(
+    surrogate_inputs,
+    model_dir=DEFAULT_MODEL_DIR,
+    save_dir=DEFAULT_FIGURES_DIR,
+    basename='Fig12_Illustrative_Impacts_Only',
+    formats=('png', 'svg'),
+    energy_xlim=(-26, 75),
+    comfort_xlim=(-60, 700),
+    figsize=(7.8, 10.8),
+    title='Predicted Annual Impacts &\n90% Conformal Intervals'
+):
+    """
+    Runs the trained XGBoost surrogates and Error-Dispersion Adaptive ICP models
+    for a given dictionary of surrogate inputs (unspecified fault flags default to 0.0)
+    and plots the resulting point estimates and 90% prediction intervals.
+    """
+    import json
+    import joblib
+    from matplotlib.gridspec import GridSpec
+    from matplotlib.lines import Line2D
+
+    set_publication_style()
+    plt.rcParams['svg.fonttype'] = 'none'
+    plt.rcParams['mathtext.fontset'] = 'dejavusans'
+    plt.rcParams['mathtext.default'] = 'bf'
+
+    target_specs = [
+        ('pct_delta_cooling', 'Cooling Energy\n(%$\\Delta E_{\\mathrm{clg}}$)', '#c53030'),
+        ('pct_delta_heating', 'Heating Energy\n(%$\\Delta E_{\\mathrm{htg}}$)', '#4a5568'),
+        ('pct_delta_fan', 'Fan Electricity\n(%$\\Delta E_{\\mathrm{fan}}$)', '#2b6cb0'),
+        ('pct_delta_unmet_hours', 'Occupied Unmet\nHours (%$\\Delta U_{\\mathrm{occ}}$)', '#dd6b20'),
+    ]
+
+    preds = {}
+    for tkey, tlabel, tcol in target_specs:
+        meta_path = os.path.join(model_dir, f'conformal_metadata_{tkey}.json')
+        base_path = os.path.join(model_dir, f'base_model_{tkey}.joblib')
+        disp_path = os.path.join(model_dir, f'dispersion_model_{tkey}.joblib')
+        with open(meta_path, 'r', encoding='utf-8') as f:
+            meta = json.load(f)
+        feats = meta['feature_names']
+        row = {fn: float(surrogate_inputs.get(fn, 0.0)) for fn in feats}
+        X = pd.DataFrame([row])[feats]
+
+        base_m = joblib.load(base_path)
+        disp_m = joblib.load(disp_path)
+        y_hat = float(base_m.predict(X)[0])
+        sigma = float(disp_m.predict(X)[0])
+        eps = float(meta.get('epsilon', 1.0))
+        q90 = float(meta['q_hat_dispersion_90'])
+        half_w = q90 * max(sigma, eps)
+        preds[tkey] = {
+            'label': tlabel,
+            'color': tcol,
+            'point': y_hat,
+            'low': y_hat - half_w,
+            'high': y_hat + half_w,
+            'half_width': half_w,
+        }
+
+    fig = plt.figure(figsize=figsize, dpi=300)
+    gs = GridSpec(2, 1, height_ratios=[2.15, 1.0], hspace=0.42,
+                  left=0.30, right=0.97, top=0.90, bottom=0.10)
+
+    # --- TOP PANEL: Energy Impacts ---
+    ax_e = fig.add_subplot(gs[0, 0])
+    if title:
+        ax_e.set_title(title, fontsize=20.5, fontweight='bold', loc='left', pad=14, color='#1a202c')
+
+    e_keys = ['pct_delta_fan', 'pct_delta_heating', 'pct_delta_cooling']
+    y_pos = np.arange(len(e_keys))
+    ax_e.axvline(0, color='#4a5568', linestyle='--', linewidth=1.6, zorder=1)
+    ax_e.axvspan(energy_xlim[0], 0, color='#edf2f7', alpha=0.45, zorder=0)
+
+    for i, k in enumerate(e_keys):
+        r = preds[k]
+        ax_e.plot([r['low'], r['high']], [i, i], color=r['color'], lw=6.5, solid_capstyle='round', alpha=0.85, zorder=3)
+        ax_e.plot([r['low'], r['low']], [i - 0.13, i + 0.13], color=r['color'], lw=2.8, zorder=3)
+        ax_e.plot([r['high'], r['high']], [i - 0.13, i + 0.13], color=r['color'], lw=2.8, zorder=3)
+        ax_e.scatter(r['point'], i, color='white', edgecolor=r['color'], s=125, linewidth=3.0, zorder=4)
+        txt = f"{r['point']:+.1f}% [{r['low']:+.1f}%, {r['high']:+.1f}%]"
+        if r['high'] > 0.65 * energy_xlim[1]:
+            ax_e.text(r['point'], i - 0.25, txt, va='top', ha='center', fontsize=15.8, fontweight='bold', color=r['color'],
+                      bbox=dict(facecolor='white', edgecolor='none', pad=1.5, alpha=0.90), zorder=5)
+        else:
+            x_txt = max(r['high'] + 3.0, 3.0)
+            ax_e.text(x_txt, i, txt, va='center', ha='left', fontsize=15.8, fontweight='bold', color=r['color'],
+                      bbox=dict(facecolor='white', edgecolor='none', pad=1.5, alpha=0.90), zorder=5)
+
+    legend_handles = [
+        Line2D([0], [0], marker='o', color='w', markerfacecolor='white', markeredgecolor='#2d3748',
+               markeredgewidth=2.8, markersize=10.0, label='Point Prediction'),
+        Line2D([0], [0], color='#2d3748', lw=5.5, alpha=0.85, label='90% Conformal PI'),
+    ]
+    ax_e.legend(handles=legend_handles, loc='lower right', frameon=True, facecolor='white',
+                edgecolor='#cbd5e0', fontsize=14.8)
+
+    ax_e.set_yticks(y_pos)
+    ax_e.set_yticklabels([preds[k]['label'] for k in e_keys], fontsize=17.2, fontweight='bold')
+    ax_e.set_xlim(*energy_xlim)
+    ax_e.set_ylim(-0.62, 2.55)
+    ax_e.set_xlabel('Annual Energy Change vs. G36 Baseline [%]', fontsize=17.5, fontweight='bold', labelpad=8)
+    ax_e.grid(axis='x', linestyle=':', alpha=0.55)
+    ax_e.spines['top'].set_visible(False)
+    ax_e.spines['right'].set_visible(False)
+    ax_e.tick_params(axis='x', labelsize=15.8)
+
+    # --- BOTTOM PANEL: Comfort Impact ---
+    ax_u = fig.add_subplot(gs[1, 0])
+    ru = preds['pct_delta_unmet_hours']
+    ax_u.axvline(0, color='#4a5568', linestyle='--', linewidth=1.6, zorder=1)
+    ax_u.axvspan(comfort_xlim[0], 0, color='#edf2f7', alpha=0.45, zorder=0)
+    ax_u.plot([ru['low'], ru['high']], [0, 0], color=ru['color'], lw=6.5, solid_capstyle='round', alpha=0.85, zorder=3)
+    ax_u.plot([ru['low'], ru['low']], [-0.14, 0.14], color=ru['color'], lw=2.8, zorder=3)
+    ax_u.plot([ru['high'], ru['high']], [-0.14, 0.14], color=ru['color'], lw=2.8, zorder=3)
+    ax_u.scatter(ru['point'], 0, color='white', edgecolor=ru['color'], s=128, linewidth=3.0, zorder=4)
+    ax_u.text(max(ru['point'], 0.38 * comfort_xlim[1]), 0.25,
+              f"{ru['point']:+.1f}% [90% PI: {ru['low']:+.1f}% to {ru['high']:+.1f}%]",
+              va='bottom', ha='center', fontsize=15.8, fontweight='bold', color='#9c4221',
+              bbox=dict(facecolor='white', edgecolor='none', pad=1.5, alpha=0.90), zorder=5)
+
+    ax_u.set_yticks([0])
+    ax_u.set_yticklabels([ru['label']], fontsize=17.2, fontweight='bold')
+    ax_u.set_xlim(*comfort_xlim)
+    ax_u.set_xticks([0, 150, 300, 450, 600])
+    ax_u.set_ylim(-0.55, 0.72)
+    ax_u.set_xlabel('Annual Occupied Unmet Hours Change\nvs. G36 Baseline [%]', fontsize=17.5, fontweight='bold', labelpad=8)
+    ax_u.grid(axis='x', linestyle=':', alpha=0.55)
+    ax_u.spines['top'].set_visible(False)
+    ax_u.spines['right'].set_visible(False)
+    ax_u.tick_params(axis='x', labelsize=15.8)
+
+    saved = save_publication_figure(fig, save_dir, basename, formats=formats)
+    plt.close(fig)
+    return saved, preds
 
 
 # ----------------------------------------------------------------------

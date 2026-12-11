@@ -42,5 +42,7 @@ pyrightconfig.json
 .DS_Store
 Thumbs.db
 
-# Drafts
+# Drafts & Local Archive
 paper/
+archive/
+inputs/archetypes/

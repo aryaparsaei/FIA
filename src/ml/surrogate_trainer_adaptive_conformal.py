@@ -32,9 +32,9 @@ import xgboost as xgb
 # -----------------------------------------------------------------------------
 # 1. Configuration & Feature Partitioning Specifications
 # -----------------------------------------------------------------------------
-DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs_final.csv')
-DEFAULT_OUTPUT_DIR = os.path.join('models', '20261013_combined_srgts')
-DEFAULT_PLOTS_DIR = os.path.join('visualizations', '20261013_combined_srgts')
+DEFAULT_DATA_PATH = os.path.join('output_sim_data', 'multi_archetype_outputs_final.csv')
+DEFAULT_OUTPUT_DIR = os.path.join('output_surrogates')
+DEFAULT_PLOTS_DIR = os.path.join('output', 'figures', 'surrogates')
 
 # 16 Canonical zone-level fault features explicitly encoding zone type and orientation
 ZONE_FAULT_COLS = [

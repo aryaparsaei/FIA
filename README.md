@@ -11,11 +11,22 @@ This repository integrates the **EnergyPlus v26.1 Python API** directly with hig
 ```text
 FIA/
 │
-├── config/                                         # Fault definitions and taxonomy schemas
-│   ├── fault_types.csv                             # Master taxonomy of 18 fault types (14 system + 4 zone)
-│   └── FIA - Fault List.xlsx                       # Engineering reference workbook for fault definitions
+├── fia_gui.py                                      # Interactive Tkinter + Matplotlib GUI for instant FIA & 90% ICP predictions
+├── requirements.txt                                # Python package dependencies
+├── README.md                                       # Repository documentation & CLI/GUI quickstart
 │
-├── data/                                           # Production simulation datasets & manifests
+├── inputs/                                         # Static simulation inputs & weather files
+│   ├── fault_types.csv                             # Master taxonomy of 18 fault types (14 system + 4 zone)
+│   ├── 9_zones_API_fixed_V26-1.idf                 # Baseline 9-zone commercial office model (EnergyPlus v26.1)
+│   ├── climates/                                   # Canadian CWEC weather files
+│   │   ├── CAN_AB_Calgary.718770_CWEC.epw          # Calgary CWEC (Zone 7, Very Cold)
+│   │   ├── CAN_ON_Ottawa.716280_CWEC.epw           # Ottawa CWEC (Zone 6A, Cold Continental)
+│   │   ├── CAN_ON_Toronto.716240_CWEC.epw          # Toronto CWEC (Zone 5A, Cool Continental)
+│   │   ├── CAN_BC_Vancouver.718920_CWEC.epw        # Vancouver CWEC (Zone 4C, Marine Mild)
+│   │   └── TestWeathers/                           # Out-of-domain test EPWs (Montreal, Halifax, Saskatoon)
+│   └── archetypes/                                 # Runtime-generated pre-sized IDFs (gitignored)
+│
+├── output_sim_data/                                # Production simulation datasets & manifests
 │   ├── baseline_archetypes_manifest.csv            # 30-archetype stratified parameters & weather assignments
 │   ├── multi_archetype_outputs_final.csv           # Full 11,790-run decoupled system+zone dataset (36 features)
 │   ├── transferability_combined_test_outputs.csv   # 1,200-run out-of-domain test dataset (Montreal, Halifax, Saskatoon)
@@ -25,29 +36,20 @@ FIA/
 │       ├── sample_size_sensitivity_summary.csv     # Learning curve convergence metrics (10% to 100% budget)
 │       └── transferability_combined_*.csv          # Out-of-domain evaluation & stratified summary tables
 │
-├── models/                                         # Building IDF models, weather files, and trained ICP surrogates
-│   ├── building/                                   # EnergyPlus IDF templates and CWEC EPW weather files
-│   │   ├── 9_zones_API_fixed_V26-1.idf             # Baseline 9-zone commercial office model (EnergyPlus v26.1)
-│   │   ├── CAN_AB_Calgary.718770_CWEC.epw          # Calgary CWEC weather file (Zone 7, Very Cold)
-│   │   ├── CAN_ON_Ottawa.716280_CWEC.epw           # Ottawa CWEC weather file (Zone 6A, Cold Continental)
-│   │   ├── CAN_ON_Toronto.716240_CWEC.epw          # Toronto CWEC weather file (Zone 5A, Cool Continental)
-│   │   ├── CAN_BC_Vancouver.718920_CWEC.epw        # Vancouver CWEC weather file (Zone 4C, Marine Mild)
-│   │   ├── TestWeathers/                           # Out-of-domain test EPWs (Montreal, Halifax, Saskatoon)
-│   │   └── archetypes/                             # Dynamically sized IDFs (arch_01..30 & trans_arch_01..12)
-│   └── 20261013_combined_srgts/                    # Production 36-feature XGBoost + Adaptive ICP surrogates
-│       ├── base_model_pct_delta_*.joblib           # Primary deterministic point-prediction XGBoost models
-│       ├── dispersion_model_pct_delta_*.joblib     # Auxiliary residual dispersion models sigma_hat(X)
-│       ├── conformal_metadata_pct_delta_*.json     # Calibrated finite-sample quantiles (q_hat_80, q_hat_90)
-│       ├── conformal_performance_summary.csv       # Point accuracy (R2, MAE, RMSE) & ICP coverage (PICP, MPIW)
-│       └── conformal_fault_stratified_report.csv   # Conditional coverage across all 8 fault categories
+├── output_surrogates/                              # Trained 36-feature XGBoost + Adaptive ICP surrogates
+│   ├── base_model_pct_delta_*.joblib               # Primary deterministic point-prediction XGBoost models
+│   ├── dispersion_model_pct_delta_*.joblib         # Auxiliary residual dispersion models sigma_hat(X)
+│   ├── conformal_metadata_pct_delta_*.json         # Calibrated finite-sample quantiles (q_hat_80, q_hat_90)
+│   ├── conformal_performance_summary.csv           # Point accuracy (R2, MAE, RMSE) & ICP coverage (PICP, MPIW)
+│   └── conformal_fault_stratified_report.csv       # Conditional coverage across all 8 fault categories
 │
 ├── src/                                            # Modular Python package
-│   ├── core/                                       # Stage 1 & 2: EnergyPlus API & G36 / Fault Runtime
+│   ├── core/                                       # EnergyPlus Python API & G36 / Fault runtime controllers
 │   │   ├── g36_sequences.py                        # Fault-free ASHRAE Guideline 36 control sequences
 │   │   ├── fault_library.py                        # Physical & control fault models (14 system + 4 zone)
 │   │   ├── hvac_controller.py                      # Runtime state manager & dual API callback bridge
 │   │   └── __init__.py
-│   ├── simulation/                                 # Stage 3: Parametric IDF Modifiers & Batch Orchestrators
+│   ├── simulation/                                 # Parametric IDF modifiers & batch orchestrators
 │   │   ├── idf_modifier.py                         # Aspect ratio transform, 3-tier envelope, WWR, SQLite sizing
 │   │   ├── generator_multi_archetype.py            # 30-archetype manifest & 11,790-run 6-tier scenario generator
 │   │   ├── batch_runner_multi_archetype.py         # Unified CLI for parallel multi-archetype execution
@@ -55,21 +57,26 @@ FIA/
 │   │   ├── batch_runner_combined_transferability.py# Parallel batch runner for out-of-domain transferability
 │   │   ├── runner_single.py                        # Single-simulation CLI & programmatic runner (baseline/fault)
 │   │   └── __init__.py
-│   ├── ml/                                         # Stage 4: Surrogate Training & Conformal Prediction
+│   ├── ml/                                         # Surrogate training & conformal prediction
 │   │   ├── surrogate_trainer_adaptive_conformal.py # 3-way split XGBoost + Magnitude/Dispersion Adaptive ICP
 │   │   ├── evaluate_combined_transferability.py    # Out-of-domain generalization & coverage evaluator
 │   │   ├── generate_sample_size_sensitivity.py     # Sample sufficiency & learning curve evaluator
 │   │   └── __init__.py
-│   └── analysis/                                   # KPI Extraction & Diagnostic Visualization Utilities
-│       ├── post_analysis.py                        # ASHRAE 90.1 unmet hours & annual energy GJ aggregator
+│   └── analysis/                                   # KPI extraction & publication visualization utilities
+│       ├── post_analysis.py                        # ASHRAE 90.1 unmet hours, energy aggregator & paper figures
 │       ├── weather_utils.py                        # EPW degree-day calculator (HDD18, CDD10)
 │       ├── baseline_diagnostics_plotter.py         # 15-min stacked energy, zone temp, and AHU profile plotter
 │       ├── compounding_analysis.py                 # Dual-fault non-linear synergy/antagonism heatmaps
 │       └── __init__.py
 │
-├── scripts/                                        # Standalone verification & plotting scripts
-│   ├── verify_zone_faults.py                       # 8-scenario isolated zone-level physical verification suite
-│   └── generate_zone_verification_plots.py         # Time-series diagnostic plots for zone-level faults
+├── verification/                                   # Baseline & 18-fault physical verification reports & figures
+│   ├── README.md                                   # Verification index (baseline, system faults, zone faults)
+│   ├── baseline_analysis.md                        # G36 baseline occupancy & dynamics verification
+│   ├── VERIFICATION_METHODS_AND_LOGIC.md           # Central AHU fault logic & multi-climate verification
+│   ├── zone_level_fault_verification.md            # Zone-level VAV/radiant decoupling & verification
+│   ├── verify_zone_faults.py                       # 8-scenario isolated zone-level physical verification runner
+│   ├── generate_zone_verification_plots.py         # Time-series diagnostic plots for zone-level faults
+│   └── figures/                                    # Verification figures referenced in the reports
 │
 ├── tests/                                          # Automated pytest verification suite
 │   ├── test_aspect_ratio_geometry.py               # Aspect ratio transformation, partition pairing, WWR
@@ -77,28 +84,27 @@ FIA/
 │   ├── test_simulation_counts.py                   # 11,790-run 6-tier matrix & LHS spread verification
 │   └── test_surrogate_adaptive_conformal.py        # 3-way split disjointness & ICP finite-sample quantile math
 │
-├── Documentation/                                  # Technical reports, verification walkthroughs & audits
-│   ├── fia_codebase_and_methodology_audit.md       # End-to-end architecture audit & pipeline reference
-│   ├── 20261013_combined_srgts_analysis.md         # In-domain 36-feature ICP surrogate validation report
-│   ├── transferability_evaluation_combined.md      # Out-of-domain transferability report (1,200 runs)
-│   ├── zone_level_fault_verification.md            # Zone-level actuator decoupling & physical verification
-│   ├── baseline_analysis.md                        # Occupancy transition dynamics & callback timing analysis
-│   └── VERIFICATION_METHODS_AND_LOGIC.md           # G36 sequence & multi-climate verification report
-│
-├── visualizations/                                 # Publication-ready vector (.svg) and raster (.png) figures
-│   ├── 20261013_combined_srgts/                    # In-domain ICP parity grids, clouds, learning curves
-│   ├── 20261019_transferability/                   # Out-of-domain parity, city bars, radar & coverage matrices
-│   ├── baseline_analysis/                          # Schedule transition dynamics & annual energy comparison
-│   ├── baseline_diagnostics/                       # Multi-climate 15-min baseline profiles (4 training cities)
-│   ├── single_baseline_diagnostics/                # Single-run stacked energy, zone temp & AHU profiles
-│   ├── zone_fault_verification/                    # Zone VAV damper & radiant fault verification plots
-│   └── multi_archetype/                            # Dual-fault compounding heatmaps & SHAP diagnostics
-│
-├── archive/                                        # Archived legacy scripts, intermediate datasets & phase models
-├── output/                                         # Ephemeral runtime working directory for EnergyPlus runs
-├── requirements.txt                                # Python package dependencies
-└── README.md                                       # Repository documentation
+└── output/                                         # Ephemeral runtime working directory (gitignored)
 ```
+
+---
+
+## 🖥️ Quickstart: Interactive Fault Impact GUI (`fia_gui.py`)
+
+To immediately test the trained surrogates and 90% Error-Dispersion Adaptive ICP intervals without running EnergyPlus:
+
+```powershell
+pip install -r requirements.txt
+python fia_gui.py
+```
+
+The desktop GUI loads the trained models from `output_surrogates/`, enforces category-safe fault exclusivity and the maximum 2-fault training regime, and displays instantaneous point predictions and 90% confidence intervals for cooling, heating, fan electricity, and occupied unmet comfort hours.
+
+---
+
+## ✅ Baseline & Fault Verification (`verification/`)
+
+All fault-free ASHRAE Guideline 36 sequences and isolated single-fault injection routines were verified prior to batch simulation. Detailed reports, timeseries diagnostics, and reproducible scripts are organized in [verification/README.md](verification/README.md).
 
 ---
 
@@ -289,7 +295,7 @@ Run an isolated annual EnergyPlus simulation (baseline fault-free, central syste
 ### Workflow 3: Inductive Conformal Prediction (ICP) Surrogate Training (`src/ml/surrogate_trainer_adaptive_conformal.py`)
 ```powershell
 # Train base XGBoost + Dispersion & Magnitude Adaptive ICP surrogates (80% and 90% confidence)
-.venv\Scripts\python.exe src/ml/surrogate_trainer_adaptive_conformal.py --data-path data/multi_archetype_outputs_final.csv --confidence-level 0.90 --output-dir models/20261013_combined_srgts --plots-dir visualizations/20261013_combined_srgts
+.venv\Scripts\python.exe src/ml/surrogate_trainer_adaptive_conformal.py --data-path output_sim_data/multi_archetype_outputs_final.csv --confidence-level 0.90 --output-dir output_surrogates --plots-dir output/figures/surrogates
 ```
 
 ### Workflow 4: Out-of-Domain Transferability Generation & Evaluation (1,200 Runs)
@@ -298,7 +304,7 @@ Run an isolated annual EnergyPlus simulation (baseline fault-free, central syste
 .venv\Scripts\python.exe src/simulation/batch_runner_combined_transferability.py -w 16
 
 # 2. Evaluate trained 36-feature ICP models on out-of-domain dataset
-.venv\Scripts\python.exe src/ml/evaluate_combined_transferability.py -d data/transferability_combined_test_outputs.csv -m models/20261013_combined_srgts -p visualizations/20261019_transferability
+.venv\Scripts\python.exe src/ml/evaluate_combined_transferability.py -d output_sim_data/transferability_combined_test_outputs.csv -m output_surrogates -p output/figures/transferability
 ```
 
 ### Workflow 5: Sample Size Sensitivity & Learning Curve Analysis
@@ -308,8 +314,8 @@ Run an isolated annual EnergyPlus simulation (baseline fault-free, central syste
 
 ### Workflow 6: Zone-Level Physical Verification Suite
 ```powershell
-.venv\Scripts\python.exe scripts/verify_zone_faults.py
-.venv\Scripts\python.exe scripts/generate_zone_verification_plots.py
+.venv\Scripts\python.exe verification/verify_zone_faults.py
+.venv\Scripts\python.exe verification/generate_zone_verification_plots.py
 ```
 
 ### Workflow 7: Automated Test Suite Execution
@@ -318,14 +324,14 @@ Run an isolated annual EnergyPlus simulation (baseline fault-free, central syste
 ```
 
 ### Workflow 8: Post-Analysis & Publication Visualization Suite (`src/analysis/post_analysis.py`)
-Generates publication-ready figures (`PNG`, `SVG`, `PDF` in `visualizations/paper_figures/`) organized into two groups:
+Generates publication-ready figures (`PNG`, `SVG`, `PDF` in `output/figures/paper/`) organized into two groups:
 
-1. **Single-Simulation Operational Visuals** (from `output/baseline_default/eplusout.csv` or `--run-baseline`):
+1. **Single-Simulation Operational Visuals** (from `--run-baseline` or a simulation `eplusout.csv`):
    - **Fig 3 (`fig3`)**: 3-pane synchronized operational verification of ASHRAE Guideline 36 sequences — *(a)* system temperatures (`OAT`, `RAT`, `MAT`, `SAT`, `SAT SP` via Cooling Coil Setpoint) with unoccupied shading, *(b)* economizer outdoor/return/exhaust air flow fractions (`OAF`, `RAF`, `EAF`), and *(c)* critical (max) zone temperature vs. `27.0°C` Night Setup trigger / `24.0°C` release (plus `AHU Fan State` in weekly view; omitted in annual view for clarity). Generates both a selected weekly window (`--window`, default `05-31:06-07`) and an annual overview (`Fig3_G36_Operational_Verification_Annual`).
    - **Fig 3.5 (`fig3.5`)**: Annual 9-zone air temperatures vs. occupied/unoccupied heating and cooling setpoints (excluding the initial Jan 1 cold-start transient, with occupied hours in vivid solid colors and unoccupied hours in lighter pastel shades).
    - **Supplementary (`supp`)**: Single-fault vs. fault-free baseline timeseries comparison (`--supp-fault-csv` or `--run-supp-fault <fault> --supp-severity <val>`).
 
-2. **Dataset & Surrogate Prediction Visuals** (from `data/multi_archetype_outputs_final.csv` and `models/20261013_combined_srgts/`):
+2. **Dataset & Surrogate Prediction Visuals** (from `output_sim_data/multi_archetype_outputs_final.csv` and `output_surrogates/`):
    - **Fig 4 (`fig4`)**: Heatmap summary of single-fault impacts across all 4 target metrics (`--severity-filter high|all`).
    - **Fig 6 (`fig6`)**: 1:1 parity plots with calibrated 90% Error-Dispersion Adaptive ICP intervals (`--confidence 0.90`).
    - **Fig 7 (`fig7`) & Fig 7.5 (`fig7.5`)**: Empirical coverage (`PICP`) and interval sharpness (`MPIW`) across all 8 fault categories evaluated over all active holdout runs (`Single + Dual`; use `--fig7-single-only` for single-fault runs only). `Fig 7` compares the Proposed Surrogate (`Error-Dispersion Adaptive ICP`) against the Reference Method (`Magnitude-Proportional ICP`); `Fig 7.5` shows the Proposed Surrogate only.

@@ -52,7 +52,7 @@ from src.simulation.generator_combined_transferability import (
     SIMULATION_MANIFEST_PATH
 )
 
-DATA_DIR = os.path.join('data')
+DATA_DIR = os.path.join('output_sim_data')
 OUTPUT_ROOT = os.path.join('output', 'transferability_combined')
 OUTPUT_CSV_PATH = os.path.join(DATA_DIR, 'transferability_combined_test_outputs.csv')
 

@@ -26,8 +26,8 @@ from src.analysis.post_analysis import (
 )
 
 # Define default paths relative to repository root
-EPW_FILE = os.path.join('models', 'building', 'CAN_ON_Ottawa.716280_CWEC.epw')
-IDF_FILE = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
+EPW_FILE = os.path.join('inputs', 'climates', 'CAN_ON_Ottawa.716280_CWEC.epw')
+IDF_FILE = os.path.join('inputs', '9_zones_API_fixed_V26-1.idf')
 TEST_OUTPUT_DIR = os.path.join('output', 'single_run')
 
 
@@ -101,11 +101,11 @@ def main():
     )
     parser.add_argument(
         "--epw", type=str, default=EPW_FILE,
-        help=f"Weather EPW file path or filename in models/building/ (default: {EPW_FILE})"
+        help=f"Weather EPW file path or filename in inputs/climates/ (default: {EPW_FILE})"
     )
     parser.add_argument(
         "--idf", type=str, default=IDF_FILE,
-        help=f"Building IDF file path or filename in models/building/ (default: {IDF_FILE})"
+        help=f"Building IDF file path or filename in inputs/ (default: {IDF_FILE})"
     )
     parser.add_argument(
         "-o", "--output-dir", type=str, default=TEST_OUTPUT_DIR,
@@ -142,10 +142,10 @@ def main():
 
     args = parser.parse_args()
 
-    epw_path = resolve_input_path(args.epw, os.path.join('models', 'building'))
-    idf_path = resolve_input_path(args.idf, os.path.join('models', 'building'))
+    epw_path = resolve_input_path(args.epw, os.path.join('inputs', 'climates'))
+    idf_path = resolve_input_path(args.idf, 'inputs')
     if not os.path.exists(idf_path):
-        idf_path = resolve_input_path(args.idf, os.path.join('models', 'building', 'archetypes'))
+        idf_path = resolve_input_path(args.idf, os.path.join('inputs', 'archetypes'))
 
     baseline_cfg = {
         'sat_reset': True,

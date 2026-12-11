@@ -36,10 +36,10 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-DEFAULT_DATA_PATH = os.path.join('data', 'transferability_combined_test_outputs.csv')
-MODELS_DIR = os.path.join('models', '20261013_combined_srgts')
-PLOTS_DIR = os.path.join('visualizations', '20261019_transferability')
-DATA_DIR = os.path.join('data')
+DEFAULT_DATA_PATH = os.path.join('output_sim_data', 'transferability_combined_test_outputs.csv')
+MODELS_DIR = os.path.join('output_surrogates')
+PLOTS_DIR = os.path.join('output', 'figures', 'transferability')
+DATA_DIR = os.path.join('output_sim_data')
 
 TARGET_COLS = [
     'pct_delta_cooling',

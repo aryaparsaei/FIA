@@ -49,7 +49,7 @@ def main():
     )
     parser.add_argument(
         "-o", "--output-csv", type=str, default=None,
-        help="Output CSV filename inside data/ directory (default: test_micro_batch_zone.csv in test-mode, "
+        help="Output CSV filename inside output_sim_data/ directory (default: test_micro_batch_zone.csv in test-mode, "
              "multi_archetype_outputs_final.csv in full mode)"
     )
     parser.add_argument(

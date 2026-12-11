@@ -28,8 +28,8 @@ from src.simulation.idf_modifier import (
     extract_component_sizes_from_sql
 )
 
-BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
-WEATHER_PATH = os.path.join('models', 'building', 'CAN_ON_Ottawa.716280_CWEC.epw')
+BASE_IDF_PATH = os.path.join('inputs', '9_zones_API_fixed_V26-1.idf')
+WEATHER_PATH = os.path.join('inputs', 'climates', 'CAN_ON_Ottawa.716280_CWEC.epw')
 
 
 def load_base_idf():

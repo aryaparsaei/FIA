@@ -39,10 +39,10 @@ from src.simulation.idf_modifier import (
 )
 
 # Relative file & directory paths
-BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
-TEST_WEATHERS_DIR = os.path.join('models', 'building', 'TestWeathers')
-ARCHETYPE_IDF_DIR = os.path.join('models', 'building', 'archetypes')
-DATA_DIR = os.path.join('data')
+BASE_IDF_PATH = os.path.join('inputs', '9_zones_API_fixed_V26-1.idf')
+TEST_WEATHERS_DIR = os.path.join('inputs', 'climates', 'TestWeathers')
+ARCHETYPE_IDF_DIR = os.path.join('inputs', 'archetypes')
+DATA_DIR = os.path.join('output_sim_data')
 MANIFEST_DIR = os.path.join(DATA_DIR, 'manifests')
 BASELINE_MANIFEST_PATH = os.path.join(MANIFEST_DIR, 'manifest_combined_transferability_baselines.csv')
 SIMULATION_MANIFEST_PATH = os.path.join(MANIFEST_DIR, 'manifest_combined_transferability.csv')

@@ -40,9 +40,9 @@ from src.ml.surrogate_trainer_adaptive_conformal import (
     TARGET_LABELS
 )
 
-DATA_PATH = os.path.join('data', 'multi_archetype_outputs_final.csv')
-MANIFEST_DIR = os.path.join('data', 'manifests')
-PLOTS_DIR = os.path.join('visualizations', '20261013_combined_srgts')
+DATA_PATH = os.path.join('output_sim_data', 'multi_archetype_outputs_final.csv')
+MANIFEST_DIR = os.path.join('output_sim_data', 'manifests')
+PLOTS_DIR = os.path.join('output', 'figures', 'surrogates')
 SUMMARY_CSV_PATH = os.path.join(MANIFEST_DIR, 'sample_size_sensitivity_summary.csv')
 
 

@@ -25,7 +25,7 @@ from scipy.interpolate import interp1d
 # Configuration & Constants
 # -----------------------------------------------------------------------------
 DEFAULT_DATA_PATH = os.path.join('data', 'multi_archetype_outputs.csv')
-DEFAULT_SAVE_DIR = os.path.join('visualizations', 'multi_archetype', 'compounding_interactions')
+DEFAULT_SAVE_DIR = os.path.join('output', 'figures', 'compounding_interactions')
 
 FAULT_COLS = [
     'leaky_damper', 'stuck_damper', 'clg_valve_stuck_open', 'clg_valve_stuck_closed',

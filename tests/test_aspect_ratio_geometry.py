@@ -23,7 +23,7 @@ from src.simulation.idf_modifier import (
     create_archetype_idf
 )
 
-BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
+BASE_IDF_PATH = os.path.join('inputs', '9_zones_API_fixed_V26-1.idf')
 
 
 def load_base_idf():

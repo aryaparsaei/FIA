@@ -37,12 +37,12 @@ from src.simulation.idf_modifier import (
 )
 
 # Default relative paths
-BASE_IDF_PATH = os.path.join('models', 'building', '9_zones_API_fixed_V26-1.idf')
-BUILDING_DIR = os.path.join('models', 'building')
-ARCHETYPE_IDF_DIR = os.path.join('models', 'building', 'archetypes')
-FAULT_CSV_PATH = os.path.join('config', 'fault_types.csv')
+BASE_IDF_PATH = os.path.join('inputs', '9_zones_API_fixed_V26-1.idf')
+BUILDING_DIR = os.path.join('inputs', 'climates')
+ARCHETYPE_IDF_DIR = os.path.join('inputs', 'archetypes')
+FAULT_CSV_PATH = os.path.join('inputs', 'fault_types.csv')
 OUTPUT_ROOT = os.path.join('output')
-DATA_DIR = os.path.join('data')
+DATA_DIR = os.path.join('output_sim_data')
 DEFAULT_CSV_NAME = 'multi_archetype_outputs_final.csv'
 
 # Canonical Spatial Reduction Constants for Zone Faults

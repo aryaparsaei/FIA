@@ -112,7 +112,7 @@ def calculate_degree_days(epw_path: str, base_hdd: float = 18.0, base_cdd: float
 
 if __name__ == "__main__":
     # Self-test
-    test_epw = os.path.join("models", "building", "CAN_ON_Ottawa.716280_CWEC.epw")
+    test_epw = os.path.join("inputs", "climates", "CAN_ON_Ottawa.716280_CWEC.epw")
     if os.path.exists(test_epw):
         dd = calculate_degree_days(test_epw)
         print(f"Test EPW Degree Days: {dd}")
