@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Transferable Multi-Domain HVAC Fault Impact Analysis Framework"
+message: "If you use this software, datasets, or trained surrogate models, please cite it as below."
+type: software
+authors:
+  - family-names: "Parsaei"
+    given-names: "Arya"
+    affiliation: "Carleton University"
+    orcid: "https://orcid.org/0009-0007-8723-1694"
+
+version: 1.0.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/aryaparsaei/FIA"
+keywords:
+  - "HVAC"
+  - "Fault Impact Analysis"
+  - "EnergyPlus Python API"
+  - "ASHRAE Guideline 36"
+  - "Surrogate Modelling"
+  - "Conformal Prediction"
