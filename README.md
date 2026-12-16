@@ -173,9 +173,9 @@ The baseline controller ([src/core/g36_sequences.py](file:///d:/Projects/FIA/src
    - When zero cooling requests exist, SAT responds upwards by $+0.05^\circ\text{C}$ towards $18.0^\circ\text{C}$, bounded within $12.0^\circ\text{C} \le \text{SAT}_{\text{sp}} \le 18.0^\circ\text{C}$.
 2. **Advanced 4-Region Outdoor Air Economizer**:
    - **Region 1 ($T_{\text{oat}} < -25.0^\circ\text{C}$)**: Heating lockout & minimum ventilation mode; outdoor damper locked to `min_oa`.
-   - **Region 2 ($-25.0^\circ\text{C} \le T_{\text{oat}} < \text{SAT}_{\text{sp}}$)**: Modulating economizer mode; damper modulates with $0.1^\circ\text{C}$ deadband to maintain $\text{SAT}_{\text{sp}}$ without mechanical cooling.
-   - **Region 3 ($\text{SAT}_{\text{sp}} \le T_{\text{oat}} \le T_{\text{rat}}$)**: Integrated free cooling mode; damper driven to $100\%$ open (`max_oa`).
-   - **Region 4 ($T_{\text{oat}} > T_{\text{rat}}$)**: High-limit shutoff mode; outdoor damper returned to `min_oa`.
+   - **Region 2** (`-25.0 °C ≤ T_oat < SAT_sp`): Modulating economizer mode; damper modulates with `0.1 °C` deadband to maintain `SAT_sp` without mechanical cooling.
+   - **Region 3** (`SAT_sp ≤ T_oat ≤ T_rat`): Integrated free cooling mode; damper driven to `100%` open (`max_oa`).
+   - **Region 4** (`T_oat > T_rat`): High-limit shutoff mode; outdoor damper returned to `min_oa`.
 3. **6-Mode State Machine & Environmental Lockouts (G36 Section 5.1)**:
    - **Mode 0 (Unoccupied)**: AHU supply fan OFF (`ahu_sch = 0.0`), OA damper closed, zone setpoints relaxed to $[18.0^\circ\text{C}, 27.0^\circ\text{C}]$.
    - **Mode 1 (Occupied)**: AHU supply fan ON (`ahu_sch = 1.0`), OA economizer active, occupied zone setpoints $[21.0^\circ\text{C}, 24.0^\circ\text{C}]$.
@@ -184,7 +184,7 @@ The baseline controller ([src/core/g36_sequences.py](file:///d:/Projects/FIA/src
    - **Mode 4 (Night Setback Heating)** & **Mode 5 (Night Setup Cooling)**: Unoccupied recovery modes with **$2.0^\circ\text{C}$ hysteresis deadband state latching** to prevent timestep bang-bang short-cycling:
      - Mode 4 triggers when $\min(T_{\text{zone}}) < 18.0^\circ\text{C}$ and latches until all zones recover above $20.0^\circ\text{C}$.
      - Mode 5 triggers when $\max(T_{\text{zone}}) > 27.0^\circ\text{C}$ and latches until all zones cool below $25.0^\circ\text{C}$.
-   - **Mechanical Cooling Lockout ($0.5^\circ\text{C}$ Hysteresis)**: Mechanical cooling is locked out (`clg_sch = 0.0`) when $T_{\text{oat}} \le \text{SAT}_{\text{sp}} - 0.5^\circ\text{C}$ and re-enabled only when $T_{\text{oat}} > \text{SAT}_{\text{sp}} + 0.5^\circ\text{C}$.
+   - **Mechanical Cooling Lockout (0.5 °C Hysteresis)**: Mechanical cooling is locked out (`clg_sch = 0.0`) when `T_oat ≤ SAT_sp - 0.5 °C` and re-enabled only when `T_oat > SAT_sp + 0.5 °C`.
    - **Seasonal Heating Lockout**: Central heating and zone baseboards are locked out (`htg_sch = 0.0`) when $T_{\text{oat}} > 15.0^\circ\text{C}$.
 
 ---
@@ -251,8 +251,11 @@ To prevent data leakage between point-model training and uncertainty calibration
 2. **Calibration Set $\mathcal{D}_{\text{cal}}$ (20% = 2,358 runs)**: Computes nonconformity scores $s_i$ and extracts the finite-sample empirical quantile $\hat{q}_{1-\alpha}$ at rank $\lceil (N_{\text{cal}} + 1)(1 - \alpha) \rceil$:
    - *Magnitude-Proportional Adaptive ICP*: $s_i = \frac{|y_i - \hat{f}(\mathbf{x}_i)|}{|\hat{f}(\mathbf{x}_i)| + \epsilon}$
    - *Error-Dispersion Adaptive ICP*: $s_i = \frac{|y_i - \hat{f}(\mathbf{x}_i)|}{\max(\hat{\sigma}(\mathbf{x}_i), \epsilon)}$
-3. **Holdout Test Set $\mathcal{D}_{\text{test}}$ (20% = 2,358 runs)**: Evaluates point accuracy ($R^2$, MAE, RMSE) and empirical interval coverage ($\text{PICP}$, $\text{MPIW}$):
-   $$\mathcal{C}_{1-\alpha}(\mathbf{x}_{\text{test}}) = \left[ \hat{f}(\mathbf{x}_{\text{test}}) - \hat{q}_{1-\alpha} \cdot \hat{\sigma}(\mathbf{x}_{\text{test}}), \;\; \hat{f}(\mathbf{x}_{\text{test}}) + \hat{q}_{1-\alpha} \cdot \hat{\sigma}(\mathbf{x}_{\text{test}}) \right]$$
+3. **Holdout Test Set D<sub>test</sub> (20% = 2,358 runs)**: Evaluates point accuracy (`R²`, `MAE`, `RMSE`) and empirical interval coverage (`PICP`, `MPIW`):
+
+$$
+\mathcal{C}_{1-\alpha}(\mathbf{x}_{\text{test}}) = \left[ \hat{f}(\mathbf{x}_{\text{test}}) - \hat{q}_{1-\alpha} \cdot \max\!\left(\hat{\sigma}(\mathbf{x}_{\text{test}}), \epsilon\right), \;\; \hat{f}(\mathbf{x}_{\text{test}}) + \hat{q}_{1-\alpha} \cdot \max\!\left(\hat{\sigma}(\mathbf{x}_{\text{test}}), \epsilon\right) \right]
+$$
 
 ### 3. Production In-Domain Holdout Test Performance ($N_{\text{test}} = 2,358$, Nominal $90\%$ Confidence)
 | Target Metric | Base Point $R^2$ | Base MAE [%] | Base RMSE [%] | Dispersion $\text{PICP}_{90}$ [%] | Coverage Deficit [%] | Mean Width ($\text{MPIW}_{90}$) [%] |
@@ -339,7 +342,7 @@ Generates publication-ready figures (`PNG`, `SVG`, `PDF` in `output/figures/pape
    - **Fig 9 (`fig9`)**: Complete 18-fault SHAP beeswarm and global importance summary (`--shap-split-orientations` to expand canonical zone orientations).
 
 ```powershell
-# Generate the full publication figure suite (journal mode: no suptitles)
+# Generate the figure suite (journal mode: no titles)
 .venv\Scripts\python.exe src/analysis/post_analysis.py
 
 # Generate specific figures with custom windows or options
