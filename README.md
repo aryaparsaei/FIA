@@ -94,6 +94,8 @@ FIA/
 To immediately test the trained surrogates and 90% Error-Dispersion Adaptive ICP intervals without running EnergyPlus:
 
 ```powershell
+# Activate the virtual environment (or use .venv\Scripts\python.exe directly)
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python fia_gui.py
 ```
